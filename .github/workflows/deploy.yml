@@ -20,6 +20,22 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v4
 
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: mbstring, ctype, fileinfo, openssl, tokenizer, curl, pdo_mysql, zip
+          coverage: none
+
+      # vendor/ is not uploaded file by file (too slow over FTP).
+      # Pack it in one zip. install.php unpacks it on the server on first load.
+      - name: Install Composer packages
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Pack vendor folder
+        run: zip -rq vendor.zip vendor
+
       # The app root is the FTP login folder (the folder above public_html).
       # It holds app/, config/, .env, vendor/ and storage/.
       - name: Sync app files over FTP

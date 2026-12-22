@@ -279,10 +279,14 @@ function fn_requirements(string $root, bool $fresh): array
         'ok' => class_exists('ZipArchive') || class_exists('PharData'),
     ];
 
+    $hasVendor = is_file($root . '/vendor/autoload.php');
+    $hasVendorZip = is_file($root . '/vendor.zip');
     $items[] = [
         'label' => 'Composer packages (vendor folder)',
-        'hint' => is_file($root . '/vendor/autoload.php') ? 'Found' : 'Missing. Run "composer install" in the project folder.',
-        'ok' => is_file($root . '/vendor/autoload.php'),
+        'hint' => $hasVendor
+            ? 'Found'
+            : ($hasVendorZip ? 'Could not unpack vendor.zip. Check that the zip extension is on and the project folder is writable, or run "composer install" in the project folder.' : 'Missing. Run "composer install" in the project folder, or upload vendor.zip from the deploy workflow.'),
+        'ok' => $hasVendor,
     ];
 
     if ($fresh) {
@@ -323,6 +327,48 @@ function fn_boot(string $root): void
     $app = require $root . '/bootstrap/app.php';
     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
     $kernel->bootstrap();
+}
+
+/**
+ * Unpack vendor.zip (put there by the deploy workflow) when the vendor folder
+ * is missing. Only files inside vendor/ are extracted.
+ */
+function fn_unpack_vendor(string $root): bool
+{
+    if (is_file($root . '/vendor/autoload.php')) {
+        return true;
+    }
+
+    $zipPath = $root . '/vendor.zip';
+    if (! is_file($zipPath) || ! class_exists('ZipArchive')) {
+        return false;
+    }
+
+    @set_time_limit(0);
+    $zip = new ZipArchive();
+    if ($zip->open($zipPath) !== true) {
+        return false;
+    }
+
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $name = (string) $zip->getNameIndex($i);
+        if (str_contains($name, '..') || str_starts_with($name, '/') || str_contains($name, '\\') || ! str_starts_with($name, 'vendor/')) {
+            $zip->close();
+
+            return false;
+        }
+    }
+
+    $ok = $zip->extractTo($root);
+    $zip->close();
+
+    if ($ok && is_file($root . '/vendor/autoload.php')) {
+        @unlink($zipPath);
+
+        return true;
+    }
+
+    return is_file($root . '/vendor/autoload.php');
 }
 
 function fn_clear_caches(string $root): void
@@ -1276,6 +1322,7 @@ function fn_render_done(array $done): void
 
 fn_start_session();
 $csrf = fn_csrf();
+fn_unpack_vendor($root);
 $installed = fn_is_installed($envPath, $lockPath);
 
 // After a successful first install, show the "complete" page once.
