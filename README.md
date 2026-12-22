@@ -59,7 +59,8 @@ Server layout (relative to the FTP login folder):
 
 - App root is the FTP login folder: `app/`, `config/`, `routes/`, `resources/`, `database/`, `bootstrap/`, `public/`, `.env`, `vendor/`, `storage/`.
 - Website root is `public_html/`. The workflow copies the contents of `public/` there (`index.php`, `install.php`, `.htaccess`, `build/`, `robots.txt`, `favicon.ico`). The domain must point to `public_html`.
-- `.env`, `vendor/`, `storage/`, `bootstrap/cache/` and `tests/` are not uploaded. Create `.env` with the installer (or upload it once), and run `composer install` in the app root once.
+- `.env`, `vendor/`, `storage/`, `bootstrap/cache/` and `tests/` are not uploaded. Create `.env` with the installer.
+- The workflow runs `composer install --no-dev` and uploads one file, `vendor.zip`. On first load, `install.php` unpacks it into `vendor/` and deletes the zip. This avoids uploading thousands of small files over FTP.
 - After the first deploy, open `https://your-domain/install.php` to finish the setup.
 
 ## Admin panel and the `is_admin` system
