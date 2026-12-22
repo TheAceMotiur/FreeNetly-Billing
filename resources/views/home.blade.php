@@ -1,0 +1,160 @@
+@extends('layouts.app')
+
+@section('title', 'FreeNetly — Web Control Panel for Debian and Ubuntu servers')
+
+@section('content')
+    {{-- Hero --}}
+    <section class="grid items-center gap-10 py-6 lg:grid-cols-2 lg:py-12">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-sky-800 bg-sky-950 px-3 py-1 text-xs text-sky-300">
+                License billing for FreeNetly
+            </p>
+            <h1 class="mt-5 text-4xl font-bold leading-tight sm:text-5xl">
+                A simple web control panel for your Debian and Ubuntu servers.
+            </h1>
+            <p class="mt-5 text-lg text-slate-400">
+                FreeNetly manages Apache websites, MariaDB databases, email, DNS, FTP and backups from one page. Buy a license here. Activate it on your server IP. Move to a new server and change the IP yourself.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="{{ route('pricing') }}" class="rounded-lg bg-sky-500 px-5 py-3 font-semibold text-slate-950 hover:bg-sky-400">
+                    Buy a license
+                </a>
+                <a href="{{ route('docs.index') }}" class="rounded-lg border border-slate-700 px-5 py-3 font-semibold text-slate-200 hover:border-slate-500">
+                    Read the docs
+                </a>
+                <a href="{{ route('licenses.index') }}" class="rounded-lg px-5 py-3 text-slate-400 hover:text-white">
+                    I have a key →
+                </a>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-3 text-xs text-slate-400">
+                <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-2 font-mono">Activate license on your server</span>
+            </div>
+            <pre class="mt-4 overflow-x-auto text-xs leading-relaxed text-slate-300"><code>POST {{ url('/api/v1/licenses/activate') }}
+Content-Type: application/json
+X-API-Key: your-api-key
+
+{
+  "license_key": "FNET-XXXX-XXXX-XXXX-XXXX",
+  "ip": "203.0.113.10"
+}
+
+{
+  "activated": true,
+  "status": "active",
+  "plan": "Pro",
+  "max_ips": 5,
+  "activated_ips": ["203.0.113.10"],
+  "expires_at": "2027-01-18T15:13:53+00:00"
+}</code></pre>
+        </div>
+    </section>
+
+    {{-- Features --}}
+    <section class="mt-16">
+        <h2 class="text-2xl font-bold">What you get</h2>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">IP-based licenses</h3>
+                <p class="mt-2 text-sm text-slate-400">Each license locks to your server IP. One plan can cover several servers.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Change IP from the website</h3>
+                <p class="mt-2 text-sm text-slate-400">Moved to a new server? Open My License and change the IP yourself. No support ticket needed.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Pay with Polar</h3>
+                <p class="mt-2 text-sm text-slate-400">Checkout, invoices and payments run through Polar (polar.sh). Monthly, yearly and lifetime options.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">License key in seconds</h3>
+                <p class="mt-2 text-sm text-slate-400">After payment, Polar confirms the order and your key shows on the order page right away.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Admin panel</h3>
+                <p class="mt-2 text-sm text-slate-400">Manage orders, licenses, plans, admin users and Polar settings from one place.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">License API for the panel</h3>
+                <p class="mt-2 text-sm text-slate-400">Simple JSON endpoints to activate, validate and deactivate a server IP from the FreeNetly panel.</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- How it works --}}
+    <section class="mt-16">
+        <h2 class="text-2xl font-bold">How it works</h2>
+        <ol class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="text-sm font-semibold text-sky-400">Step 1</p>
+                <p class="mt-2 font-medium">Pick a plan</p>
+                <p class="mt-1 text-sm text-slate-400">Choose monthly, yearly or lifetime and the number of server IPs you need.</p>
+            </li>
+            <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="text-sm font-semibold text-sky-400">Step 2</p>
+                <p class="mt-2 font-medium">Pay on Polar</p>
+                <p class="mt-1 text-sm text-slate-400">Enter your name and email, then finish the payment on Polar checkout.</p>
+            </li>
+            <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="text-sm font-semibold text-sky-400">Step 3</p>
+                <p class="mt-2 font-medium">Get your key</p>
+                <p class="mt-1 text-sm text-slate-400">Your license key appears on the order page. Keep the key and your email safe.</p>
+            </li>
+            <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <p class="text-sm font-semibold text-sky-400">Step 4</p>
+                <p class="mt-2 font-medium">Activate on your server</p>
+                <p class="mt-1 text-sm text-slate-400">Enter the key in the FreeNetly panel. It binds to your server IP and is ready to use.</p>
+            </li>
+        </ol>
+    </section>
+
+    {{-- Pricing preview --}}
+    <section class="mt-16">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-bold">Plans</h2>
+                <p class="mt-1 text-sm text-slate-400">Simple prices. Pick the number of server IPs you need.</p>
+            </div>
+            <a href="{{ route('pricing') }}" class="text-sm text-sky-400 hover:underline">See all plans →</a>
+        </div>
+
+        @if ($plans->isEmpty())
+            <p class="mt-6 text-sm text-slate-400">No plans are available right now.</p>
+        @else
+            <div class="mt-6 grid gap-5 md:grid-cols-3">
+                @foreach ($plans as $plan)
+                    <div class="flex flex-col rounded-xl border border-slate-800 bg-slate-900 p-6">
+                        <h3 class="text-lg font-semibold">{{ $plan->name }}</h3>
+                        <p class="mt-1 text-sm text-slate-400">{{ $plan->description }}</p>
+                        <p class="mt-4 text-2xl font-bold">
+                            @if ($plan->price_lifetime !== null && (float) $plan->price_monthly <= 0)
+                                ${{ number_format((float) $plan->price_lifetime, 2) }}<span class="text-sm font-normal text-slate-400"> once</span>
+                            @else
+                                ${{ number_format((float) $plan->price_monthly, 2) }}<span class="text-sm font-normal text-slate-400">/month</span>
+                            @endif
+                        </p>
+                        <p class="mt-1 text-xs text-slate-500">Up to {{ $plan->max_ips }} {{ \Illuminate\Support\Str::plural('server IP', $plan->max_ips) }}</p>
+                        <a href="{{ route('pricing') }}#plan-{{ $plan->slug }}" class="mt-5 rounded-lg border border-slate-700 px-4 py-2 text-center text-sm font-semibold hover:border-sky-500">
+                            Choose {{ $plan->name }}
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- CTA --}}
+    <section class="mt-16 rounded-xl border border-sky-900 bg-sky-950/60 p-8 text-center">
+        <h2 class="text-2xl font-bold">Ready to install FreeNetly?</h2>
+        <p class="mt-2 text-sm text-slate-300">Install the panel on a fresh Debian or Ubuntu server, then activate your license key.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="{{ route('docs.show', 'install') }}" class="rounded-lg bg-sky-500 px-5 py-2.5 font-semibold text-slate-950 hover:bg-sky-400">Install guide</a>
+            <a href="{{ route('docs.show', 'activation') }}" class="rounded-lg border border-slate-700 px-5 py-2.5 font-semibold text-slate-200 hover:border-slate-500">Activation guide</a>
+        </div>
+    </section>
+@endsection

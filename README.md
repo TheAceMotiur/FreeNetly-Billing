@@ -1,1 +1,141 @@
-# FreeNetly-Billing
+# FreeNetly Billing
+
+Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses MySQL and **Polar (polar.sh)** for payments.
+
+## What it does
+
+- Public website: homepage (`/`), pricing page (`/pricing`) with plans (monthly, yearly, lifetime), and docs (`/docs`) with guides for install, license activation, the license API, billing/Polar and FAQ.
+- Checkout: customer enters name and email, an order is created, and the customer pays on Polar checkout.
+- Polar webhook marks the order paid and issues a license key (`FNET-XXXX-XXXX-XXXX-XXXX`).
+- Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
+- "My License" page: the customer looks up a license by key and email, and can **change the server IP** from the website (for example after moving to a new server).
+- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (payment gateway, Polar keys, bank details, API key).
+- License API for the Web Control Panel: activate an IP, check a license, deactivate an IP.
+
+## Setup
+
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+# set DB_* in .env to your MySQL database
+php artisan migrate --seed
+npm install && npm run build
+php artisan serve
+```
+
+Seeded admin account: `admin@freenetly.test` / `password` (change with `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding).
+
+## Web installer and updater (`/install.php`)
+
+The app includes a browser installer at `public/install.php`. Open `https://your-domain/install.php`.
+
+**First time (site is not installed yet):**
+
+- The page checks the server (PHP 8.3+, extensions, writable folders, `vendor/`) and shows a form: site URL, MySQL host/port/database/user/password, admin name/email/password, payment gateway, currency, license prefix, license API key, Polar environment/token/webhook secret and bank details.
+- It writes `.env` (`APP_ENV=production`, `APP_DEBUG=false`), creates the tables, adds the default plans and creates your admin account.
+- The "Installation complete" page shows the admin URL, license API URL, Polar webhook URL and the license API key. Copy the key into the FreeNetly control panel License page.
+
+**Later (site is already installed):**
+
+- Opening `/install.php` again shows an admin login. Only users with `is_admin = true` can continue.
+- After login, click **Update code now**. The updater downloads the latest code from `TheAceMotiur/FreeNetly-Billing` (branch `main`), copies it over the app, runs database migrations with the new code and clears caches.
+- `.env`, `storage/`, `vendor/` and the database are kept. Install state is stored in `storage/app/install.json`.
+
+Notes:
+
+- `vendor/` must exist on the server (`composer install`). The updater does not run Composer. If an update adds new packages, run `composer install` once on the server.
+- Built CSS and JS files are included in the repository (`public/build`), so the updater brings them too. If you change styles or scripts, run `npm install && npm run build` and commit `public/build`.
+- PHP needs `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `fileinfo`, `tokenizer`, `curl`, and `zip` or `phar` (to unpack updates).
+- The project folder, `storage/`, `storage/app/` and `bootstrap/cache/` must be writable by the web server.
+- The repository is public, so updates need no GitHub token. If you make it private, add `GITHUB_TOKEN=...` to `.env`.
+- Admin login on the update screen is limited to 5 failed tries per 10 minutes per IP address.
+
+## Admin panel and the `is_admin` system
+
+Every user has an `is_admin` flag. Only users with `is_admin = true` can open `/admin`. Guests go to `/admin/login`; normal users get 403.
+
+Admin pages:
+
+- **Dashboard**: orders, licenses and revenue counts, recent orders and licenses, current gateway and Polar status.
+- **Orders**: list, filter by status, view, mark paid (issues license), cancel.
+- **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
+- **Plans**: create, edit (prices, max IPs, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
+- **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
+- **Settings**: change payment gateway (polar, manual, demo), currency, license prefix, Polar environment, Polar access token, Polar webhook secret, license API key, and bank transfer details. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
+
+Seeded admin account: `admin@freenetly.test` / `password`.
+
+## Polar setup
+
+1. Create a Polar account and organization (start in **Sandbox** to test).
+2. Create one Polar product for each plan and billing cycle you sell (for example: Starter Monthly, Starter Yearly, Pro Monthly, Pro Yearly, Lifetime). Set the price to match the plan price.
+3. Create an **Organization Access Token** in Polar (Settings → Developers → Organization Access Tokens) and put it in `.env` as `POLAR_ACCESS_TOKEN`.
+4. In `Admin → Plans → Edit`, paste the Polar **product ID** for each cycle (monthly, yearly, lifetime) and save.
+5. Create a webhook endpoint in Polar (Settings → Webhooks):
+   - URL: `https://your-domain/webhooks/polar`
+   - Format: Raw
+   - Events: `order.paid`, `subscription.revoked`
+   - Copy the secret into `.env` as `POLAR_WEBHOOK_SECRET`.
+6. Set `BILLING_PAYMENT_GATEWAY=polar` and `POLAR_ENVIRONMENT=sandbox` (or `production`).
+
+How it works with Polar:
+
+- Checkout creates a Polar checkout session with `metadata.order_number` and redirects the customer to Polar.
+- When Polar sends `order.paid`, the order is marked paid and the license is issued. Renewal `order.paid` events add one billing period to the license.
+- `subscription.revoked` revokes the license.
+- Webhook signatures are verified (Standard Webhooks, plus Polar's older HMAC scheme). Webhook IDs are stored in `webhook_events` so retries are ignored.
+
+Until Polar keys are added, local `.env` uses `BILLING_PAYMENT_GATEWAY=demo` (instant test payment on the order page). `manual` (bank transfer, admin marks paid) still works too.
+
+## Public pages
+
+- `/` — homepage: hero, features, how it works, plan preview, links to pricing and docs.
+- `/pricing` — plans with monthly, yearly and lifetime prices and checkout buttons.
+- `/docs` — docs overview. Pages: `/docs/install`, `/docs/activation`, `/docs/api`, `/docs/billing`, `/docs/faq`.
+- `/licenses` — "My License" lookup and server IP change.
+
+Docs pages are Blade views in `resources/views/docs/` and are listed in `DocsController::PAGES`. To add a page, add the slug and title there and create the matching view.
+
+## License API
+
+Base path: `/api/v1`. If `BILLING_API_KEY` is set, send the header `X-API-Key: <value>`.
+
+### Activate a server IP (call from the control panel)
+
+```http
+POST /api/v1/licenses/activate
+Content-Type: application/json
+
+{ "license_key": "FNET-XXXX-XXXX-XXXX-XXXX", "ip": "203.0.113.10", "domain": "panel.example.com", "instance_id": "optional-id" }
+```
+
+`ip` is the public IP of the server that runs the control panel. `domain` and `instance_id` are optional.
+
+Response: `{ "activated": true, "license_key": "...", "status": "active", "plan": "Starter", "expires_at": "...", "max_ips": 1, "activated_ips": ["203.0.113.10"], "activations": [...], "features": [...] }`
+
+Errors return `422` with `{ "activated": false, "reason": "..." }`. Reasons: `not_found`, `revoked`, `expired`, `inactive`, `ip_limit_reached`, `invalid_ip`.
+
+### Check a license
+
+```http
+POST /api/v1/licenses/validate
+Content-Type: application/json
+
+{ "license_key": "FNET-XXXX-XXXX-XXXX-XXXX", "ip": "203.0.113.10" }
+```
+
+Returns `{ "valid": true, ... }` or `{ "valid": false, "reason": "..." }`. If the license has activated IPs and the given `ip` is not one of them, the result is `valid: false` with `reason: "ip_not_activated"`.
+
+### Deactivate a server IP
+
+```http
+POST /api/v1/licenses/deactivate
+Content-Type: application/json
+
+{ "license_key": "FNET-XXXX-XXXX-XXXX-XXXX", "ip": "203.0.113.10" }
+```
+
+## Changing the server IP from the website
+
+The customer opens `/licenses`, enters the license key and email, then uses **Change IP** on an activated IP. The old IP stops working at the next license check and the new IP works right away. No action from the admin is needed.

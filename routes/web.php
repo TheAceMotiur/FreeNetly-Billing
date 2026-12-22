@@ -1,0 +1,78 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LicenseController as AdminLicenseController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PlanController as AdminPlanController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DocsController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LicenseLookupController;
+use App\Http\Controllers\PricingController;
+use App\Http\Controllers\Webhooks\PolarWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
+
+Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
+Route::get('/docs/{page}', [DocsController::class, 'show'])->name('docs.show');
+
+Route::get('/checkout/{plan:slug}', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout/{plan:slug}', [CheckoutController::class, 'store'])->name('checkout.store');
+
+Route::get('/orders/{orderNumber}', [CheckoutController::class, 'show'])->name('orders.show');
+Route::post('/orders/{orderNumber}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
+
+Route::get('/licenses', [LicenseLookupController::class, 'index'])->name('licenses.index');
+Route::get('/licenses/view', [LicenseLookupController::class, 'view'])->name('licenses.view');
+Route::post('/licenses', [LicenseLookupController::class, 'show'])->name('licenses.show');
+Route::post('/licenses/change-ip', [LicenseLookupController::class, 'changeIp'])->name('licenses.change-ip');
+
+Route::post('/webhooks/polar', [PolarWebhookController::class, 'handle'])->name('webhooks.polar');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/pay', [AdminOrderController::class, 'markPaid'])->name('orders.pay');
+        Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
+
+        Route::get('/licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
+        Route::get('/licenses/create', [AdminLicenseController::class, 'create'])->name('licenses.create');
+        Route::post('/licenses', [AdminLicenseController::class, 'store'])->name('licenses.store');
+        Route::get('/licenses/{license}', [AdminLicenseController::class, 'show'])->name('licenses.show');
+        Route::post('/licenses/{license}/revoke', [AdminLicenseController::class, 'revoke'])->name('licenses.revoke');
+        Route::post('/licenses/{license}/reactivate', [AdminLicenseController::class, 'reactivate'])->name('licenses.reactivate');
+        Route::post('/licenses/{license}/extend', [AdminLicenseController::class, 'extend'])->name('licenses.extend');
+        Route::post('/licenses/{license}/activations/{activation}/ip', [AdminLicenseController::class, 'changeActivationIp'])->name('licenses.activations.ip');
+        Route::delete('/licenses/{license}/activations/{activation}', [AdminLicenseController::class, 'removeActivation'])->name('licenses.activations.destroy');
+
+        Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
+        Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
+        Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
+        Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
+        Route::put('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
+        Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
+
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    });
+});

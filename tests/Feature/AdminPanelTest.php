@@ -1,0 +1,249 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\License;
+use App\Models\Plan;
+use App\Models\Setting;
+use App\Models\User;
+use Database\Seeders\PlanSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminPanelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(PlanSeeder::class);
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['is_admin' => true]);
+    }
+
+    public function test_guests_and_normal_users_cannot_open_admin_pages(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+
+        $user = User::factory()->create(['is_admin' => false]);
+        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/admin/settings')->assertForbidden();
+        $this->actingAs($user)->get('/admin/users')->assertForbidden();
+    }
+
+    public function test_admin_can_open_every_admin_page(): void
+    {
+        $admin = $this->admin();
+
+        foreach ([
+            '/admin',
+            '/admin/orders',
+            '/admin/licenses',
+            '/admin/licenses/create',
+            '/admin/plans',
+            '/admin/plans/create',
+            '/admin/users',
+            '/admin/users/create',
+            '/admin/settings',
+        ] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+    }
+
+    public function test_admin_can_create_and_edit_users_and_toggle_is_admin(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => 'Second Admin',
+            'email' => 'second@example.com',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+            'is_admin' => '1',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $user = User::where('email', 'second@example.com')->firstOrFail();
+        $this->assertTrue($user->is_admin);
+
+        // Remove admin rights (is_admin not sent).
+        $this->actingAs($admin)->put(route('admin.users.update', $user), [
+            'name' => 'Second User',
+            'email' => 'second@example.com',
+        ])->assertRedirect(route('admin.users.index'));
+        $this->assertFalse($user->fresh()->is_admin);
+
+        // Admin cannot remove their own admin rights.
+        $this->actingAs($admin)->put(route('admin.users.update', $admin), [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'is_admin' => '1',
+        ]);
+        $this->actingAs($admin)->put(route('admin.users.update', $admin), [
+            'name' => $admin->name,
+            'email' => $admin->email,
+        ])->assertSessionHas('error');
+        $this->assertTrue($admin->fresh()->is_admin);
+
+        // Admin cannot delete their own account.
+        $this->actingAs($admin)->delete(route('admin.users.destroy', $admin))->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        // Admin can delete another user.
+        $this->actingAs($admin)->delete(route('admin.users.destroy', $user))->assertRedirect(route('admin.users.index'));
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    public function test_admin_can_manage_plans(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.plans.store'), [
+            'name' => 'Agency',
+            'description' => 'Many servers',
+            'price_monthly' => 99,
+            'price_yearly' => 990,
+            'price_lifetime' => '',
+            'max_ips' => 25,
+            'features' => "25 server IPs\nWhite label",
+            'is_active' => '1',
+            'sort_order' => 4,
+            'polar_product_monthly' => 'prod-monthly',
+        ])->assertRedirect(route('admin.plans.index'));
+
+        $plan = Plan::where('slug', 'agency')->firstOrFail();
+        $this->assertSame(25, $plan->max_ips);
+        $this->assertSame(['25 server IPs', 'White label'], $plan->features);
+        $this->assertSame('prod-monthly', $plan->polar_product_monthly);
+
+        $this->actingAs($admin)->put(route('admin.plans.update', $plan), [
+            'name' => 'Agency Plus',
+            'price_monthly' => 120,
+            'price_yearly' => 1200,
+            'price_lifetime' => 499,
+            'max_ips' => 30,
+            'is_active' => '1',
+            'sort_order' => 5,
+        ])->assertRedirect(route('admin.plans.index'));
+        $this->assertSame('Agency Plus', $plan->fresh()->name);
+        $this->assertSame(30, $plan->fresh()->max_ips);
+
+        // Unused plan can be deleted; a plan with orders cannot.
+        $this->actingAs($admin)->delete(route('admin.plans.destroy', $plan))->assertRedirect(route('admin.plans.index'));
+        $this->assertDatabaseMissing('plans', ['id' => $plan->id]);
+
+        $starter = Plan::where('slug', 'starter')->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.licenses.store'), [
+            'plan_id' => $starter->id,
+            'customer_email' => 'jane@example.com',
+            'billing_cycle' => 'monthly',
+        ]);
+        $this->actingAs($admin)->delete(route('admin.plans.destroy', $starter))->assertSessionHas('error');
+        $this->assertDatabaseHas('plans', ['id' => $starter->id]);
+    }
+
+    public function test_admin_can_issue_license_change_ip_and_extend(): void
+    {
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'starter')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.licenses.store'), [
+            'plan_id' => $plan->id,
+            'customer_email' => 'client@example.com',
+            'billing_cycle' => 'monthly',
+        ])->assertRedirect();
+
+        $license = License::firstOrFail();
+        $this->assertTrue($license->isUsable());
+        $expires = $license->expires_at->copy();
+
+        // Admin extends by one year.
+        $this->actingAs($admin)->post(route('admin.licenses.extend', $license), [
+            'billing_cycle' => 'yearly',
+        ])->assertRedirect();
+        $this->assertTrue($license->fresh()->expires_at->gt($expires));
+
+        // Customer activates an IP through the API.
+        $this->postJson('/api/v1/licenses/activate', [
+            'license_key' => $license->license_key,
+            'ip' => '203.0.113.10',
+        ])->assertOk();
+
+        $activation = $license->activations()->firstOrFail();
+
+        // Admin changes the IP.
+        $this->actingAs($admin)->post(route('admin.licenses.activations.ip', [$license, $activation->id]), [
+            'new_ip' => '198.51.100.7',
+        ])->assertRedirect();
+
+        $this->postJson('/api/v1/licenses/validate', [
+            'license_key' => $license->license_key,
+            'ip' => '198.51.100.7',
+        ])->assertOk()->assertJson(['valid' => true]);
+
+        $this->assertSame('198.51.100.7', $license->activations()->first()->ip_address);
+    }
+
+    public function test_admin_settings_control_billing_config(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'payment_gateway' => 'polar',
+            'currency' => 'eur',
+            'license_prefix' => 'fnet',
+            'polar_environment' => 'production',
+            'polar_access_token' => 'polar_oat_saved',
+            'polar_webhook_secret' => 'whsec_c2F2ZWQ=',
+            'api_key' => 'api-secret',
+            'bank_name' => 'Test Bank',
+            'bank_account_name' => 'FreeNetly Ltd',
+            'bank_account_number' => '1234',
+            'bank_instructions' => 'Use order number as note.',
+        ])->assertRedirect(route('admin.settings.edit'));
+
+        $this->assertSame('polar', Setting::getValue('payment_gateway'));
+        $this->assertSame('EUR', Setting::getValue('currency'));
+        $this->assertSame('FNET', Setting::getValue('license_prefix'));
+        $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+
+        // Blank secret keeps the saved value.
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'payment_gateway' => 'polar',
+            'currency' => 'USD',
+            'license_prefix' => 'FNET',
+            'polar_environment' => 'production',
+            'polar_access_token' => '',
+            'polar_webhook_secret' => '',
+            'api_key' => '',
+            'bank_name' => 'Test Bank',
+            'bank_account_name' => 'FreeNetly Ltd',
+            'bank_account_number' => '1234',
+            'bank_instructions' => 'Use order number as note.',
+        ])->assertRedirect(route('admin.settings.edit'));
+
+        $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+
+        // A fresh app boot applies the saved settings to config (as on a new request).
+        (new \App\Providers\AppServiceProvider($this->app))->boot();
+        $this->assertSame('polar', config('billing.payment_gateway'));
+        $this->assertSame('https://api.polar.sh/v1', config('billing.polar.api_url'));
+        $this->assertSame('Test Bank', config('billing.bank_details.bank_name'));
+
+        // Clear the API key.
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'payment_gateway' => 'manual',
+            'currency' => 'USD',
+            'license_prefix' => 'FNET',
+            'polar_environment' => 'sandbox',
+            'clear_api_key' => '1',
+            'clear_polar_access_token' => '1',
+        ])->assertRedirect(route('admin.settings.edit'));
+
+        $this->assertSame('', Setting::getValue('api_key'));
+        $this->assertSame('', Setting::getValue('polar_access_token'));
+    }
+}
