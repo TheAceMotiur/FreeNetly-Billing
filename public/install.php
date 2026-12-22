@@ -799,13 +799,19 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
             throw new RuntimeException('Could not add the plans and admin user: ' . ($seed['output'] ?: 'unknown error'));
         }
 
-        $updated = Illuminate\Support\Facades\DB::table('users')
+        $admin = Illuminate\Support\Facades\DB::table('users')
             ->where('email', $values['admin_email'])
-            ->update(['name' => $values['admin_name'], 'is_admin' => true, 'updated_at' => gmdate('Y-m-d H:i:s')]);
+            ->first();
 
-        if (! $updated) {
+        if (! $admin) {
             throw new RuntimeException('The admin user was not created.');
         }
+
+        // Do not rely on the update row count: MySQL reports 0 when the
+        // values are already the same (for example the default admin name).
+        Illuminate\Support\Facades\DB::table('users')
+            ->where('id', $admin->id)
+            ->update(['name' => $values['admin_name'], 'is_admin' => true, 'updated_at' => gmdate('Y-m-d H:i:s')]);
     } catch (Throwable $e) {
         // Remove the half-installed state so the form can be sent again.
         try {
