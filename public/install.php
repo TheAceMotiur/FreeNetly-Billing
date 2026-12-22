@@ -608,12 +608,13 @@ function fn_default_form(): array
         'db_username' => '',
         'admin_name' => 'FreeNetly Admin',
         'admin_email' => '',
-        'payment_gateway' => 'polar',
+        'payment_gateway' => 'manual',
         'currency' => 'USD',
         'license_prefix' => 'FNET',
         'billing_api_key' => strtoupper(bin2hex(random_bytes(24))),
-        'polar_environment' => 'sandbox',
+        'bank_name' => '',
         'bank_account_name' => 'FreeNetly',
+        'bank_account_number' => '',
         'bank_instructions' => 'Send the exact amount and put the order number in the payment note.',
     ];
 }
@@ -679,10 +680,9 @@ function fn_validate_install(array $post): array
     }
     $values['admin_password'] = $password;
 
-    $values['payment_gateway'] = $get('payment_gateway');
-    if (! in_array($values['payment_gateway'], ['polar', 'manual', 'demo'], true)) {
-        $errors[] = 'Payment gateway is not valid.';
-    }
+    // Payments start with the Manual (bank transfer) gateway.
+    // The gateway and Polar settings can be changed later in Admin -> Settings.
+    $values['payment_gateway'] = 'manual';
 
     $values['currency'] = strtoupper($get('currency'));
     if (! preg_match('/^[A-Z]{3}$/', $values['currency'])) {
@@ -699,14 +699,7 @@ function fn_validate_install(array $post): array
         $errors[] = 'License API key must not have spaces and must be max 200 characters.';
     }
 
-    $values['polar_environment'] = $get('polar_environment');
-    if (! in_array($values['polar_environment'], ['sandbox', 'production'], true)) {
-        $errors[] = 'Polar environment is not valid.';
-    }
-
     $optional = [
-        'polar_access_token' => ['Polar access token', 500],
-        'polar_webhook_secret' => ['Polar webhook secret', 500],
         'bank_name' => ['Bank name', 190],
         'bank_account_name' => ['Bank account name', 190],
         'bank_account_number' => ['Bank account number', 190],
@@ -788,9 +781,6 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
         'BILLING_BANK_ACCOUNT_NAME' => $values['bank_account_name'],
         'BILLING_BANK_ACCOUNT_NUMBER' => $values['bank_account_number'],
         'BILLING_BANK_INSTRUCTIONS' => $values['bank_instructions'],
-        'POLAR_ACCESS_TOKEN' => $values['polar_access_token'],
-        'POLAR_WEBHOOK_SECRET' => $values['polar_webhook_secret'],
-        'POLAR_ENVIRONMENT' => $values['polar_environment'],
         'ADMIN_EMAIL' => $values['admin_email'],
         'ADMIN_PASSWORD' => $values['admin_password'],
     ]);
@@ -1231,8 +1221,9 @@ function fn_alerts(array $errors): void
     echo '</ul></div>';
 }
 
-function fn_field(string $label, string $name, string $value = '', array $opts = []): void
+function fn_field(string $label, string $name, ?string $value = '', array $opts = []): void
 {
+    $value = (string) $value;
     $type = $opts['type'] ?? 'text';
     $hint = $opts['hint'] ?? '';
     $placeholder = $opts['placeholder'] ?? '';
@@ -1254,8 +1245,9 @@ function fn_field(string $label, string $name, string $value = '', array $opts =
 /**
  * @param  array<string, string>  $options
  */
-function fn_select(string $label, string $name, string $selected, array $options, string $hint = ''): void
+function fn_select(string $label, string $name, ?string $selected, array $options, string $hint = ''): void
 {
+    $selected = (string) $selected;
     echo '<div class="field"><label for="f-' . fn_h($name) . '">' . fn_h($label) . '</label>';
     echo '<select id="f-' . fn_h($name) . '" name="' . fn_h($name) . '">';
     foreach ($options as $value => $text) {
@@ -1349,7 +1341,7 @@ if (! $installed) {
         // Keep typed values in the form (never passwords or keys).
         $repopulate = [
             'app_url', 'db_host', 'db_port', 'db_database', 'db_username', 'admin_name', 'admin_email',
-            'payment_gateway', 'currency', 'license_prefix', 'billing_api_key', 'polar_environment',
+            'currency', 'license_prefix', 'billing_api_key',
             'bank_name', 'bank_account_name', 'bank_account_number', 'bank_instructions',
         ];
         foreach ($repopulate as $key) {
@@ -1438,12 +1430,8 @@ if (! $installed) {
         </div>
 
         <div class="card">
-            <h2>Payments and licenses</h2>
-            <?php fn_select('Payment gateway', 'payment_gateway', $form['payment_gateway'], [
-                'polar' => 'Polar (polar.sh) - recommended',
-                'manual' => 'Manual (bank transfer, admin marks paid)',
-                'demo' => 'Demo - instant test payment (local testing only)',
-            ]); ?>
+            <h2>Licenses</h2>
+            <p class="muted">Payment settings (gateway, Polar, bank details) can be added later in <strong>Admin &rarr; Settings</strong>.</p>
             <div class="grid2">
                 <?php fn_field('Currency', 'currency', $form['currency'], ['required' => true, 'placeholder' => 'USD', 'hint' => '3-letter code, for example USD or EUR.']); ?>
                 <?php fn_field('License prefix', 'license_prefix', $form['license_prefix'], ['required' => true, 'placeholder' => 'FNET', 'hint' => 'Keys look like FNET-XXXX-XXXX-XXXX-XXXX.']); ?>
@@ -1451,20 +1439,6 @@ if (! $installed) {
             <?php fn_field('License API key', 'billing_api_key', $form['billing_api_key'], [
                 'hint' => 'Already filled with a random key. The FreeNetly panel sends this key in the X-API-Key header. Keep it secret.',
             ]); ?>
-            <?php fn_select('Polar environment', 'polar_environment', $form['polar_environment'], [
-                'sandbox' => 'Sandbox (testing)',
-                'production' => 'Production (live payments)',
-            ]); ?>
-            <?php fn_field('Polar access token', 'polar_access_token', '', ['type' => 'password', 'hint' => 'Optional now. Add or change it later in Admin -> Settings.']); ?>
-            <?php fn_field('Polar webhook secret', 'polar_webhook_secret', '', ['type' => 'password', 'hint' => 'Optional now. Add or change it later in Admin -> Settings.']); ?>
-            <div class="grid2">
-                <?php fn_field('Bank name', 'bank_name', $form['bank_name'], ['hint' => 'Only for the Manual gateway.']); ?>
-                <?php fn_field('Bank account name', 'bank_account_name', $form['bank_account_name']); ?>
-            </div>
-            <div class="grid2">
-                <?php fn_field('Bank account number', 'bank_account_number', $form['bank_account_number']); ?>
-                <?php fn_field('Bank instructions', 'bank_instructions', $form['bank_instructions']); ?>
-            </div>
         </div>
 
         <div class="btn-row">
