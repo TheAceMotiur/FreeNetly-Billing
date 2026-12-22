@@ -959,9 +959,10 @@ function fn_migrate_after_update(string $root): array
     $cli = fn_run_artisan($root, ['migrate', '--force', '--no-interaction']);
 
     if ($cli['ran'] && $cli['ok']) {
+        $seed = fn_seed_plans($root);
         fn_run_artisan($root, ['optimize:clear', '--no-interaction']);
 
-        return ['ok' => true, 'output' => $cli['output'], 'mode' => 'cli'];
+        return ['ok' => $seed['ok'], 'output' => trim($cli['output'] . "\n" . $seed['output']), 'mode' => 'cli'];
     }
 
     try {
@@ -974,14 +975,39 @@ function fn_migrate_after_update(string $root): array
     }
 
     if ($inProcess['ok']) {
+        $seed = fn_seed_plans($root);
         fn_artisan_call('optimize:clear');
 
-        return ['ok' => true, 'output' => $inProcess['output'], 'mode' => 'in-process'];
+        return ['ok' => $seed['ok'], 'output' => trim($inProcess['output'] . "\n" . $seed['output']), 'mode' => 'in-process'];
     }
 
     $output = trim(($inProcess['output'] ?? '') . ($cli['output'] !== '' ? "\n" . $cli['output'] : ''));
 
     return ['ok' => false, 'output' => $output, 'mode' => 'in-process'];
+}
+
+/**
+ * Update the default plans (Free and Pro) after an update. Only the plan
+ * seeder runs here, so the admin user and other data stay the same.
+ *
+ * @return array{ok: bool, output: string}
+ */
+function fn_seed_plans(string $root): array
+{
+    $cli = fn_run_artisan($root, ['db:seed', '--class=Database\\Seeders\\PlanSeeder', '--force', '--no-interaction']);
+
+    if ($cli['ran'] && $cli['ok']) {
+        return ['ok' => true, 'output' => $cli['output']];
+    }
+
+    try {
+        fn_boot($root);
+        $inProcess = fn_artisan_call('db:seed', ['--class' => 'Database\\Seeders\\PlanSeeder', '--force' => true]);
+    } catch (Throwable $e) {
+        return ['ok' => false, 'output' => trim(($cli['output'] ?? '') . "\n" . $e->getMessage())];
+    }
+
+    return ['ok' => $inProcess['ok'], 'output' => trim(($inProcess['output'] ?? '') . ($cli['output'] !== '' ? "\n" . $cli['output'] : ''))];
 }
 
 /**
