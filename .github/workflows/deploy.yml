@@ -1,0 +1,55 @@
+name: Deploy to FTP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get latest code
+        uses: actions/checkout@v4
+
+      - name: Sync files over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftp
+          local-dir: ./
+          # Folder on the server, relative to the folder where FTP login starts.
+          # Change this if the app lives in another folder, for example: ./billing/
+          server-dir: ./
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            node_modules/**
+            vendor/**
+            tests/**
+            storage/**
+            bootstrap/cache/**
+            public/storage/**
+            .env
+            .env.backup
+            .env.production
+            .phpunit.result.cache
+            .phpunit.cache/**
+            .idea/**
+            .vscode/**
+            .DS_Store
+            Thumbs.db
+            *.log
