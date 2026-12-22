@@ -51,6 +51,17 @@ Notes:
 - The repository is public, so updates need no GitHub token. If you make it private, add `GITHUB_TOKEN=...` to `.env`.
 - Admin login on the update screen is limited to 5 failed tries per 10 minutes per IP address.
 
+## FTP deploy (GitHub Actions)
+
+`.github/workflows/deploy.yml` deploys the app to the FTP server on every push to `main`. It uses three GitHub Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+
+Server layout (relative to the FTP login folder):
+
+- App root is the FTP login folder: `app/`, `config/`, `routes/`, `resources/`, `database/`, `bootstrap/`, `public/`, `.env`, `vendor/`, `storage/`.
+- Website root is `public_html/`. The workflow copies the contents of `public/` there (`index.php`, `install.php`, `.htaccess`, `build/`, `robots.txt`, `favicon.ico`). The domain must point to `public_html`.
+- `.env`, `vendor/`, `storage/`, `bootstrap/cache/` and `tests/` are not uploaded. Create `.env` with the installer (or upload it once), and run `composer install` in the app root once.
+- After the first deploy, open `https://your-domain/install.php` to finish the setup.
+
 ## Admin panel and the `is_admin` system
 
 Every user has an `is_admin` flag. Only users with `is_admin = true` can open `/admin`. Guests go to `/admin/login`; normal users get 403.

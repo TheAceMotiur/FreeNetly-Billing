@@ -23,3 +23,8 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# FTP deploy state file: do not serve it on the website.
+<Files ".ftp-deploy-sync-state.json">
+    Require all denied
+</Files>

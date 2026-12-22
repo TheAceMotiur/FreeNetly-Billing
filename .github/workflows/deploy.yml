@@ -20,7 +20,9 @@ jobs:
       - name: Get latest code
         uses: actions/checkout@v4
 
-      - name: Sync files over FTP
+      # The app root is the FTP login folder (the folder above public_html).
+      # It holds app/, config/, .env, vendor/ and storage/.
+      - name: Sync app files over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -29,8 +31,6 @@ jobs:
           port: 21
           protocol: ftp
           local-dir: ./
-          # Folder on the server, relative to the folder where FTP login starts.
-          # Change this if the app lives in another folder, for example: ./billing/
           server-dir: ./
           log-level: standard
           exclude: |
@@ -50,6 +50,25 @@ jobs:
             .phpunit.cache/**
             .idea/**
             .vscode/**
+            .DS_Store
+            Thumbs.db
+            *.log
+
+      # The website domain points to the public_html folder.
+      # Put the files from public/ there (index.php, install.php, .htaccess, build/).
+      - name: Put public files in public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftp
+          local-dir: ./public/
+          server-dir: ./public_html/
+          log-level: standard
+          exclude: |
+            storage/**
             .DS_Store
             Thumbs.db
             *.log
