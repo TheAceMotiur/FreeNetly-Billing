@@ -10,7 +10,7 @@ jobs:
   info:
     runs-on: ubuntu-latest
     steps:
-      - name: List FTP folders
+      - name: Put probe files
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -25,30 +25,11 @@ jobs:
           ftp.connect(host, 21, timeout=30)
           ftp.login(user, pwd)
           print("cwd:", ftp.pwd())
-          def walk(path, depth=0):
-              if depth > 6:
-                  return
-              lines = []
+          for path in ["probe-root-fn.txt", "public_html/probe-html-fn.txt", "public_html/public_html/probe-html2-fn.txt"]:
               try:
-                  ftp.retrlines("LIST " + path, lines.append)
+                  ftp.storbinary("STOR " + path, io.BytesIO(b"probe " + path.encode()))
+                  print("stored", path)
               except Exception as e:
-                  print("ERR", path, type(e).__name__, e)
-                  return
-              for line in lines:
-                  print("  " * depth + line)
-                  name = line.split()[-1]
-                  if line.startswith("d") and name not in (".", ".."):
-                      walk(path.rstrip("/") + "/" + name, depth + 1)
-          print("=== /public_html")
-          walk("/public_html")
-          for f in [".ftp-deploy-sync-state.json", ".htaccess", "public_html/.htaccess", "public_html/index.php", "public_html/index.html"]:
-              try:
-                  buf = io.BytesIO()
-                  ftp.retrbinary("RETR " + f, buf.write)
-                  data = buf.getvalue()
-                  print("=== FILE", f, len(data))
-                  print(data[:4000].decode("utf-8", "replace"))
-              except Exception as e:
-                  print("file", f, "->", type(e).__name__, e)
+                  print("store", path, "->", type(e).__name__, e)
           ftp.quit()
           PY
