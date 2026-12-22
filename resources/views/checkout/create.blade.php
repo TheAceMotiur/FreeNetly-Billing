@@ -45,7 +45,9 @@
                 </div>
 
                 <div class="rounded-lg border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-400">
-                    @if ($gateway === 'polar')
+                    @if ((float) $amount <= 0)
+                        This plan is free. No payment is needed. Your license key appears on the next page.
+                    @elseif ($gateway === 'polar')
                         Payment: you will finish the payment on <span class="text-sky-300">Polar checkout</span>, then return to your order page.
                     @elseif ($gateway === 'demo')
                         Payment mode: <span class="text-sky-300">demo (instant test payment)</span>
@@ -55,7 +57,11 @@
                 </div>
 
                 <button type="submit" class="w-full rounded-lg bg-sky-500 px-4 py-2.5 font-semibold text-slate-950 hover:bg-sky-400">
-                    {{ $gateway === 'polar' ? 'Continue to Polar checkout' : 'Place order' }} — ${{ number_format((float) $amount, 2) }}
+                    @if ((float) $amount <= 0)
+                        Get free license
+                    @else
+                        {{ $gateway === 'polar' ? 'Continue to Polar checkout' : 'Place order' }} — ${{ number_format((float) $amount, 2) }}
+                    @endif
                 </button>
             </form>
         </div>

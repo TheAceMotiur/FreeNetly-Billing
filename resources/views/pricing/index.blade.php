@@ -11,7 +11,7 @@
     @if ($plans->isEmpty())
         <p class="text-center text-slate-400">No plans are available right now.</p>
     @else
-        <div class="grid gap-6 md:grid-cols-3">
+        <div class="grid gap-6 md:grid-cols-2">
             @foreach ($plans as $plan)
                 <div id="plan-{{ $plan->slug }}" class="flex flex-col rounded-xl border border-slate-800 bg-slate-900 p-6">
                     <h2 class="text-xl font-semibold">{{ $plan->name }}</h2>
@@ -27,10 +27,23 @@
                         @endif
 
                         @if ((float) $plan->price_yearly > 0)
+                            @php
+                                $yearlyDiscount = (float) $plan->price_monthly > 0
+                                    ? (int) round((1 - (float) $plan->price_yearly / ((float) $plan->price_monthly * 12)) * 100)
+                                    : 0;
+                            @endphp
                             <a href="{{ route('checkout.create', ['plan' => $plan->slug, 'cycle' => 'yearly']) }}"
                                class="flex items-baseline justify-between rounded-lg border border-slate-700 px-4 py-3 hover:border-sky-500">
-                                <span class="text-sm text-slate-300">Yearly</span>
+                                <span class="text-sm text-slate-300">Yearly @if ($yearlyDiscount > 0)<span class="ml-1 rounded-full bg-emerald-900 px-2 py-0.5 text-xs text-emerald-200">Save {{ $yearlyDiscount }}%</span>@endif</span>
                                 <span class="text-lg font-semibold">${{ number_format((float) $plan->price_yearly, 2) }}<span class="text-xs text-slate-400">/yr</span></span>
+                            </a>
+                        @endif
+
+                        @if ((float) $plan->price_monthly <= 0 && (float) $plan->price_yearly <= 0 && $plan->price_lifetime === null)
+                            <a href="{{ route('checkout.create', ['plan' => $plan->slug, 'cycle' => 'monthly']) }}"
+                               class="flex items-baseline justify-between rounded-lg border border-emerald-700 bg-emerald-950 px-4 py-3 hover:border-emerald-400">
+                                <span class="text-sm text-emerald-200">Free plan</span>
+                                <span class="text-lg font-semibold">$0.00</span>
                             </a>
                         @endif
 

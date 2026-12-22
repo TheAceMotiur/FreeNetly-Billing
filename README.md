@@ -4,7 +4,7 @@ Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses My
 
 ## What it does
 
-- Public website: homepage (`/`), pricing page (`/pricing`) with plans (monthly, yearly, lifetime), and docs (`/docs`) with guides for install, license activation, the license API, billing/Polar and FAQ.
+- Public website: homepage (`/`), pricing page (`/pricing`) with plans (Free and Pro; Pro is $20/month or $216/year), and docs (`/docs`) with guides for install, license activation, the license API, billing/Polar and FAQ.
 - Checkout: customer enters name and email, an order is created, and the customer pays on Polar checkout.
 - Polar webhook marks the order paid and issues a license key (`FNET-XXXX-XXXX-XXXX-XXXX`).
 - Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
@@ -72,7 +72,7 @@ Admin pages:
 - **Dashboard**: orders, licenses and revenue counts, recent orders and licenses, current gateway and Polar status.
 - **Orders**: list, filter by status, view, mark paid (issues license), cancel.
 - **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
-- **Plans**: create, edit (prices, max IPs, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
+- **Plans**: create, edit (prices, max IPs, Pro features such as API access and the reseller system, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
 - **Settings**: change payment gateway (polar, manual, demo), currency, license prefix, Polar environment, Polar access token, Polar webhook secret, and bank transfer details. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
 
@@ -81,7 +81,7 @@ Seeded admin account: `admin@freenetly.test` / `password`.
 ## Polar setup
 
 1. Create a Polar account and organization (start in **Sandbox** to test).
-2. Create one Polar product for each plan and billing cycle you sell (for example: Starter Monthly, Starter Yearly, Pro Monthly, Pro Yearly, Lifetime). Set the price to match the plan price.
+2. Create one Polar product for each plan and billing cycle you sell (for example: Pro Monthly and Pro Yearly). Set the price to match the plan price. The Free plan needs no Polar product.
 3. Create an **Organization Access Token** in Polar (Settings → Developers → Organization Access Tokens) and put it in `.env` as `POLAR_ACCESS_TOKEN`.
 4. In `Admin → Plans → Edit`, paste the Polar **product ID** for each cycle (monthly, yearly, lifetime) and save.
 5. Create a webhook endpoint in Polar (Settings → Webhooks):
@@ -124,7 +124,7 @@ Content-Type: application/json
 
 `ip` is the public IP of the server that runs the control panel. `domain` and `instance_id` are optional.
 
-Response: `{ "activated": true, "license_key": "...", "status": "active", "plan": "Starter", "expires_at": "...", "max_ips": 1, "activated_ips": ["203.0.113.10"], "activations": [...], "features": [...] }`
+Response: `{ "activated": true, "license_key": "...", "status": "active", "plan": "Pro", "expires_at": "...", "max_ips": 5, "allows_api": true, "allows_reseller": true, "activated_ips": ["203.0.113.10"], "activations": [...], "features": [...] }`
 
 Errors return `422` with `{ "activated": false, "reason": "..." }`. Reasons: `not_found`, `revoked`, `expired`, `inactive`, `ip_limit_reached`, `invalid_ip`.
 

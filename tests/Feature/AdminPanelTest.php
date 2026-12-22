@@ -108,6 +108,8 @@ class AdminPanelTest extends TestCase
             'price_yearly' => 990,
             'price_lifetime' => '',
             'max_ips' => 25,
+            'allows_api' => '1',
+            'allows_reseller' => '1',
             'features' => "25 server IPs\nWhite label",
             'is_active' => '1',
             'sort_order' => 4,
@@ -116,6 +118,8 @@ class AdminPanelTest extends TestCase
 
         $plan = Plan::where('slug', 'agency')->firstOrFail();
         $this->assertSame(25, $plan->max_ips);
+        $this->assertTrue($plan->allows_api);
+        $this->assertTrue($plan->allows_reseller);
         $this->assertSame(['25 server IPs', 'White label'], $plan->features);
         $this->assertSame('prod-monthly', $plan->polar_product_monthly);
 
@@ -135,20 +139,20 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.plans.destroy', $plan))->assertRedirect(route('admin.plans.index'));
         $this->assertDatabaseMissing('plans', ['id' => $plan->id]);
 
-        $starter = Plan::where('slug', 'starter')->firstOrFail();
+        $free = Plan::where('slug', 'free')->firstOrFail();
         $this->actingAs($admin)->post(route('admin.licenses.store'), [
-            'plan_id' => $starter->id,
+            'plan_id' => $free->id,
             'customer_email' => 'jane@example.com',
             'billing_cycle' => 'monthly',
         ]);
-        $this->actingAs($admin)->delete(route('admin.plans.destroy', $starter))->assertSessionHas('error');
-        $this->assertDatabaseHas('plans', ['id' => $starter->id]);
+        $this->actingAs($admin)->delete(route('admin.plans.destroy', $free))->assertSessionHas('error');
+        $this->assertDatabaseHas('plans', ['id' => $free->id]);
     }
 
     public function test_admin_can_issue_license_change_ip_and_extend(): void
     {
         $admin = $this->admin();
-        $plan = Plan::where('slug', 'starter')->firstOrFail();
+        $plan = Plan::where('slug', 'free')->firstOrFail();
 
         $this->actingAs($admin)->post(route('admin.licenses.store'), [
             'plan_id' => $plan->id,

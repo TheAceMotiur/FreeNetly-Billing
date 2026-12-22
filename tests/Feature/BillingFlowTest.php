@@ -31,7 +31,7 @@ class BillingFlowTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('FreeNetly')->assertSee('Buy a license');
 
-        $this->get('/pricing')->assertOk()->assertSee('Starter')->assertSee('Pro')->assertSee('Lifetime');
+        $this->get('/pricing')->assertOk()->assertSee('Free')->assertSee('Pro')->assertSee('20.00')->assertSee('216.00')->assertSee('Save 10%')->assertDontSee('Starter')->assertDontSee('Lifetime');
 
         $this->get('/docs')->assertOk()->assertSee('FreeNetly docs');
 
@@ -56,12 +56,75 @@ class BillingFlowTest extends TestCase
 
         $response->assertRedirect(route('orders.show', $order->order_number));
         $this->assertSame('pending', $order->status);
-        $this->assertSame('29.00', $order->amount);
+        $this->assertSame('20.00', $order->amount);
+    }
+
+    public function test_plans_are_free_and_pro(): void
+    {
+        $free = Plan::where('slug', 'free')->firstOrFail();
+        $pro = Plan::where('slug', 'pro')->firstOrFail();
+
+        $this->assertSame('0.00', $free->price_monthly);
+        $this->assertSame('0.00', $free->price_yearly);
+        $this->assertFalse($free->allows_api);
+        $this->assertFalse($free->allows_reseller);
+        $this->assertSame(1, $free->max_ips);
+
+        $this->assertSame('20.00', $pro->price_monthly);
+        $this->assertSame('216.00', $pro->price_yearly);
+        $this->assertTrue($pro->allows_api);
+        $this->assertTrue($pro->allows_reseller);
+
+        $this->assertSame(2, Plan::where('is_active', true)->count());
+    }
+
+    public function test_free_plan_issues_a_license_with_no_payment(): void
+    {
+        $plan = Plan::where('slug', 'free')->firstOrFail();
+
+        $response = $this->post(route('checkout.store', $plan->slug), [
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Free User',
+            'customer_email' => 'free@example.com',
+        ]);
+
+        $order = Order::firstOrFail();
+
+        $response->assertRedirect(route('orders.show', $order->order_number));
+        $this->assertSame('paid', $order->status);
+        $this->assertSame('0.00', $order->amount);
+
+        $license = License::firstOrFail();
+
+        $this->postJson('/api/v1/licenses/validate', [
+            'license_key' => $license->license_key,
+        ])->assertOk()->assertJson([
+            'valid' => true,
+            'plan' => 'Free',
+            'max_ips' => 1,
+            'allows_api' => false,
+            'allows_reseller' => false,
+        ]);
+    }
+
+    public function test_pro_license_reports_api_and_reseller_access(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $license = $this->issueLicense($plan->id, 'yearly');
+
+        $this->postJson('/api/v1/licenses/validate', [
+            'license_key' => $license->license_key,
+        ])->assertOk()->assertJson([
+            'valid' => true,
+            'plan' => 'Pro',
+            'allows_api' => true,
+            'allows_reseller' => true,
+        ]);
     }
 
     public function test_paid_order_gets_a_working_license(): void
     {
-        $plan = Plan::where('slug', 'starter')->firstOrFail(); // 1 IP
+        $plan = Plan::where('slug', 'free')->firstOrFail(); // 1 IP
         $order = $this->makeOrder($plan->id, 'monthly', 'jane@example.com');
 
         $admin = User::factory()->create(['is_admin' => true]);
@@ -78,14 +141,16 @@ class BillingFlowTest extends TestCase
             'license_key' => $license->license_key,
         ])->assertOk()->assertJson([
             'valid' => true,
-            'plan' => 'Starter',
+            'plan' => 'Free',
             'max_ips' => 1,
+            'allows_api' => false,
+            'allows_reseller' => false,
         ]);
     }
 
     public function test_ip_activation_limit_and_validation(): void
     {
-        $plan = Plan::where('slug', 'starter')->firstOrFail(); // 1 IP
+        $plan = Plan::where('slug', 'free')->firstOrFail(); // 1 IP
         $license = $this->issueLicense($plan->id, 'monthly');
 
         $this->postJson('/api/v1/licenses/activate', [
@@ -135,7 +200,7 @@ class BillingFlowTest extends TestCase
 
     public function test_revoked_license_is_rejected(): void
     {
-        $plan = Plan::where('slug', 'starter')->firstOrFail();
+        $plan = Plan::where('slug', 'free')->firstOrFail();
         $license = $this->issueLicense($plan->id, 'lifetime');
         $license->update(['status' => 'revoked']);
 
@@ -146,7 +211,7 @@ class BillingFlowTest extends TestCase
 
     public function test_customer_can_change_server_ip_from_the_website(): void
     {
-        $plan = Plan::where('slug', 'starter')->firstOrFail();
+        $plan = Plan::where('slug', 'free')->firstOrFail();
         $license = $this->issueLicense($plan->id, 'monthly');
 
         $this->postJson('/api/v1/licenses/activate', [

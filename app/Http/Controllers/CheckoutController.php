@@ -27,15 +27,16 @@ class CheckoutController extends Controller
         }
 
         $gateway = $this->gateway();
+        $amount = $plan->priceFor($cycle);
 
-        if ($gateway === 'polar' && ! $this->polar->isConfigured()) {
+        if ((float) $amount > 0 && $gateway === 'polar' && ! $this->polar->isConfigured()) {
             return redirect()->route('pricing')->with('error', 'Polar is not configured yet. Add your Polar access token first.');
         }
 
         return view('checkout.create', [
             'plan' => $plan,
             'cycle' => $cycle,
-            'amount' => $plan->priceFor($cycle),
+            'amount' => $amount,
             'gateway' => $gateway,
         ]);
     }
@@ -60,6 +61,17 @@ class CheckoutController extends Controller
             );
         } catch (RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        if ((float) $order->amount <= 0) {
+            try {
+                $this->billing->markPaid($order, 'Free plan. No payment needed.');
+            } catch (RuntimeException $e) {
+                return back()->withInput()->with('error', $e->getMessage());
+            }
+
+            return redirect()->route('orders.show', $order->order_number)
+                ->with('status', 'Your free license is ready.');
         }
 
         if ($gateway === 'polar') {

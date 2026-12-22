@@ -31,6 +31,8 @@ class PlanController extends Controller
 
         Plan::create([
             ...$data,
+            'allows_api' => $request->boolean('allows_api'),
+            'allows_reseller' => $request->boolean('allows_reseller'),
             'features' => $this->featuresFrom($request),
             'is_active' => $request->boolean('is_active'),
             'sort_order' => $data['sort_order'] ?? 0,
@@ -50,6 +52,8 @@ class PlanController extends Controller
 
         $plan->update([
             ...$data,
+            'allows_api' => $request->boolean('allows_api'),
+            'allows_reseller' => $request->boolean('allows_reseller'),
             'features' => $this->featuresFrom($request),
             'is_active' => $request->boolean('is_active'),
             'sort_order' => $data['sort_order'] ?? 0,
@@ -78,6 +82,8 @@ class PlanController extends Controller
             'price_yearly' => ['required', 'numeric', 'min:0', 'max:999999'],
             'price_lifetime' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'max_ips' => ['required', 'integer', 'min:1', 'max:1000'],
+            'allows_api' => ['nullable', 'boolean'],
+            'allows_reseller' => ['nullable', 'boolean'],
             'features' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],

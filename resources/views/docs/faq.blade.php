@@ -8,7 +8,7 @@
     <div class="mt-8 space-y-5">
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
             <h2 class="font-semibold">How many servers can I use one license on?</h2>
-            <p class="mt-2 text-sm text-slate-400">Each plan has an IP limit (max IPs). Starter covers 1 server IP, Pro covers 5 and Lifetime covers 10. You can see the limit on the <a href="{{ route('pricing') }}" class="text-sky-400 underline">Pricing</a> page.</p>
+            <p class="mt-2 text-sm text-slate-400">Each plan has an IP limit (max IPs). Free covers 1 server IP and is for your own server. Pro covers 5 server IPs and adds API access and the reseller system, so you can sell hosting. Pro costs $20 a month, or $216 a year (10% off). You can see the limit on the <a href="{{ route('pricing') }}" class="text-sky-400 underline">Pricing</a> page.</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
             <h2 class="font-semibold">I moved to a new server. What do I do?</h2>

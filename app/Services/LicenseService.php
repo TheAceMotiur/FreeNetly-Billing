@@ -307,6 +307,8 @@ class LicenseService
             'plan_slug' => $license->plan->slug,
             'expires_at' => $license->expires_at?->toIso8601String(),
             'max_ips' => $license->max_ips,
+            'allows_api' => (bool) $license->plan->allows_api,
+            'allows_reseller' => (bool) $license->plan->allows_reseller,
             'activated_ips' => $license->activations->pluck('ip_address')->values()->all(),
             'activations' => $license->activations->map(fn (LicenseActivation $a) => [
                 'ip_address' => $a->ip_address,

@@ -68,7 +68,7 @@ Content-Type: application/json
             </div>
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h3 class="font-semibold">Pay with Polar</h3>
-                <p class="mt-2 text-sm text-slate-400">Checkout, invoices and payments run through Polar (polar.sh). Monthly, yearly and lifetime options.</p>
+                <p class="mt-2 text-sm text-slate-400">Checkout, invoices and payments run through Polar (polar.sh). Pay monthly, or pay yearly and save 10%.</p>
             </div>
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h3 class="font-semibold">License key in seconds</h3>
@@ -79,8 +79,8 @@ Content-Type: application/json
                 <p class="mt-2 text-sm text-slate-400">Manage orders, licenses, plans, admin users and Polar settings from one place.</p>
             </div>
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                <h3 class="font-semibold">License API for the panel</h3>
-                <p class="mt-2 text-sm text-slate-400">Simple JSON endpoints to activate, validate and deactivate a server IP from the FreeNetly panel.</p>
+                <h3 class="font-semibold">Pro: API access and reseller system</h3>
+                <p class="mt-2 text-sm text-slate-400">Free is for your own server. Pro adds the panel API and the reseller system, so you can sell hosting.</p>
             </div>
         </div>
     </section>
@@ -92,7 +92,7 @@ Content-Type: application/json
             <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <p class="text-sm font-semibold text-sky-400">Step 1</p>
                 <p class="mt-2 font-medium">Pick a plan</p>
-                <p class="mt-1 text-sm text-slate-400">Choose monthly, yearly or lifetime and the number of server IPs you need.</p>
+                <p class="mt-1 text-sm text-slate-400">Choose Free for your own server, or Pro to sell hosting with API access and resellers.</p>
             </li>
             <li class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <p class="text-sm font-semibold text-sky-400">Step 2</p>
@@ -125,18 +125,23 @@ Content-Type: application/json
         @if ($plans->isEmpty())
             <p class="mt-6 text-sm text-slate-400">No plans are available right now.</p>
         @else
-            <div class="mt-6 grid gap-5 md:grid-cols-3">
+            <div class="mt-6 grid gap-5 md:grid-cols-2">
                 @foreach ($plans as $plan)
                     <div class="flex flex-col rounded-xl border border-slate-800 bg-slate-900 p-6">
                         <h3 class="text-lg font-semibold">{{ $plan->name }}</h3>
                         <p class="mt-1 text-sm text-slate-400">{{ $plan->description }}</p>
                         <p class="mt-4 text-2xl font-bold">
-                            @if ($plan->price_lifetime !== null && (float) $plan->price_monthly <= 0)
+                            @if ((float) $plan->price_monthly <= 0 && (float) $plan->price_yearly <= 0 && $plan->price_lifetime === null)
+                                Free
+                            @elseif ($plan->price_lifetime !== null && (float) $plan->price_monthly <= 0)
                                 ${{ number_format((float) $plan->price_lifetime, 2) }}<span class="text-sm font-normal text-slate-400"> once</span>
                             @else
                                 ${{ number_format((float) $plan->price_monthly, 2) }}<span class="text-sm font-normal text-slate-400">/month</span>
                             @endif
                         </p>
+                        @if ((float) $plan->price_yearly > 0)
+                            <p class="mt-1 text-xs text-slate-400">${{ number_format((float) $plan->price_yearly, 2) }}/year (save 10%)</p>
+                        @endif
                         <p class="mt-1 text-xs text-slate-500">Up to {{ $plan->max_ips }} {{ \Illuminate\Support\Str::plural('server IP', $plan->max_ips) }}</p>
                         <a href="{{ route('pricing') }}#plan-{{ $plan->slug }}" class="mt-5 rounded-lg border border-slate-700 px-4 py-2 text-center text-sm font-semibold hover:border-sky-500">
                             Choose {{ $plan->name }}

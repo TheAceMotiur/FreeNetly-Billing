@@ -19,6 +19,7 @@
                     <th class="px-4 py-3">Yearly</th>
                     <th class="px-4 py-3">Lifetime</th>
                     <th class="px-4 py-3">Max IPs</th>
+                    <th class="px-4 py-3">Pro features</th>
                     <th class="px-4 py-3">Polar products</th>
                     <th class="px-4 py-3">Active</th>
                     <th class="px-4 py-3"></th>
@@ -32,6 +33,9 @@
                         <td class="px-4 py-3">${{ number_format((float) $plan->price_yearly, 2) }}</td>
                         <td class="px-4 py-3">{{ $plan->price_lifetime !== null ? '$'.number_format((float) $plan->price_lifetime, 2) : '—' }}</td>
                         <td class="px-4 py-3">{{ $plan->max_ips }}</td>
+                        <td class="px-4 py-3 text-xs text-slate-400">
+                            {{ implode(', ', array_filter([$plan->allows_api ? 'API' : null, $plan->allows_reseller ? 'Reseller' : null])) ?: '—' }}
+                        </td>
                         <td class="px-4 py-3 text-xs text-slate-400">
                             @php
                                 $ids = array_filter([
@@ -48,7 +52,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">No plans yet.</td></tr>
+                    <tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">No plans yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

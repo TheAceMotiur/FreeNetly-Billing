@@ -46,6 +46,18 @@
     </div>
 </div>
 
+<fieldset class="space-y-3 rounded-lg border border-slate-800 bg-slate-950 p-4">
+    <legend class="px-1 text-sm font-semibold text-slate-200">Pro features</legend>
+    <label class="flex items-center gap-2 text-sm text-slate-300">
+        <input type="checkbox" name="allows_api" value="1" @checked(old('allows_api', $p?->allows_api ?? false)) class="rounded border-slate-600 bg-slate-950">
+        API access (API tokens and the panel API)
+    </label>
+    <label class="flex items-center gap-2 text-sm text-slate-300">
+        <input type="checkbox" name="allows_reseller" value="1" @checked(old('allows_reseller', $p?->allows_reseller ?? false)) class="rounded border-slate-600 bg-slate-950">
+        Reseller system (users can sell hosting)
+    </label>
+</fieldset>
+
 <div>
     <label for="features" class="mb-1 block text-sm text-slate-300">Features (one per line)</label>
     <textarea id="features" name="features" rows="5"
