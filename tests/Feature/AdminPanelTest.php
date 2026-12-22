@@ -198,7 +198,6 @@ class AdminPanelTest extends TestCase
             'polar_environment' => 'production',
             'polar_access_token' => 'polar_oat_saved',
             'polar_webhook_secret' => 'whsec_c2F2ZWQ=',
-            'api_key' => 'api-secret',
             'bank_name' => 'Test Bank',
             'bank_account_name' => 'FreeNetly Ltd',
             'bank_account_number' => '1234',
@@ -218,7 +217,6 @@ class AdminPanelTest extends TestCase
             'polar_environment' => 'production',
             'polar_access_token' => '',
             'polar_webhook_secret' => '',
-            'api_key' => '',
             'bank_name' => 'Test Bank',
             'bank_account_name' => 'FreeNetly Ltd',
             'bank_account_number' => '1234',
@@ -233,17 +231,14 @@ class AdminPanelTest extends TestCase
         $this->assertSame('https://api.polar.sh/v1', config('billing.polar.api_url'));
         $this->assertSame('Test Bank', config('billing.bank_details.bank_name'));
 
-        // Clear the API key.
         $this->actingAs($admin)->put(route('admin.settings.update'), [
             'payment_gateway' => 'manual',
             'currency' => 'USD',
             'license_prefix' => 'FNET',
             'polar_environment' => 'sandbox',
-            'clear_api_key' => '1',
             'clear_polar_access_token' => '1',
         ])->assertRedirect(route('admin.settings.edit'));
 
-        $this->assertSame('', Setting::getValue('api_key'));
         $this->assertSame('', Setting::getValue('polar_access_token'));
     }
 }

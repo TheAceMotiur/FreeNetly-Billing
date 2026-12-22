@@ -17,8 +17,7 @@
     <p class="mt-2 text-sm text-slate-300">
         Open the FreeNetly admin panel on port 2087, go to the license page and paste the key. The panel sends its public server IP to this billing app:
     </p>
-    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>POST https://billing.example.com/api/v1/licenses/activate
-X-API-Key: your-api-key
+    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>POST https://freenetly.com/api/v1/licenses/activate
 Content-Type: application/json
 
 {

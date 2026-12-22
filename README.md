@@ -9,7 +9,7 @@ Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses My
 - Polar webhook marks the order paid and issues a license key (`FNET-XXXX-XXXX-XXXX-XXXX`).
 - Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
 - "My License" page: the customer looks up a license by key and email, and can **change the server IP** from the website (for example after moving to a new server).
-- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (payment gateway, Polar keys, bank details, API key).
+- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (payment gateway, Polar keys, bank details).
 - License API for the Web Control Panel: activate an IP, check a license, deactivate an IP.
 
 ## Setup
@@ -32,9 +32,9 @@ The app includes a browser installer at `public/install.php`. Open `https://your
 
 **First time (site is not installed yet):**
 
-- The page checks the server (PHP 8.3+, extensions, writable folders, `vendor/`) and shows a form: site URL, MySQL host/port/database/user/password, admin name/email/password, payment gateway, currency, license prefix, license API key, Polar environment/token/webhook secret and bank details.
+- The page checks the server (PHP 8.3+, extensions, writable folders, `vendor/`) and shows a form: site URL, MySQL host/port/database/user/password, admin name/email/password, payment gateway, currency, license prefix, Polar environment/token/webhook secret and bank details.
 - It writes `.env` (`APP_ENV=production`, `APP_DEBUG=false`), creates the tables, adds the default plans and creates your admin account.
-- The "Installation complete" page shows the admin URL, license API URL, Polar webhook URL and the license API key. Copy the key into the FreeNetly control panel License page.
+- The "Installation complete" page shows the admin URL, license API URL and Polar webhook URL.
 
 **Later (site is already installed):**
 
@@ -74,7 +74,7 @@ Admin pages:
 - **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
 - **Plans**: create, edit (prices, max IPs, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
-- **Settings**: change payment gateway (polar, manual, demo), currency, license prefix, Polar environment, Polar access token, Polar webhook secret, license API key, and bank transfer details. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
+- **Settings**: change payment gateway (polar, manual, demo), currency, license prefix, Polar environment, Polar access token, Polar webhook secret, and bank transfer details. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
 
 Seeded admin account: `admin@freenetly.test` / `password`.
 
@@ -111,7 +111,7 @@ Docs pages are Blade views in `resources/views/docs/` and are listed in `DocsCon
 
 ## License API
 
-Base path: `/api/v1`. If `BILLING_API_KEY` is set, send the header `X-API-Key: <value>`.
+Base path: `/api/v1`. The endpoints need no API key.
 
 ### Activate a server IP (call from the control panel)
 

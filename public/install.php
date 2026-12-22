@@ -611,7 +611,6 @@ function fn_default_form(): array
         'payment_gateway' => 'manual',
         'currency' => 'USD',
         'license_prefix' => 'FNET',
-        'billing_api_key' => strtoupper(bin2hex(random_bytes(24))),
         'bank_name' => '',
         'bank_account_name' => 'FreeNetly',
         'bank_account_number' => '',
@@ -694,11 +693,6 @@ function fn_validate_install(array $post): array
         $errors[] = 'License prefix must be 2 to 8 letters or numbers.';
     }
 
-    $values['billing_api_key'] = $get('billing_api_key');
-    if ($values['billing_api_key'] !== '' && (strlen($values['billing_api_key']) > 200 || preg_match('/\s/', $values['billing_api_key']))) {
-        $errors[] = 'License API key must not have spaces and must be max 200 characters.';
-    }
-
     $optional = [
         'bank_name' => ['Bank name', 190],
         'bank_account_name' => ['Bank account name', 190],
@@ -775,7 +769,6 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
         'LOG_LEVEL' => 'warning',
         'BILLING_CURRENCY' => $values['currency'],
         'BILLING_PAYMENT_GATEWAY' => $values['payment_gateway'],
-        'BILLING_API_KEY' => $values['billing_api_key'],
         'BILLING_LICENSE_PREFIX' => $values['license_prefix'],
         'BILLING_BANK_NAME' => $values['bank_name'],
         'BILLING_BANK_ACCOUNT_NAME' => $values['bank_account_name'],
@@ -840,7 +833,6 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
         'admin_url' => $values['app_url'] . '/admin/login',
         'api_url' => $values['app_url'] . '/api/v1',
         'webhook_url' => $values['app_url'] . '/webhooks/polar',
-        'api_key' => $values['billing_api_key'],
         'gateway' => $values['payment_gateway'],
     ];
 }
@@ -1275,7 +1267,6 @@ function fn_render_done(array $done): void
     $adminUrl = (string) ($done['admin_url'] ?? '');
     $apiUrl = (string) ($done['api_url'] ?? '');
     $webhookUrl = (string) ($done['webhook_url'] ?? '');
-    $apiKey = (string) ($done['api_key'] ?? '');
     $gateway = (string) ($done['gateway'] ?? '');
     ?>
     <div class="alert ok"><strong>Installation complete.</strong> Your billing site is ready.</div>
@@ -1287,9 +1278,7 @@ function fn_render_done(array $done): void
             <div><dt>Admin panel</dt><dd><a href="<?= fn_h($adminUrl) ?>"><?= fn_h($adminUrl) ?></a></dd></div>
             <div><dt>License API</dt><dd><code><?= fn_h($apiUrl) ?></code></dd></div>
             <div><dt>Polar webhook URL</dt><dd><code><?= fn_h($webhookUrl) ?></code></dd></div>
-            <div><dt>License API key</dt><dd><code><?= fn_h($apiKey) ?></code></dd></div>
         </dl>
-        <p class="hint" style="margin-top:10px">Copy the license API key into the FreeNetly control panel License page (API key field). The panel sends it in the X-API-Key header.</p>
     </div>
 
     <div class="card">
@@ -1347,7 +1336,7 @@ if (! $installed) {
         // Keep typed values in the form (never passwords or keys).
         $repopulate = [
             'app_url', 'db_host', 'db_port', 'db_database', 'db_username', 'admin_name', 'admin_email',
-            'currency', 'license_prefix', 'billing_api_key',
+            'currency', 'license_prefix',
             'bank_name', 'bank_account_name', 'bank_account_number', 'bank_instructions',
         ];
         foreach ($repopulate as $key) {
@@ -1442,9 +1431,6 @@ if (! $installed) {
                 <?php fn_field('Currency', 'currency', $form['currency'], ['required' => true, 'placeholder' => 'USD', 'hint' => '3-letter code, for example USD or EUR.']); ?>
                 <?php fn_field('License prefix', 'license_prefix', $form['license_prefix'], ['required' => true, 'placeholder' => 'FNET', 'hint' => 'Keys look like FNET-XXXX-XXXX-XXXX-XXXX.']); ?>
             </div>
-            <?php fn_field('License API key', 'billing_api_key', $form['billing_api_key'], [
-                'hint' => 'Already filled with a random key. The FreeNetly panel sends this key in the X-API-Key header. Keep it secret.',
-            ]); ?>
         </div>
 
         <div class="btn-row">

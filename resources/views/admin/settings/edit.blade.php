@@ -81,22 +81,6 @@
         </section>
 
         <section class="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h2 class="font-semibold">License API</h2>
-            <div class="mt-4">
-                <label for="api_key" class="mb-1 block text-sm text-slate-300">API key for the control panel (optional)</label>
-                <input id="api_key" name="api_key" type="password" autocomplete="off"
-                       placeholder="{{ $hasApiKey ? 'Saved — leave blank to keep' : 'No key set' }}"
-                       class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs focus:border-sky-500 focus:outline-none">
-                <p class="mt-1 text-xs text-slate-500">When set, the license API needs the header <span class="font-mono">X-API-Key</span> with this value.</p>
-                @if ($hasApiKey)
-                    <label class="mt-1 flex items-center gap-2 text-xs text-slate-400">
-                        <input type="checkbox" name="clear_api_key" value="1" class="rounded border-slate-600 bg-slate-950"> Remove saved key
-                    </label>
-                @endif
-            </div>
-        </section>
-
-        <section class="rounded-xl border border-slate-800 bg-slate-900 p-6">
             <h2 class="font-semibold">Bank transfer details (manual gateway)</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>

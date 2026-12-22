@@ -37,7 +37,6 @@
             </div>
             <pre class="mt-4 overflow-x-auto text-xs leading-relaxed text-slate-300"><code>POST {{ url('/api/v1/licenses/activate') }}
 Content-Type: application/json
-X-API-Key: your-api-key
 
 {
   "license_key": "FNET-XXXX-XXXX-XXXX-XXXX",

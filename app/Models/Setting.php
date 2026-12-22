@@ -15,7 +15,6 @@ class Setting extends Model
         'payment_gateway' => 'billing.payment_gateway',
         'currency' => 'billing.currency',
         'license_prefix' => 'billing.license_prefix',
-        'api_key' => 'billing.api_key',
         'polar_access_token' => 'billing.polar.access_token',
         'polar_webhook_secret' => 'billing.polar.webhook_secret',
         'polar_environment' => 'billing.polar.environment',

@@ -8,13 +8,6 @@
         The FreeNetly panel calls these JSON endpoints. Base path: <code class="font-mono text-slate-200">/api/v1</code>.
     </p>
 
-    <h2 class="mt-8 text-xl font-semibold">Authentication</h2>
-    <p class="mt-2 text-sm text-slate-300">
-        If an API key is set in Admin → Settings, send it in every request:
-    </p>
-    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>X-API-Key: your-api-key</code></pre>
-    <p class="mt-2 text-sm text-slate-400">When no key is set, the endpoints accept requests without the header (local testing only).</p>
-
     <h2 class="mt-8 text-xl font-semibold">Activate a server IP</h2>
     <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>POST /api/v1/licenses/activate
 Content-Type: application/json
@@ -84,6 +77,6 @@ Content-Type: application/json
     <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>{ "activated": false, "reason": "ip_limit_reached" }</code></pre>
     <p class="mt-2 text-sm text-slate-400">
         Reasons: <code class="font-mono">not_found</code>, <code class="font-mono">revoked</code>, <code class="font-mono">expired</code>, <code class="font-mono">inactive</code>, <code class="font-mono">ip_limit_reached</code>, <code class="font-mono">invalid_ip</code>, <code class="font-mono">activation_not_found</code>.
-        A bad or missing API key returns <code class="font-mono">401</code>. Missing or invalid fields return <code class="font-mono">422</code> with validation errors.
+        Missing or invalid fields return <code class="font-mono">422</code> with validation errors.
     </p>
 @endsection

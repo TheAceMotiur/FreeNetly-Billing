@@ -62,16 +62,4 @@ return [
 
     'license_prefix' => env('BILLING_LICENSE_PREFIX', 'FNET'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | API key
-    |--------------------------------------------------------------------------
-    |
-    | When set, the license API requires the header X-API-Key with this value.
-    | Leave it empty to allow requests without a key (local development).
-    |
-    */
-
-    'api_key' => env('BILLING_API_KEY', ''),
-
 ];
