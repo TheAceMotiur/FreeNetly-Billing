@@ -1,54 +1,64 @@
-@extends('layouts.app')
+@extends('layouts.account')
 
-@section('title', 'My account — FreeNetly Billing')
+@section('title', 'Overview')
 
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">My account</h1>
-            <p class="mt-1 text-sm text-slate-400">{{ $user->name }} — {{ $user->email }}</p>
+            <h1 class="text-2xl font-bold">Hello, {{ $user->name }}</h1>
+            <p class="mt-1 text-sm text-slate-400">This is your dashboard for licenses and orders.</p>
         </div>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-slate-500">
-                Log out
-            </button>
-        </form>
+        <a href="{{ route('pricing') }}" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
+            Buy a license
+        </a>
     </div>
 
-    <section class="mt-8">
-        <h2 class="text-lg font-semibold">My licenses</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Active licenses</p>
+            <p class="mt-1 text-2xl font-bold text-emerald-300">{{ $stats['active_licenses'] }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">All licenses</p>
+            <p class="mt-1 text-2xl font-bold">{{ $stats['licenses'] }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Orders</p>
+            <p class="mt-1 text-2xl font-bold">{{ $stats['orders'] }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Total paid</p>
+            <p class="mt-1 text-2xl font-bold">${{ number_format((float) $stats['spent'], 2) }}</p>
+        </div>
+    </div>
+
+    <section class="mt-10">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">My licenses</h2>
+            <a href="{{ route('account.licenses') }}" class="text-sm text-sky-400 hover:underline">View all licenses →</a>
+        </div>
         @if ($licenses->isEmpty())
-            <p class="mt-2 text-sm text-slate-400">
+            <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-400">
                 No license uses this email yet. <a href="{{ route('pricing') }}" class="text-sky-400 hover:underline">See plans</a>
-            </p>
+            </div>
         @else
             <div class="mt-4 grid gap-4">
                 @foreach ($licenses as $license)
-                    <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="select-all font-mono text-lg font-bold tracking-wider">{{ $license->license_key }}</p>
-                            <span class="rounded-full bg-slate-800 px-2.5 py-1 text-xs font-semibold capitalize text-slate-200">
-                                {{ $license->isExpired() ? 'expired' : $license->status }}
-                            </span>
-                        </div>
-                        <p class="mt-2 text-sm text-slate-400">
-                            {{ $license->plan->name }} — {{ \App\Models\Plan::cycleLabel($license->order->billing_cycle) }}.
-                            Expires: {{ $license->expires_at?->format('Y-m-d') ?? 'Never' }}.
-                            Server IPs: {{ $license->activations->count() }} / {{ $license->max_ips }}.
-                        </p>
-                        <a href="{{ route('licenses.view', ['license_key' => $license->license_key, 'customer_email' => $license->customer_email]) }}"
-                           class="mt-3 inline-block text-sm text-sky-400 hover:underline">Open license and server IPs</a>
-                    </div>
+                    @include('account._license-card', ['license' => $license])
                 @endforeach
             </div>
         @endif
     </section>
 
     <section class="mt-10">
-        <h2 class="text-lg font-semibold">My orders</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">My orders</h2>
+            <a href="{{ route('account.orders') }}" class="text-sm text-sky-400 hover:underline">View all orders →</a>
+        </div>
         @if ($orders->isEmpty())
-            <p class="mt-2 text-sm text-slate-400">No orders use this email yet.</p>
+            <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-400">
+                No orders use this email yet. <a href="{{ route('pricing') }}" class="text-sky-400 hover:underline">See plans</a>
+            </div>
         @else
             <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
                 <table class="w-full text-left text-sm">
@@ -79,5 +89,15 @@
                 </table>
             </div>
         @endif
+    </section>
+
+    <section class="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 class="text-lg font-semibold">Need help?</h2>
+        <p class="mt-1 text-sm text-slate-400">Read the guides, or contact support with your order number.</p>
+        <div class="mt-4 flex flex-wrap gap-3 text-sm">
+            <a href="{{ route('docs.show', 'activation') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">Activation guide</a>
+            <a href="{{ route('faq') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">FAQ</a>
+            <a href="{{ route('contact') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">Contact support</a>
+        </div>
     </section>
 @endsection

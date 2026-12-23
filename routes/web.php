@@ -13,6 +13,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LicenseLookupController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\Webhooks\PolarWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,12 @@ Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 
 Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
 Route::get('/docs/{page}', [DocsController::class, 'show'])->name('docs.show');
+
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+Route::get('/terms', [PageController::class, 'terms'])->name('terms');
+Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/refund-policy', [PageController::class, 'refund'])->name('refund');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
 Route::get('/checkout/{plan:slug}', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout/{plan:slug}', [CheckoutController::class, 'store'])->name('checkout.store');
@@ -43,8 +50,13 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/account', [AccountController::class, 'index'])->name('account.index');
+Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
+    Route::get('/', [AccountController::class, 'index'])->name('index');
+    Route::get('/licenses', [AccountController::class, 'licenses'])->name('licenses');
+    Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
+    Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
+    Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/password', [AccountController::class, 'updatePassword'])->name('password.update');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {

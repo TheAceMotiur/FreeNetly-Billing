@@ -4,7 +4,7 @@
 
 @section('content')
     {{-- Hero --}}
-    <section class="grid items-center gap-10 py-6 lg:grid-cols-2 lg:py-12">
+    <section class="grid items-center gap-10 py-4 lg:grid-cols-2 lg:py-8">
         <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-sky-800 bg-sky-950 px-3 py-1 text-xs text-sky-300">
                 License billing for FreeNetly
@@ -26,6 +26,9 @@
                     I have a key →
                 </a>
             </div>
+            <p class="mt-5 text-sm text-slate-500">
+                Already a customer? <a href="{{ route('login') }}" class="text-sky-400 hover:underline">Log in</a> to open your dashboard.
+            </p>
         </div>
 
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -54,6 +57,26 @@ Content-Type: application/json
         </div>
     </section>
 
+    {{-- Quick facts --}}
+    <section class="mt-12 grid gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="text-lg font-bold text-sky-400">Free</p>
+            <p class="mt-1 text-xs text-slate-400">One server IP for your own server.</p>
+        </div>
+        <div>
+            <p class="text-lg font-bold text-sky-400">$20/month</p>
+            <p class="mt-1 text-xs text-slate-400">Pro adds API access and reseller tools.</p>
+        </div>
+        <div>
+            <p class="text-lg font-bold text-sky-400">Save 10%</p>
+            <p class="mt-1 text-xs text-slate-400">Pay yearly for Pro at $216.</p>
+        </div>
+        <div>
+            <p class="text-lg font-bold text-sky-400">Polar payments</p>
+            <p class="mt-1 text-xs text-slate-400">Secure checkout, invoices and receipts.</p>
+        </div>
+    </section>
+
     {{-- Features --}}
     <section class="mt-16">
         <h2 class="text-2xl font-bold">What you get</h2>
@@ -65,6 +88,10 @@ Content-Type: application/json
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h3 class="font-semibold">Change IP from the website</h3>
                 <p class="mt-2 text-sm text-slate-400">Moved to a new server? Open My License and change the IP yourself. No support ticket needed.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Your own account dashboard</h3>
+                <p class="mt-2 text-sm text-slate-400">Create a free account to see all your licenses and orders in one place.</p>
             </div>
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h3 class="font-semibold">Pay with Polar</h3>
@@ -148,6 +175,35 @@ Content-Type: application/json
         @endif
     </section>
 
+    {{-- FAQ preview --}}
+    <section class="mt-16">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-bold">Common questions</h2>
+                <p class="mt-1 text-sm text-slate-400">Short answers about licenses, IP changes and payments.</p>
+            </div>
+            <a href="{{ route('faq') }}" class="text-sm text-sky-400 hover:underline">Read the full FAQ →</a>
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">How many servers can I use one license on?</h3>
+                <p class="mt-2 text-sm text-slate-400">Free covers 1 server IP for your own server. Pro covers 5 server IPs and adds API access and the reseller system.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">I moved to a new server. What do I do?</h3>
+                <p class="mt-2 text-sm text-slate-400">Open My License, enter your key and email, then use Change IP to move the license to the new server IP.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Where do I find my license key?</h3>
+                <p class="mt-2 text-sm text-slate-400">The key shows on your order page after payment. A free account also keeps all your keys in one dashboard.</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                <h3 class="font-semibold">Who handles payments and invoices?</h3>
+                <p class="mt-2 text-sm text-slate-400">Polar (polar.sh) is the merchant of record. Polar handles the payment and the invoice for each order.</p>
+            </div>
+        </div>
+    </section>
+
     {{-- CTA --}}
     <section class="mt-16 rounded-xl border border-sky-900 bg-sky-950/60 p-8 text-center">
         <h2 class="text-2xl font-bold">Ready to install FreeNetly?</h2>
@@ -155,6 +211,7 @@ Content-Type: application/json
         <div class="mt-6 flex flex-wrap justify-center gap-3">
             <a href="{{ route('docs.show', 'install') }}" class="rounded-lg bg-sky-500 px-5 py-2.5 font-semibold text-slate-950 hover:bg-sky-400">Install guide</a>
             <a href="{{ route('docs.show', 'activation') }}" class="rounded-lg border border-slate-700 px-5 py-2.5 font-semibold text-slate-200 hover:border-slate-500">Activation guide</a>
+            <a href="{{ route('register') }}" class="rounded-lg border border-slate-700 px-5 py-2.5 font-semibold text-slate-200 hover:border-slate-500">Create account</a>
         </div>
     </section>
 @endsection

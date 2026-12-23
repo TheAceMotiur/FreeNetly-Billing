@@ -1,43 +1,70 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard — Admin')
+@section('title', 'Dashboard')
 
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold">Dashboard</h1>
+        <div>
+            <h1 class="text-2xl font-bold">Dashboard</h1>
+            <p class="mt-1 text-sm text-slate-400">Store status, orders and licenses at a glance.</p>
+        </div>
         <div class="flex flex-wrap gap-2 text-sm">
-            <a href="{{ route('admin.orders.index') }}" class="rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-slate-700">Orders</a>
+            <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-slate-700">Pending orders</a>
             <a href="{{ route('admin.licenses.create') }}" class="rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-slate-700">Issue license</a>
             <a href="{{ route('admin.plans.create') }}" class="rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-slate-700">New plan</a>
             <a href="{{ route('admin.settings.edit') }}" class="rounded-lg bg-sky-500 px-3 py-1.5 font-semibold text-slate-950 hover:bg-sky-400">Settings</a>
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Paid orders</p>
-            <p class="mt-1 text-2xl font-bold">{{ $stats['paid_orders'] }}</p>
+    @if ($stats['pending_orders'] > 0 || $stats['expiring_soon'] > 0)
+        <div class="mt-6 rounded-xl border border-amber-800 bg-amber-950/50 p-4 text-sm text-amber-100">
+            <p class="font-semibold">Needs attention</p>
+            <ul class="mt-1 list-inside list-disc text-amber-200">
+                @if ($stats['pending_orders'] > 0)
+                    <li>{{ $stats['pending_orders'] }} {{ \Illuminate\Support\Str::plural('order waits', $stats['pending_orders']) }} for payment. <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="underline">Open orders</a></li>
+                @endif
+                @if ($stats['expiring_soon'] > 0)
+                    <li>{{ $stats['expiring_soon'] }} {{ \Illuminate\Support\Str::plural('license expires', $stats['expiring_soon']) }} in the next 30 days. <a href="{{ route('admin.licenses.index') }}" class="underline">Open licenses</a></li>
+                @endif
+            </ul>
         </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Pending orders</p>
-            <p class="mt-1 text-2xl font-bold">{{ $stats['pending_orders'] }}</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Active licenses</p>
-            <p class="mt-1 text-2xl font-bold">{{ $stats['active_licenses'] }}</p>
-        </div>
+    @endif
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
             <p class="text-sm text-slate-400">Revenue (paid)</p>
             <p class="mt-1 text-2xl font-bold">${{ number_format((float) $stats['revenue'], 2) }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ $stats['paid_orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $stats['paid_orders']) }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Pending orders</p>
+            <p class="mt-1 text-2xl font-bold {{ $stats['pending_orders'] > 0 ? 'text-amber-300' : '' }}">{{ $stats['pending_orders'] }}</p>
+            <p class="mt-1 text-xs text-slate-500">Wait for payment or admin action</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Active licenses</p>
+            <p class="mt-1 text-2xl font-bold text-emerald-300">{{ $stats['active_licenses'] }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ $stats['expiring_soon'] }} expire in 30 days</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Customer accounts</p>
+            <p class="mt-1 text-2xl font-bold">{{ $stats['customers'] }}</p>
+            <p class="mt-1 text-xs text-slate-500">Normal users who can log in</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Active plans</p>
+            <p class="mt-1 text-2xl font-bold">{{ $activePlans }}</p>
+            <p class="mt-1 text-xs text-slate-500"><a href="{{ route('admin.plans.index') }}" class="text-sky-400 hover:underline">Manage plans</a></p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <p class="text-sm text-slate-400">Payment gateway</p>
+            <p class="mt-1 text-2xl font-bold capitalize">{{ config('billing.payment_gateway') }}</p>
+            <p class="mt-1 text-xs text-slate-500">
+                Polar token: {{ trim((string) config('billing.polar.access_token')) !== '' ? 'set' : 'not set' }}
+                · Webhook secret: {{ trim((string) config('billing.polar.webhook_secret')) !== '' ? 'set' : 'not set' }}
+            </p>
         </div>
     </div>
-
-    <p class="mt-3 text-xs text-slate-500">
-        Payment gateway: <span class="text-slate-300">{{ config('billing.payment_gateway') }}</span>
-        · Active plans: <span class="text-slate-300">{{ $activePlans }}</span>
-        · Polar token: <span class="text-slate-300">{{ trim((string) config('billing.polar.access_token')) !== '' ? 'set' : 'not set' }}</span>
-        · Polar webhook secret: <span class="text-slate-300">{{ trim((string) config('billing.polar.webhook_secret')) !== '' ? 'set' : 'not set' }}</span>
-    </p>
 
     <h2 class="mt-10 text-lg font-semibold">Recent orders</h2>
     <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
@@ -70,6 +97,7 @@
             </tbody>
         </table>
     </div>
+    <p class="mt-3 text-sm"><a href="{{ route('admin.orders.index') }}" class="text-sky-400 hover:underline">All orders →</a></p>
 
     <h2 class="mt-10 text-lg font-semibold">Recent licenses</h2>
     <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
@@ -102,4 +130,5 @@
             </tbody>
         </table>
     </div>
+    <p class="mt-3 text-sm"><a href="{{ route('admin.licenses.index') }}" class="text-sky-400 hover:underline">All licenses →</a></p>
 @endsection

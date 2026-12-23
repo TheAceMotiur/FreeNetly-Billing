@@ -186,6 +186,48 @@ class AccountTest extends TestCase
             ->assertSee('jane@example.com');
     }
 
+    public function test_public_pages_load(): void
+    {
+        foreach (['/', '/pricing', '/faq', '/terms', '/privacy', '/refund-policy', '/contact', '/docs', '/docs/faq'] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        $this->get('/faq')->assertSee('Frequently asked questions');
+        $this->get('/')->assertSee('Common questions')->assertSee(route('faq'));
+    }
+
+    public function test_account_dashboard_pages_and_profile_update(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'password' => Hash::make('secret1234'),
+            'is_admin' => false,
+        ]);
+
+        foreach (['/account', '/account/licenses', '/account/orders', '/account/profile'] as $url) {
+            $this->actingAs($user)->get($url)->assertOk();
+        }
+
+        $this->actingAs($user)->put('/account/profile', ['name' => 'Jane Smith'])
+            ->assertRedirect(route('account.profile'));
+        $this->assertSame('Jane Smith', $user->fresh()->name);
+
+        $this->actingAs($user)->put('/account/password', [
+            'current_password' => 'wrong-password',
+            'password' => 'newsecret1234',
+            'password_confirmation' => 'newsecret1234',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->actingAs($user)->put('/account/password', [
+            'current_password' => 'secret1234',
+            'password' => 'newsecret1234',
+            'password_confirmation' => 'newsecret1234',
+        ])->assertRedirect(route('account.profile'));
+
+        $this->assertTrue(Hash::check('newsecret1234', $user->fresh()->password));
+    }
+
     private function makeOrder(int $planId, string $email): Order
     {
         return Order::create([
