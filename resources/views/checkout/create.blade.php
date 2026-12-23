@@ -33,13 +33,13 @@
 
                 <div>
                     <label for="customer_name" class="mb-1 block text-sm text-slate-300">Your name</label>
-                    <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name') }}" required
+                    <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name', auth()->user()?->name) }}" required
                            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
                 </div>
 
                 <div>
                     <label for="customer_email" class="mb-1 block text-sm text-slate-300">Email</label>
-                    <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email') }}" required
+                    <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email', auth()->user()?->email) }}" required
                            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
                     <p class="mt-1 text-xs text-slate-500">Use this email to look up your license and change your server IP later.</p>
                 </div>

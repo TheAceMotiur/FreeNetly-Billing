@@ -18,11 +18,13 @@
                 <a href="{{ route('docs.index') }}" class="text-sky-400">Docs</a>
                 <a href="{{ route('licenses.index') }}" class="hover:text-white">My License</a>
                 @auth
+                    <a href="{{ route('account.index') }}" class="hover:text-white">My account</a>
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('admin.dashboard') }}" class="hover:text-white">Admin</a>
                     @endif
                 @else
-                    <a href="{{ route('admin.login') }}" class="hover:text-white">Admin login</a>
+                    <a href="{{ route('login') }}" class="hover:text-white">Log in</a>
+                    <a href="{{ route('register') }}" class="hover:text-white">Create account</a>
                 @endauth
             </nav>
         </div>
