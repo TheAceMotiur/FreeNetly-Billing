@@ -8,11 +8,11 @@
         FreeNetly runs on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server. The installer needs a root shell.
     </p>
 
-    <h2 class="mt-8 text-xl font-semibold">Install from GitHub</h2>
+    <h2 class="mt-8 text-xl font-semibold">Install the panel</h2>
     <p class="mt-2 text-sm text-slate-400">Run this command on the server:</p>
-    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>curl -fsSL https://freenetly.com/install.sh | sudo bash -s -- --github-token=YOUR_TOKEN</code></pre>
+    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs text-slate-200"><code>curl -fsSL https://freenetly.com/install.sh | sudo bash -s -- --token=YOUR_PANEL_TOKEN</code></pre>
     <p class="mt-2 text-sm text-slate-400">
-        The panel code is in a private GitHub page. Ask for a read-only GitHub token, or download the panel and run the installer from its folder.
+        The panel code is private. Ask for a read-only panel token, or download the panel and run the installer from its folder.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">Or from a local copy</h2>

@@ -13,8 +13,9 @@ declare(strict_types=1);
 |
 | Later runs (already installed):
 |   Asks for an admin login. After login it downloads the latest code from
-|   GitHub (TheAceMotiur/FreeNetly-Billing, branch main), copies it over the
-|   app, and runs database migrations. .env and storage files are kept.
+|   the update source (TheAceMotiur/FreeNetly-Billing, branch main), copies
+|   it over the app, and runs database migrations. .env and storage files
+|   are kept.
 |
 | Open this file in a browser: https://your-site/install.php
 |
@@ -262,7 +263,7 @@ function fn_requirements(string $root, bool $fresh): array
         'ctype' => 'Text validation',
         'fileinfo' => 'File checks',
         'tokenizer' => 'Template engine',
-        'curl' => 'GitHub downloads (update)',
+        'curl' => 'Update downloads',
     ];
 
     foreach ($extensions as $ext => $hint) {
@@ -492,7 +493,7 @@ function fn_http_get(string $url, ?string $token = null, ?string $saveTo = null)
 /**
  * @return array{sha: string, message: string, date: string, url: string}|null
  */
-function fn_github_latest(?string $token): ?array
+function fn_update_latest(?string $token): ?array
 {
     $res = fn_http_get('https://api.github.com/repos/' . FN_REPO . '/commits/' . rawurlencode(FN_BRANCH), $token);
 
@@ -817,7 +818,7 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
         throw $e;
     }
 
-    $latest = fn_github_latest(null);
+    $latest = fn_update_latest(null);
     $now = gmdate('c');
 
     fn_lock_write($lockPath, [
@@ -838,7 +839,7 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
 }
 
 /* ---------------------------------------------------------------------
- | Update code from GitHub
+ | Update code from the update source
  * ------------------------------------------------------------------- */
 
 function fn_skip_update_path(string $rel): bool
@@ -1017,8 +1018,8 @@ function fn_do_update(string $root, string $adminEmail): array
 {
     $envPath = $root . '/.env';
     $lockPath = $root . '/storage/app/install.json';
-    $token = trim((string) (fn_env_read($envPath)['GITHUB_TOKEN'] ?? ''));
-    $latest = fn_github_latest($token !== '' ? $token : null);
+    $token = trim((string) (fn_env_read($envPath)['UPDATE_TOKEN'] ?? ''));
+    $latest = fn_update_latest($token !== '' ? $token : null);
 
     $useZip = class_exists('ZipArchive');
 
@@ -1044,12 +1045,12 @@ function fn_do_update(string $root, string $adminEmail): array
         $download = fn_http_get($url, $token !== '' ? $token : null, $archivePath);
 
         if (! $download['ok'] || ! is_file($archivePath) || filesize($archivePath) < 100) {
-            $hint = $token === '' ? ' If the GitHub repository is private, add GITHUB_TOKEN to .env.' : '';
+            $hint = $token === '' ? ' If the update source is private, add UPDATE_TOKEN to .env.' : '';
             $detail = $download['error'] !== '' ? ' ' . $download['error'] : '';
 
             return [
                 'ok' => false,
-                'error' => 'Could not download the update from GitHub (HTTP ' . $download['status'] . ').' . $detail . $hint,
+                'error' => 'Could not download the update from the update source (HTTP ' . $download['status'] . ').' . $detail . $hint,
             ];
         }
 
@@ -1556,7 +1557,7 @@ fn_page_top('Update', 'Code update');
 if (! $admin) {
     ?>
     <h1>Site is already installed</h1>
-    <p class="muted">This page updates the FreeNetly Billing code from GitHub. Log in with your admin account to continue.</p>
+    <p class="muted">This page updates the FreeNetly Billing code from the update source. Log in with your admin account to continue.</p>
 
     <?php if ($loginError !== ''): ?>
         <div class="alert err"><?= fn_h($loginError) ?></div>
@@ -1582,7 +1583,7 @@ if (! $admin) {
             <div><dt>Installed at</dt><dd><?= fn_h((string) ($lock['installed_at'] ?? 'unknown')) ?></dd></div>
             <div><dt>Last code update</dt><dd><?= fn_h((string) ($lock['updated_at'] ?? 'unknown')) ?></dd></div>
             <div><dt>Version</dt><dd><code><?= fn_h((string) ($lock['version'] ?? 'manual')) ?></code></dd></div>
-            <div><dt>Code source</dt><dd>github.com/<?= fn_h(FN_REPO) ?> (branch <?= fn_h(FN_BRANCH) ?>)</dd></div>
+            <div><dt>Code source</dt><dd><?= fn_h(FN_REPO) ?> (branch <?= fn_h(FN_BRANCH) ?>)</dd></div>
         </dl>
     </div>
     <?php
@@ -1593,7 +1594,7 @@ if (! $admin) {
 // Logged in as admin: show the update panel.
 try {
     fn_boot($root);
-    $latest = fn_github_latest(trim((string) (fn_env_read($envPath)['GITHUB_TOKEN'] ?? '')) ?: null);
+    $latest = fn_update_latest(trim((string) (fn_env_read($envPath)['UPDATE_TOKEN'] ?? '')) ?: null);
 } catch (Throwable $e) {
     $latestError = $e->getMessage();
 }
@@ -1609,7 +1610,7 @@ $updateAvailable = $latest !== null && $currentCommit !== $latest['sha'];
         <div class="alert ok">
             <strong>Update complete.</strong>
             <?php if (! empty($updateResult['already_current'])): ?>
-                Your code already matched GitHub. Nothing was changed.
+                Your code is already up to date. Nothing was changed.
             <?php else: ?>
                 <?= (int) ($updateResult['added'] ?? 0) ?> new file(s), <?= (int) ($updateResult['updated'] ?? 0) ?> changed file(s).
             <?php endif; ?>
@@ -1664,24 +1665,24 @@ $updateAvailable = $latest !== null && $currentCommit !== $latest['sha'];
 <?php endif; ?>
 
 <?php if ($latestError !== ''): ?>
-    <div class="alert warn">Could not check GitHub for the latest code: <?= fn_h($latestError) ?></div>
+    <div class="alert warn">Could not check the update source for the latest code: <?= fn_h($latestError) ?></div>
 <?php endif; ?>
 
 <div class="card">
     <h2>Code source</h2>
     <dl class="info">
-        <div><dt>Repository</dt><dd>github.com/<?= fn_h(FN_REPO) ?> (branch <?= fn_h(FN_BRANCH) ?>)</dd></div>
+        <div><dt>Repository</dt><dd><?= fn_h(FN_REPO) ?> (branch <?= fn_h(FN_BRANCH) ?>)</dd></div>
         <div><dt>Installed at</dt><dd><?= fn_h((string) ($lock['installed_at'] ?? 'unknown')) ?></dd></div>
         <div><dt>Last code update</dt><dd><?= fn_h((string) ($lock['updated_at'] ?? 'unknown')) ?></dd></div>
         <div><dt>Current version</dt><dd><code><?= fn_h((string) ($lock['version'] ?? 'manual')) ?></code></dd></div>
         <?php if ($latest !== null): ?>
-            <div><dt>Latest on GitHub</dt><dd><code><?= fn_h(substr($latest['sha'], 0, 7)) ?></code> <?= fn_h($latest['message']) ?> <span class="hint">(<?= fn_h($latest['date']) ?>)</span></dd></div>
+            <div><dt>Latest version</dt><dd><code><?= fn_h(substr($latest['sha'], 0, 7)) ?></code> <?= fn_h($latest['message']) ?> <span class="hint">(<?= fn_h($latest['date']) ?>)</span></dd></div>
         <?php endif; ?>
     </dl>
 
     <?php if ($latest !== null): ?>
         <?php if ($updateAvailable): ?>
-            <div class="alert info" style="margin:14px 0 0">New code is available on GitHub.</div>
+            <div class="alert info" style="margin:14px 0 0">New code is available.</div>
         <?php else: ?>
             <div class="alert ok" style="margin:14px 0 0">Your code is up to date.</div>
         <?php endif; ?>
@@ -1700,7 +1701,7 @@ $updateAvailable = $latest !== null && $currentCommit !== $latest['sha'];
         <button class="btn ghost" type="submit">Log out</button>
     </form>
     <p class="hint" style="margin-top:10px">
-        The update downloads the latest code from GitHub, copies it over the app and runs database migrations.
+        The update downloads the latest code from the update source, copies it over the app and runs database migrations.
         Your <code>.env</code> file, storage files and the database are kept.
     </p>
 </div>
