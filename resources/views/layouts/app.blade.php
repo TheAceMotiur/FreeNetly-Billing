@@ -19,9 +19,6 @@
                 <a href="{{ route('licenses.index') }}" class="{{ request()->routeIs('licenses.*') ? 'text-sky-400' : 'hover:text-white' }}">My License</a>
                 @auth
                     <a href="{{ route('account.index') }}" class="{{ request()->routeIs('account.*') ? 'text-sky-400' : 'hover:text-white' }}">My account</a>
-                    @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'text-sky-400' : 'hover:text-white' }}">Admin</a>
-                    @endif
                 @else
                     <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'text-sky-400' : 'hover:text-white' }}">Log in</a>
                     <a href="{{ route('register') }}" class="{{ request()->routeIs('register') ? 'text-sky-400' : 'hover:text-white' }}">Create account</a>

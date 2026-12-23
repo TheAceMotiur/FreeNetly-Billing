@@ -106,7 +106,8 @@ class AccountTest extends TestCase
         $this->actingAs($user)->get('/admin')->assertForbidden();
 
         $this->actingAs($admin)->get('/')->assertOk()
-            ->assertSee(route('admin.dashboard'));
+            ->assertDontSee(route('admin.dashboard'))
+            ->assertDontSee('Admin panel');
 
         $this->actingAs($admin)->get('/admin')->assertOk();
     }
