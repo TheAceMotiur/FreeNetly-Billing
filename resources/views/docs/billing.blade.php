@@ -32,7 +32,7 @@
                 <li>Events: <span class="font-mono">order.paid</span> and <span class="font-mono">subscription.revoked</span></li>
             </ul>
         </li>
-        <li>Open <a href="{{ route('admin.login') }}" class="text-sky-400 underline">Admin → Settings</a> and save:
+        <li>Open @if (auth()->user()?->is_admin)<a href="{{ route('admin.login') }}" class="text-sky-400 underline">Admin → Settings</a>@else<strong>Admin → Settings</strong>@endif and save:
             <ul class="mt-1 list-inside list-disc text-slate-400">
                 <li>Payment gateway: Polar</li>
                 <li>Polar environment: Sandbox or Production</li>

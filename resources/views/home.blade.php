@@ -74,10 +74,12 @@ Content-Type: application/json
                 <h3 class="font-semibold">License key in seconds</h3>
                 <p class="mt-2 text-sm text-slate-400">After payment, Polar confirms the order and your key shows on the order page right away.</p>
             </div>
-            <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                <h3 class="font-semibold">Admin panel</h3>
-                <p class="mt-2 text-sm text-slate-400">Manage orders, licenses, plans, admin users and Polar settings from one place.</p>
-            </div>
+            @if (auth()->user()?->is_admin)
+                <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+                    <h3 class="font-semibold">Admin panel</h3>
+                    <p class="mt-2 text-sm text-slate-400">Manage orders, licenses, plans, admin users and Polar settings from one place.</p>
+                </div>
+            @endif
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
                 <h3 class="font-semibold">Pro: API access and reseller system</h3>
                 <p class="mt-2 text-sm text-slate-400">Free is for your own server. Pro adds the panel API and the reseller system, so you can sell hosting.</p>
