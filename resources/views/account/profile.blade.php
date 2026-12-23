@@ -4,12 +4,14 @@
 
 @section('content')
     <div>
-        <h1 class="text-2xl font-bold">Profile and password</h1>
+        <p class="eyebrow"><x-icon name="user-circle" class="h-3.5 w-3.5" /> Account</p>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-white">Profile and password</h1>
         <p class="mt-1 text-sm text-slate-400">Change your name or your password.</p>
     </div>
 
     @if ($errors->any())
-        <div class="mt-4 rounded-lg border border-rose-700 bg-rose-950 px-4 py-3 text-sm text-rose-200">
+        <div class="alert-error mt-4">
+            <x-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0" />
             <ul class="list-inside list-disc">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -18,48 +20,48 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('account.profile.update') }}" class="mt-6 max-w-xl space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+    <form method="POST" action="{{ route('account.profile.update') }}" class="card mt-6 max-w-xl space-y-4 p-6">
         @csrf
         @method('PUT')
-        <h2 class="text-lg font-semibold">Profile</h2>
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-white">
+            <x-icon name="user" class="h-5 w-5 text-sky-400" /> Profile
+        </h2>
         <div>
-            <label for="name" class="mb-1 block text-sm text-slate-300">Name</label>
-            <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required
-                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
+            <label for="name" class="label">Name</label>
+            <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="input">
         </div>
         <div>
-            <label for="email" class="mb-1 block text-sm text-slate-300">Email</label>
+            <label for="email" class="label">Email</label>
             <input id="email" type="email" value="{{ $user->email }}" disabled
-                   class="w-full cursor-not-allowed rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-slate-400">
-            <p class="mt-1 text-xs text-slate-500">Your licenses and orders are linked to this email. Contact support to change it.</p>
+                   class="input cursor-not-allowed text-slate-400 opacity-70">
+            <p class="mt-1.5 text-xs text-slate-500">Your licenses and orders are linked to this email. Contact support to change it.</p>
         </div>
-        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
-            Save profile
+        <button type="submit" class="btn btn-primary">
+            <x-icon name="check" class="h-4 w-4" /> Save profile
         </button>
     </form>
 
-    <form method="POST" action="{{ route('account.password.update') }}" class="mt-6 max-w-xl space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+    <form method="POST" action="{{ route('account.password.update') }}" class="card mt-6 max-w-xl space-y-4 p-6">
         @csrf
         @method('PUT')
-        <h2 class="text-lg font-semibold">Change password</h2>
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-white">
+            <x-icon name="lock-closed" class="h-5 w-5 text-sky-400" /> Change password
+        </h2>
         <div>
-            <label for="current_password" class="mb-1 block text-sm text-slate-300">Current password</label>
-            <input id="current_password" name="current_password" type="password" required autocomplete="current-password"
-                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
+            <label for="current_password" class="label">Current password</label>
+            <input id="current_password" name="current_password" type="password" required autocomplete="current-password" class="input">
         </div>
         <div>
-            <label for="password" class="mb-1 block text-sm text-slate-300">New password</label>
-            <input id="password" name="password" type="password" required autocomplete="new-password"
-                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
-            <p class="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+            <label for="password" class="label">New password</label>
+            <input id="password" name="password" type="password" required autocomplete="new-password" class="input">
+            <p class="mt-1.5 text-xs text-slate-500">At least 8 characters.</p>
         </div>
         <div>
-            <label for="password_confirmation" class="mb-1 block text-sm text-slate-300">Repeat new password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
-                   class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
+            <label for="password_confirmation" class="label">Repeat new password</label>
+            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="input">
         </div>
-        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
-            Save password
+        <button type="submit" class="btn btn-primary">
+            <x-icon name="check" class="h-4 w-4" /> Save password
         </button>
     </form>
 @endsection

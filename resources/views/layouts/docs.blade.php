@@ -1,44 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Docs') — FreeNetly Billing</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts._head')
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
-    <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold">
-                <span class="rounded-md bg-sky-500 px-2 py-0.5 text-sm font-bold text-slate-950">FN</span>
-                FreeNetly Billing
+<body class="app-bg min-h-screen text-slate-100 antialiased">
+    <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-slate-950/80 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+            <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+                <x-logo />
             </a>
-            <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-300">
-                <a href="{{ route('home') }}" class="hover:text-white">Home</a>
-                <a href="{{ route('pricing') }}" class="hover:text-white">Pricing</a>
-                <a href="{{ route('docs.index') }}" class="text-sky-400">Docs</a>
-                <a href="{{ route('faq') }}" class="hover:text-white">FAQ</a>
-                <a href="{{ route('licenses.index') }}" class="hover:text-white">My License</a>
+            <nav class="flex flex-wrap items-center gap-1 text-sm">
+                <a href="{{ route('home') }}" class="nav-link"><x-icon name="home" class="h-4 w-4" /> Home</a>
+                <a href="{{ route('pricing') }}" class="nav-link"><x-icon name="credit-card" class="h-4 w-4" /> Pricing</a>
+                <a href="{{ route('docs.index') }}" class="nav-link nav-link-active"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
+                <a href="{{ route('faq') }}" class="nav-link"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
+                <a href="{{ route('licenses.index') }}" class="nav-link"><x-icon name="key" class="h-4 w-4" /> My License</a>
                 @auth
-                    <a href="{{ route('account.index') }}" class="hover:text-white">My account</a>
+                    <a href="{{ route('account.index') }}" class="btn btn-secondary btn-sm"><x-icon name="user-circle" class="h-4 w-4" /> My account</a>
                 @else
-                    <a href="{{ route('login') }}" class="hover:text-white">Log in</a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-sky-500 px-3 py-1.5 font-semibold text-slate-950 hover:bg-sky-400">Create account</a>
+                    <a href="{{ route('login') }}" class="nav-link"><x-icon name="user" class="h-4 w-4" /> Log in</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm"><x-icon name="user-plus" class="h-4 w-4" /> Create account</a>
                 @endauth
             </nav>
         </div>
     </header>
 
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[220px_1fr]">
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[230px_1fr]">
         <aside>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Documentation</p>
-            <nav class="mt-3 space-y-1 text-sm">
-                <a href="{{ route('docs.index') }}" class="block rounded-lg px-3 py-2 {{ request()->routeIs('docs.index') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-900' }}">Overview</a>
-                @foreach (\App\Http\Controllers\DocsController::PAGES as $slug => $label)
-                    <a href="{{ route('docs.show', $slug) }}" class="block rounded-lg px-3 py-2 {{ request()->routeIs('docs.show') && request()->route('page') === $slug ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-900' }}">{{ $label }}</a>
-                @endforeach
-                <a href="{{ route('faq') }}" class="block rounded-lg px-3 py-2 {{ request()->routeIs('faq') ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-900' }}">Full FAQ</a>
-            </nav>
+            <div class="card p-4">
+                <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <x-icon name="book-open" class="h-4 w-4 text-sky-400" /> Documentation
+                </p>
+                <nav class="mt-3 space-y-1 text-sm">
+                    <a href="{{ route('docs.index') }}" class="side-link {{ request()->routeIs('docs.index') ? 'side-link-active' : '' }}"><x-icon name="squares" class="h-4 w-4" /> Overview</a>
+                    @foreach (\App\Http\Controllers\DocsController::PAGES as $slug => $label)
+                        <a href="{{ route('docs.show', $slug) }}" class="side-link {{ request()->routeIs('docs.show') && request()->route('page') === $slug ? 'side-link-active' : '' }}">{{ $label }}</a>
+                    @endforeach
+                    <a href="{{ route('faq') }}" class="side-link {{ request()->routeIs('faq') ? 'side-link-active' : '' }}"><x-icon name="question-mark-circle" class="h-4 w-4" /> Full FAQ</a>
+                </nav>
+            </div>
         </aside>
 
         <main class="min-w-0">
@@ -46,15 +46,15 @@
         </main>
     </div>
 
-    <footer class="mt-10 border-t border-slate-800 py-8">
+    <footer class="mt-10 border-t border-white/[0.06] bg-slate-950/60 py-8">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500">
             <p>FreeNetly Billing — license sales for the FreeNetly Web Control Panel</p>
             <nav class="flex flex-wrap gap-5">
-                <a href="{{ route('pricing') }}" class="hover:text-slate-300">Pricing</a>
-                <a href="{{ route('faq') }}" class="hover:text-slate-300">FAQ</a>
-                <a href="{{ route('contact') }}" class="hover:text-slate-300">Contact</a>
-                <a href="{{ route('terms') }}" class="hover:text-slate-300">Terms</a>
-                <a href="{{ route('privacy') }}" class="hover:text-slate-300">Privacy</a>
+                <a href="{{ route('pricing') }}" class="transition hover:text-slate-200">Pricing</a>
+                <a href="{{ route('faq') }}" class="transition hover:text-slate-200">FAQ</a>
+                <a href="{{ route('contact') }}" class="transition hover:text-slate-200">Contact</a>
+                <a href="{{ route('terms') }}" class="transition hover:text-slate-200">Terms</a>
+                <a href="{{ route('privacy') }}" class="transition hover:text-slate-200">Privacy</a>
             </nav>
         </div>
     </footer>

@@ -1,41 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin login — FreeNetly Billing</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts._head')
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-slate-100 antialiased">
-    <div class="w-full max-w-sm rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h1 class="text-xl font-bold">Admin login</h1>
+<body class="app-bg flex min-h-screen items-center justify-center px-4 text-slate-100 antialiased">
+    <div class="w-full max-w-sm">
+        <div class="mb-6 flex justify-center">
+            <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+                <x-logo subtitle="Admin" />
+            </a>
+        </div>
+        <div class="card p-6">
+            <h1 class="flex items-center gap-2 text-xl font-bold text-white">
+                <x-icon name="lock-closed" class="h-5 w-5 text-sky-400" /> Admin login
+            </h1>
+            <p class="mt-1 text-sm text-slate-400">Sign in to manage orders, licenses and plans.</p>
 
-        @if ($errors->any())
-            <div class="mt-4 rounded-lg border border-rose-700 bg-rose-950 px-4 py-3 text-sm text-rose-200">
-                {{ $errors->first() }}
-            </div>
-        @endif
+            @if ($errors->any())
+                <div class="alert-error mt-4">
+                    <x-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
 
-        <form method="POST" action="{{ route('admin.login.submit') }}" class="mt-6 space-y-4">
-            @csrf
-            <div>
-                <label for="email" class="mb-1 block text-sm text-slate-300">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                       class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
-            </div>
-            <div>
-                <label for="password" class="mb-1 block text-sm text-slate-300">Password</label>
-                <input id="password" name="password" type="password" required
-                       class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-sky-500 focus:outline-none">
-            </div>
-            <label class="flex items-center gap-2 text-sm text-slate-400">
-                <input type="checkbox" name="remember" value="1" class="rounded border-slate-600 bg-slate-950">
-                Remember me
-            </label>
-            <button type="submit" class="w-full rounded-lg bg-sky-500 px-4 py-2.5 font-semibold text-slate-950 hover:bg-sky-400">
-                Log in
-            </button>
-        </form>
+            <form method="POST" action="{{ route('admin.login.submit') }}" class="mt-5 space-y-4">
+                @csrf
+                <div>
+                    <label for="email" class="label">Email</label>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus class="input">
+                </div>
+                <div>
+                    <label for="password" class="label">Password</label>
+                    <input id="password" name="password" type="password" required class="input">
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-400">
+                    <input type="checkbox" name="remember" value="1" class="rounded border-slate-600 bg-slate-950">
+                    Remember me
+                </label>
+                <button type="submit" class="btn btn-primary w-full">
+                    <x-icon name="arrow-right" class="h-4 w-4" /> Log in
+                </button>
+            </form>
+        </div>
     </div>
 </body>
 </html>

@@ -5,41 +5,59 @@
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">Hello, {{ $user->name }}</h1>
+            <p class="eyebrow"><x-icon name="squares" class="h-3.5 w-3.5" /> Dashboard</p>
+            <h1 class="mt-3 text-2xl font-bold tracking-tight text-white">Hello, {{ $user->name }}</h1>
             <p class="mt-1 text-sm text-slate-400">This is your dashboard for licenses and orders.</p>
         </div>
-        <a href="{{ route('pricing') }}" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
-            Buy a license
+        <a href="{{ route('pricing') }}" class="btn btn-primary">
+            <x-icon name="credit-card" class="h-4 w-4" /> Buy a license
         </a>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Active licenses</p>
-            <p class="mt-1 text-2xl font-bold text-emerald-300">{{ $stats['active_licenses'] }}</p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="stat-card">
+            <div>
+                <p class="text-sm text-slate-400">Active licenses</p>
+                <p class="mt-1.5 text-2xl font-bold text-emerald-300">{{ $stats['active_licenses'] }}</p>
+            </div>
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+                <x-icon name="shield-check" class="h-5 w-5" />
+            </span>
         </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">All licenses</p>
-            <p class="mt-1 text-2xl font-bold">{{ $stats['licenses'] }}</p>
+        <div class="stat-card">
+            <div>
+                <p class="text-sm text-slate-400">All licenses</p>
+                <p class="mt-1.5 text-2xl font-bold text-white">{{ $stats['licenses'] }}</p>
+            </div>
+            <span class="icon-tile"><x-icon name="key" class="h-5 w-5" /></span>
         </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Orders</p>
-            <p class="mt-1 text-2xl font-bold">{{ $stats['orders'] }}</p>
+        <div class="stat-card">
+            <div>
+                <p class="text-sm text-slate-400">Orders</p>
+                <p class="mt-1.5 text-2xl font-bold text-white">{{ $stats['orders'] }}</p>
+            </div>
+            <span class="icon-tile"><x-icon name="receipt-percent" class="h-5 w-5" /></span>
         </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Total paid</p>
-            <p class="mt-1 text-2xl font-bold">${{ number_format((float) $stats['spent'], 2) }}</p>
+        <div class="stat-card">
+            <div>
+                <p class="text-sm text-slate-400">Total paid</p>
+                <p class="mt-1.5 text-2xl font-bold text-white">${{ number_format((float) $stats['spent'], 2) }}</p>
+            </div>
+            <span class="icon-tile"><x-icon name="wallet" class="h-5 w-5" /></span>
         </div>
     </div>
 
     <section class="mt-10">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-semibold">My licenses</h2>
-            <a href="{{ route('account.licenses') }}" class="text-sm text-sky-400 hover:underline">View all licenses →</a>
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-white">
+                <x-icon name="key" class="h-5 w-5 text-sky-400" /> My licenses
+            </h2>
+            <a href="{{ route('account.licenses') }}" class="link inline-flex items-center gap-1 text-sm">View all licenses <x-icon name="arrow-right" class="h-4 w-4" /></a>
         </div>
         @if ($licenses->isEmpty())
-            <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-400">
-                No license uses this email yet. <a href="{{ route('pricing') }}" class="text-sky-400 hover:underline">See plans</a>
+            <div class="card mt-4 flex flex-wrap items-center justify-between gap-3 p-5 text-sm text-slate-400">
+                <span>No license uses this email yet.</span>
+                <a href="{{ route('pricing') }}" class="link">See plans</a>
             </div>
         @else
             <div class="mt-4 grid gap-4">
@@ -52,17 +70,20 @@
 
     <section class="mt-10">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-semibold">My orders</h2>
-            <a href="{{ route('account.orders') }}" class="text-sm text-sky-400 hover:underline">View all orders →</a>
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-white">
+                <x-icon name="receipt-percent" class="h-5 w-5 text-sky-400" /> My orders
+            </h2>
+            <a href="{{ route('account.orders') }}" class="link inline-flex items-center gap-1 text-sm">View all orders <x-icon name="arrow-right" class="h-4 w-4" /></a>
         </div>
         @if ($orders->isEmpty())
-            <div class="mt-3 rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-400">
-                No orders use this email yet. <a href="{{ route('pricing') }}" class="text-sky-400 hover:underline">See plans</a>
+            <div class="card mt-4 flex flex-wrap items-center justify-between gap-3 p-5 text-sm text-slate-400">
+                <span>No orders use this email yet.</span>
+                <a href="{{ route('pricing') }}" class="link">See plans</a>
             </div>
         @else
-            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
+            <div class="table-wrap mt-4">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b border-slate-800 text-slate-400">
+                    <thead class="table-head">
                         <tr>
                             <th class="px-4 py-3">Order</th>
                             <th class="px-4 py-3">Plan</th>
@@ -72,16 +93,16 @@
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-800">
+                    <tbody class="divide-y divide-white/[0.06]">
                         @foreach ($orders as $order)
-                            <tr>
-                                <td class="px-4 py-3 font-mono">{{ $order->order_number }}</td>
-                                <td class="px-4 py-3">{{ $order->plan->name }} — {{ \App\Models\Plan::cycleLabel($order->billing_cycle) }}</td>
-                                <td class="px-4 py-3 capitalize">{{ $order->status }}</td>
-                                <td class="px-4 py-3">${{ number_format((float) $order->amount, 2) }}</td>
+                            <tr class="transition hover:bg-white/[0.03]">
+                                <td class="px-4 py-3 font-mono text-xs text-slate-200">{{ $order->order_number }}</td>
+                                <td class="px-4 py-3 text-slate-300">{{ $order->plan->name }} — {{ \App\Models\Plan::cycleLabel($order->billing_cycle) }}</td>
+                                <td class="px-4 py-3 capitalize text-slate-300">{{ $order->status }}</td>
+                                <td class="px-4 py-3 font-medium text-slate-200">${{ number_format((float) $order->amount, 2) }}</td>
                                 <td class="px-4 py-3 text-slate-400">{{ $order->created_at?->format('Y-m-d') }}</td>
                                 <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('orders.show', $order->order_number) }}" class="text-sky-400 hover:underline">Open</a>
+                                    <a href="{{ route('orders.show', $order->order_number) }}" class="link">Open</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -91,13 +112,18 @@
         @endif
     </section>
 
-    <section class="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-5">
-        <h2 class="text-lg font-semibold">Need help?</h2>
-        <p class="mt-1 text-sm text-slate-400">Read the guides, or contact support with your order number.</p>
-        <div class="mt-4 flex flex-wrap gap-3 text-sm">
-            <a href="{{ route('docs.show', 'activation') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">Activation guide</a>
-            <a href="{{ route('faq') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">FAQ</a>
-            <a href="{{ route('contact') }}" class="rounded-lg border border-slate-700 px-4 py-2 hover:border-slate-500">Contact support</a>
+    <section class="card mt-10 p-6">
+        <div class="flex items-start gap-4">
+            <span class="icon-tile"><x-icon name="lifebuoy" class="h-5 w-5" /></span>
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-white">Need help?</h2>
+                <p class="mt-1 text-sm text-slate-400">Read the guides, or contact support with your order number.</p>
+                <div class="mt-4 flex flex-wrap gap-3 text-sm">
+                    <a href="{{ route('docs.show', 'activation') }}" class="btn btn-secondary btn-sm"><x-icon name="key" class="h-4 w-4" /> Activation guide</a>
+                    <a href="{{ route('faq') }}" class="btn btn-secondary btn-sm"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
+                    <a href="{{ route('contact') }}" class="btn btn-secondary btn-sm"><x-icon name="envelope" class="h-4 w-4" /> Contact support</a>
+                </div>
+            </div>
         </div>
     </section>
 @endsection
