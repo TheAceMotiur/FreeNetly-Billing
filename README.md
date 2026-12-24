@@ -10,6 +10,7 @@ Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses My
 - Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
 - "My License" page: the customer looks up a license by key and email, and can **change the server IP** from the website (for example after moving to a new server).
 - Support tickets: customers open tickets from their account, reply and close them. Admin reads, replies and changes status/priority in Admin → Tickets.
+- Forum: a public community forum at `/forum`. Logged-in customers open threads and reply. Admin pins, locks and deletes threads and replies in Admin → Forum.
 - Email notifications: order paid (license key), new tickets, customer replies and support replies. Mail settings and a test email button are in Admin → Settings.
 - Admin panel (`/admin`): dashboard, orders, support tickets, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (Polar Sandbox/Live, email/SMTP, deploy token, code update token, license settings).
 - License API for the Web Control Panel: activate an IP, check a license, deactivate an IP.
@@ -61,6 +62,15 @@ Notes:
 - Admin opens **Admin → Tickets** (`/admin/tickets`), filters by status, reads the thread, replies, and changes status and priority.
 - A customer reply sets the ticket to **Open** and emails the admin. An admin reply sets it to **Pending (waiting for customer)** and emails the customer. Closing a ticket stops customer replies.
 
+## Forum
+
+- Public read: anyone can open `/forum` and read threads. Guests must log in to open a thread or reply.
+- Logged-in users open **Forum → New thread** (`/forum/create`). A thread has a title, a topic (General discussion, Installation and servers, Licenses and API, Billing and payments, Feature requests) and a message.
+- Each reply updates the thread's last activity. The thread author gets an email when another user replies. You can turn this off by leaving the mailer on `log`.
+- Admin opens **Admin → Forum** (`/admin/forum`) to view threads, pin a thread, lock replies, delete a reply or delete a thread with all replies.
+- A locked thread hides the reply form and rejects new replies.
+- Do not post passwords or full license keys. The forum is public.
+
 ## Email notifications
 
 The app sends email for these events:
@@ -69,6 +79,7 @@ The app sends email for these events:
 - New support ticket: the admin notification address gets the ticket and first message.
 - Customer ticket reply: the admin notification address gets the reply.
 - Support reply: the customer gets the reply.
+- Forum reply: the thread author gets an email when another user replies to their thread.
 
 Configure mail in **Admin → Settings → Email notifications** or in `.env`. Saved settings override `.env`:
 
@@ -115,6 +126,7 @@ Admin pages:
 - **Dashboard**: orders, licenses and revenue counts, recent orders and licenses, current gateway and Polar status.
 - **Orders**: list, filter by status, view, mark paid (issues license), cancel.
 - **Tickets**: list, filter by status/priority, view the thread, reply to the customer, change status and priority.
+- **Forum**: list threads by topic, view a thread, pin, lock, delete replies and delete threads.
 - **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
 - **Plans**: create, edit (prices, max IPs, Pro features such as API access and the reseller system, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
@@ -149,6 +161,7 @@ Polar is the only payment method. Use `polar_sandbox` with sandbox keys to test,
 - `/` — homepage: hero, features, how it works, plan preview, links to pricing and docs.
 - `/pricing` — plans with monthly, yearly and lifetime prices and checkout buttons.
 - `/docs` — docs overview. Pages: `/docs/install`, `/docs/activation`, `/docs/api`, `/docs/billing`, `/docs/faq`.
+- `/forum` — community forum. Index, thread page and new-thread page (login needed to post).
 - `/licenses` — "My License" lookup and server IP change.
 
 Docs pages are Blade views in `resources/views/docs/` and are listed in `DocsController::PAGES`. To add a page, add the slug and title there and create the matching view.

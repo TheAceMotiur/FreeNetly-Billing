@@ -188,7 +188,7 @@ class AccountTest extends TestCase
 
     public function test_public_pages_load(): void
     {
-        foreach (['/', '/pricing', '/faq', '/terms', '/privacy', '/refund-policy', '/contact', '/docs', '/docs/faq'] as $url) {
+        foreach (['/', '/pricing', '/faq', '/forum', '/terms', '/privacy', '/refund-policy', '/contact', '/docs', '/docs/faq'] as $url) {
             $this->get($url)->assertOk();
         }
 

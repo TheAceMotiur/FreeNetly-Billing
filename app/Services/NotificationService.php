@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Http\Controllers\PageController;
+use App\Models\ForumReply;
+use App\Models\ForumThread;
 use App\Models\Order;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
+use App\Notifications\ForumReplyNotification;
 use App\Notifications\OrderPaidNotification;
 use App\Notifications\TestEmailNotification;
 use App\Notifications\TicketCreatedNotification;
@@ -62,6 +65,26 @@ class NotificationService
 
         $this->safe(fn () => Notification::route('mail', $email)
             ->notify(new TicketReplyNotification($ticket, $message, $toAdmin)));
+    }
+
+    public function forumReply(ForumThread $thread, ForumReply $reply): void
+    {
+        if ($reply->user_id === $thread->user_id) {
+            return;
+        }
+
+        $thread->loadMissing('user');
+
+        $email = strtolower(trim((string) ($thread->user?->email ?? '')));
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        $reply->loadMissing('user');
+
+        $this->safe(fn () => Notification::route('mail', $email)
+            ->notify(new ForumReplyNotification($thread, $reply)));
     }
 
     /**

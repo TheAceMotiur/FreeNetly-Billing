@@ -43,6 +43,7 @@ class AdminPanelTest extends TestCase
             '/admin',
             '/admin/orders',
             '/admin/tickets',
+            '/admin/forum',
             '/admin/licenses',
             '/admin/licenses/create',
             '/admin/plans',

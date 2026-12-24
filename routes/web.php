@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ForumController as AdminForumController;
 use App\Http\Controllers\Admin\LicenseController as AdminLicenseController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DeployController;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LicenseLookupController;
 use App\Http\Controllers\PageController;
@@ -40,6 +42,10 @@ Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/refund-policy', [PageController::class, 'refund'])->name('refund');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
+Route::get('/forum', [ForumController::class, 'index'])->name('forum.index');
+Route::get('/forum/create', [ForumController::class, 'create'])->middleware('auth')->name('forum.create');
+Route::get('/forum/{thread}', [ForumController::class, 'show'])->name('forum.show');
+
 Route::get('/checkout/{plan:slug}', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout/{plan:slug}', [CheckoutController::class, 'store'])->name('checkout.store');
 
@@ -60,6 +66,13 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Forum posting needs a logged-in account. The forum is inside the public
+// routes for reading, and the create/reply routes live below.
+Route::middleware('auth')->group(function () {
+    Route::post('/forum', [ForumController::class, 'store'])->name('forum.store');
+    Route::post('/forum/{thread}/replies', [ForumController::class, 'reply'])->name('forum.reply');
+});
 
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('index');
@@ -113,6 +126,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        Route::get('/forum', [AdminForumController::class, 'index'])->name('forum.index');
+        Route::get('/forum/{thread}', [AdminForumController::class, 'show'])->name('forum.show');
+        Route::put('/forum/{thread}', [AdminForumController::class, 'update'])->name('forum.update');
+        Route::delete('/forum/{thread}', [AdminForumController::class, 'destroy'])->name('forum.destroy');
+        Route::delete('/forum/{thread}/replies/{reply}', [AdminForumController::class, 'destroyReply'])->name('forum.replies.destroy');
 
         Route::get('/tickets', [AdminSupportTicketController::class, 'index'])->name('tickets.index');
         Route::get('/tickets/{ticket}', [AdminSupportTicketController::class, 'show'])->name('tickets.show');

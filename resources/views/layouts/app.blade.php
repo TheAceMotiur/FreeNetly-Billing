@@ -14,6 +14,7 @@
                 <a href="{{ route('pricing') }}" class="nav-link {{ request()->routeIs('pricing', 'checkout.*') ? 'nav-link-active' : '' }}"><x-icon name="credit-card" class="h-4 w-4" /> Pricing</a>
                 <a href="{{ route('docs.index') }}" class="nav-link {{ request()->routeIs('docs.*') ? 'nav-link-active' : '' }}"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
                 <a href="{{ route('faq') }}" class="nav-link {{ request()->routeIs('faq') ? 'nav-link-active' : '' }}"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
+                <a href="{{ route('forum.index') }}" class="nav-link {{ request()->routeIs('forum.*') ? 'nav-link-active' : '' }}"><x-icon name="chat" class="h-4 w-4" /> Forum</a>
                 <a href="{{ route('licenses.index') }}" class="nav-link {{ request()->routeIs('licenses.*') ? 'nav-link-active' : '' }}"><x-icon name="key" class="h-4 w-4" /> My License</a>
                 <x-theme-toggle />
                 <span class="mx-1 hidden h-5 w-px bg-line sm:block"></span>
@@ -60,6 +61,7 @@
                     <a href="{{ route('pricing') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="credit-card" class="h-4 w-4" /> Pricing</a>
                     <a href="{{ route('docs.index') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
                     <a href="{{ route('faq') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
+                    <a href="{{ route('forum.index') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="chat" class="h-4 w-4" /> Forum</a>
                     <a href="{{ route('licenses.index') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="key" class="h-4 w-4" /> My License</a>
                 </nav>
             </div>

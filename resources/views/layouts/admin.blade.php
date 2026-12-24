@@ -33,6 +33,7 @@
                         ['admin.dashboard', 'Dashboard', 'admin.dashboard', 'squares'],
                         ['admin.orders.index', 'Orders', 'admin.orders.*', 'shopping-bag'],
                         ['admin.tickets.index', 'Tickets', 'admin.tickets.*', 'lifebuoy'],
+                        ['admin.forum.index', 'Forum', 'admin.forum.*', 'chat'],
                         ['admin.licenses.index', 'Licenses', 'admin.licenses.*', 'key'],
                         ['admin.plans.index', 'Plans', 'admin.plans.*', 'tag'],
                     ];
