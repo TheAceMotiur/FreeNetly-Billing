@@ -15,13 +15,10 @@ class Setting extends Model
         'payment_gateway' => 'billing.payment_gateway',
         'currency' => 'billing.currency',
         'license_prefix' => 'billing.license_prefix',
-        'polar_access_token' => 'billing.polar.access_token',
-        'polar_webhook_secret' => 'billing.polar.webhook_secret',
-        'polar_environment' => 'billing.polar.environment',
-        'bank_name' => 'billing.bank_details.bank_name',
-        'bank_account_name' => 'billing.bank_details.account_name',
-        'bank_account_number' => 'billing.bank_details.account_number',
-        'bank_instructions' => 'billing.bank_details.instructions',
+        'polar_sandbox_access_token' => 'billing.polar.sandbox.access_token',
+        'polar_sandbox_webhook_secret' => 'billing.polar.sandbox.webhook_secret',
+        'polar_live_access_token' => 'billing.polar.live.access_token',
+        'polar_live_webhook_secret' => 'billing.polar.live.webhook_secret',
         'update_token' => 'billing.update_token',
     ];
 

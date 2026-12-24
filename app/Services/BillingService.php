@@ -12,7 +12,7 @@ class BillingService
 {
     public function __construct(private LicenseService $licenses) {}
 
-    public function createOrder(Plan $plan, string $cycle, string $name, string $email, string $paymentMethod = 'manual'): Order
+    public function createOrder(Plan $plan, string $cycle, string $name, string $email, string $paymentMethod = 'polar_sandbox'): Order
     {
         if (! $plan->is_active || ! $plan->supportsCycle($cycle)) {
             throw new RuntimeException('This plan or billing cycle is not available.');

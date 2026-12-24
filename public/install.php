@@ -638,13 +638,9 @@ function fn_default_form(): array
         'db_username' => '',
         'admin_name' => 'FreeNetly Admin',
         'admin_email' => '',
-        'payment_gateway' => 'manual',
+        'payment_gateway' => 'polar_sandbox',
         'currency' => 'USD',
         'license_prefix' => 'FNET',
-        'bank_name' => '',
-        'bank_account_name' => 'FreeNetly',
-        'bank_account_number' => '',
-        'bank_instructions' => 'Send the exact amount and put the order number in the payment note.',
     ];
 }
 
@@ -709,9 +705,9 @@ function fn_validate_install(array $post): array
     }
     $values['admin_password'] = $password;
 
-    // Payments start with the Manual (bank transfer) gateway.
-    // The gateway and Polar settings can be changed later in Admin -> Settings.
-    $values['payment_gateway'] = 'manual';
+    // Payments use Polar. Start with the sandbox gateway.
+    // The gateway and Polar keys can be changed later in Admin -> Settings.
+    $values['payment_gateway'] = 'polar_sandbox';
 
     $values['currency'] = strtoupper($get('currency'));
     if (! preg_match('/^[A-Z]{3}$/', $values['currency'])) {
@@ -721,20 +717,6 @@ function fn_validate_install(array $post): array
     $values['license_prefix'] = strtoupper($get('license_prefix'));
     if (! preg_match('/^[A-Z0-9]{2,8}$/', $values['license_prefix'])) {
         $errors[] = 'License prefix must be 2 to 8 letters or numbers.';
-    }
-
-    $optional = [
-        'bank_name' => ['Bank name', 190],
-        'bank_account_name' => ['Bank account name', 190],
-        'bank_account_number' => ['Bank account number', 190],
-        'bank_instructions' => ['Bank instructions', 500],
-    ];
-
-    foreach ($optional as $field => [$label, $max]) {
-        $values[$field] = $get($field);
-        if (mb_strlen($values[$field]) > $max) {
-            $errors[] = $label . ' is too long (max ' . $max . ' characters).';
-        }
     }
 
     return [$values, $errors];
@@ -800,10 +782,6 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
         'BILLING_CURRENCY' => $values['currency'],
         'BILLING_PAYMENT_GATEWAY' => $values['payment_gateway'],
         'BILLING_LICENSE_PREFIX' => $values['license_prefix'],
-        'BILLING_BANK_NAME' => $values['bank_name'],
-        'BILLING_BANK_ACCOUNT_NAME' => $values['bank_account_name'],
-        'BILLING_BANK_ACCOUNT_NUMBER' => $values['bank_account_number'],
-        'BILLING_BANK_INSTRUCTIONS' => $values['bank_instructions'],
         'ADMIN_EMAIL' => $values['admin_email'],
         'ADMIN_PASSWORD' => $values['admin_password'],
     ]);
@@ -1340,14 +1318,9 @@ function fn_render_done(array $done): void
     <div class="card">
         <h2>Next steps</h2>
         <ul class="muted" style="margin:0; padding-left:18px">
-            <?php if ($gateway === 'polar'): ?>
-                <li>Open <strong>Admin &rarr; Plans</strong> and add your Polar product ID for each plan and billing cycle.</li>
-                <li>In Polar, add the webhook URL above with the events <code>order.paid</code> and <code>subscription.revoked</code>. Put the webhook secret in <strong>Admin &rarr; Settings</strong> (or .env).</li>
-            <?php elseif ($gateway === 'manual'): ?>
-                <li>Open <strong>Admin &rarr; Settings</strong> and set your bank details for bank transfer payments.</li>
-            <?php else: ?>
-                <li><strong>Demo gateway is for testing only.</strong> Change the payment gateway in <strong>Admin &rarr; Settings</strong> before you sell licenses.</li>
-            <?php endif; ?>
+            <li>Open <strong>Admin &rarr; Settings</strong> and add your Polar Sandbox or Live access token and webhook secret.</li>
+            <li>Open <strong>Admin &rarr; Plans</strong> and add your Polar product ID for each plan and billing cycle.</li>
+            <li>In Polar, add the webhook URL above with the events <code>order.paid</code> and <code>subscription.revoked</code>.</li>
             <li>Log in at the admin panel with the admin account you just created.</li>
             <li>Keep <code>install.php</code>. To update the code later, open it again and log in with your admin account.</li>
         </ul>
@@ -1393,7 +1366,6 @@ if (! $installed) {
         $repopulate = [
             'app_url', 'db_host', 'db_port', 'db_database', 'db_username', 'admin_name', 'admin_email',
             'currency', 'license_prefix',
-            'bank_name', 'bank_account_name', 'bank_account_number', 'bank_instructions',
         ];
         foreach ($repopulate as $key) {
             if (is_string($_POST[$key] ?? null)) {
@@ -1482,7 +1454,7 @@ if (! $installed) {
 
         <div class="card">
             <h2>Licenses</h2>
-            <p class="muted">Payment settings (gateway, Polar, bank details) can be added later in <strong>Admin &rarr; Settings</strong>.</p>
+            <p class="muted">Payment settings (Polar Sandbox or Live keys) can be added later in <strong>Admin &rarr; Settings</strong>.</p>
             <div class="grid2">
                 <?php fn_field('Currency', 'currency', $form['currency'], ['required' => true, 'placeholder' => 'USD', 'hint' => '3-letter code, for example USD or EUR.']); ?>
                 <?php fn_field('License prefix', 'license_prefix', $form['license_prefix'], ['required' => true, 'placeholder' => 'FNET', 'hint' => 'Keys look like FNET-XXXX-XXXX-XXXX-XXXX.']); ?>

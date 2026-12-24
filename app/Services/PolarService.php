@@ -8,14 +8,27 @@ use RuntimeException;
 
 class PolarService
 {
+    public function mode(): string
+    {
+        return config('billing.payment_gateway') === 'polar_live' ? 'live' : 'sandbox';
+    }
+
+    /**
+     * @return array{access_token?: string, webhook_secret?: string, api_url?: string}
+     */
+    public function config(?string $mode = null): array
+    {
+        return (array) config('billing.polar.'.($mode ?? $this->mode()), []);
+    }
+
     public function isConfigured(): bool
     {
-        return trim((string) config('billing.polar.access_token')) !== '';
+        return trim((string) ($this->config()['access_token'] ?? '')) !== '';
     }
 
     public function isWebhookConfigured(): bool
     {
-        return trim((string) config('billing.polar.webhook_secret')) !== '';
+        return trim((string) ($this->config()['webhook_secret'] ?? '')) !== '';
     }
 
     public function canCheckout(Order $order): bool
@@ -31,6 +44,7 @@ class PolarService
     public function createCheckoutSession(Order $order): array
     {
         $productId = $order->plan->polarProductFor($order->billing_cycle);
+        $polar = $this->config();
 
         if (! $this->isConfigured() || $productId === null) {
             throw new RuntimeException('Polar checkout is not set up for this plan.');
@@ -38,9 +52,9 @@ class PolarService
 
         $successUrl = route('orders.show', $order->order_number).'?checkout_id={CHECKOUT_ID}';
 
-        $response = Http::withToken((string) config('billing.polar.access_token'))
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
             ->acceptJson()
-            ->post(rtrim((string) config('billing.polar.api_url'), '/').'/checkouts/', [
+            ->post(rtrim((string) ($polar['api_url'] ?? ''), '/').'/checkouts/', [
                 'products' => [$productId],
                 'customer_email' => $order->customer_email,
                 'customer_name' => $order->customer_name,
@@ -79,12 +93,13 @@ class PolarService
     /**
      * Verify the Polar webhook signature (Standard Webhooks, plus the older
      * Polar HMAC scheme for secrets generated before 8 September 2026).
+     *
+     * The webhook URL is the same for sandbox and live, so both saved secrets
+     * are checked.
      */
     public function verifyWebhook(string $payload, ?string $webhookId, ?string $timestamp, ?string $signature): bool
     {
-        $secret = (string) config('billing.polar.webhook_secret');
-
-        if ($secret === '' || ! $webhookId || ! $timestamp || ! $signature) {
+        if (! $webhookId || ! $timestamp || ! $signature) {
             return false;
         }
 
@@ -94,6 +109,19 @@ class PolarService
 
         $signedContent = $webhookId.'.'.$timestamp.'.'.$payload;
 
+        foreach (['live', 'sandbox'] as $mode) {
+            $secret = trim((string) ($this->config($mode)['webhook_secret'] ?? ''));
+
+            if ($secret !== '' && $this->signatureMatches($secret, $signedContent, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function signatureMatches(string $secret, string $signedContent, string $signature): bool
+    {
         $keys = [];
         $rawSecret = $secret;
 

@@ -20,10 +20,11 @@ class BillingFlowTest extends TestCase
         parent::setUp();
         $this->seed(PlanSeeder::class);
         config([
-            'billing.payment_gateway' => 'demo',
-            'billing.polar.access_token' => 'polar_oat_test',
-            'billing.polar.webhook_secret' => 'whsec_'.base64_encode('test-webhook-secret'),
-            'billing.polar.api_url' => 'https://sandbox-api.polar.sh/v1',
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_test',
+            'billing.polar.sandbox.webhook_secret' => 'whsec_'.base64_encode('test-webhook-secret'),
+            'billing.polar.live.access_token' => '',
+            'billing.polar.live.webhook_secret' => '',
         ]);
     }
 
@@ -268,7 +269,7 @@ class BillingFlowTest extends TestCase
 
     public function test_polar_checkout_redirects_and_webhook_issues_license(): void
     {
-        config(['billing.payment_gateway' => 'polar']);
+        config(['billing.payment_gateway' => 'polar_sandbox']);
 
         $plan = Plan::where('slug', 'pro')->firstOrFail();
         $plan->update(['polar_product_monthly' => '11111111-1111-4111-8111-111111111111']);
@@ -357,7 +358,7 @@ class BillingFlowTest extends TestCase
     private function polarHeaders(string $payload, string $webhookId): array
     {
         $timestamp = (string) time();
-        $secret = base64_decode(substr((string) config('billing.polar.webhook_secret'), 6));
+        $secret = base64_decode(substr((string) config('billing.polar.sandbox.webhook_secret'), 6));
         $signature = base64_encode(hash_hmac('sha256', $webhookId.'.'.$timestamp.'.'.$payload, $secret, true));
 
         return [
@@ -379,7 +380,7 @@ class BillingFlowTest extends TestCase
             'amount' => 10,
             'currency' => 'USD',
             'status' => 'pending',
-            'payment_method' => 'demo',
+            'payment_method' => 'polar_sandbox',
         ]);
     }
 

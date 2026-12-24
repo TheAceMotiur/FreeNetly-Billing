@@ -81,11 +81,15 @@
         </div>
         <div class="stat-card">
             <div>
+                @php
+                    $polarMode = config('billing.payment_gateway') === 'polar_live' ? 'live' : 'sandbox';
+                    $polarConfig = (array) config('billing.polar.'.$polarMode, []);
+                @endphp
                 <p class="text-sm text-muted">Payment gateway</p>
-                <p class="mt-1.5 text-2xl font-bold capitalize text-heading">{{ config('billing.payment_gateway') }}</p>
+                <p class="mt-1.5 text-2xl font-bold text-heading">{{ $polarMode === 'live' ? 'Polar Live' : 'Polar Sandbox' }}</p>
                 <p class="mt-1 text-xs text-faint">
-                    Polar token: {{ trim((string) config('billing.polar.access_token')) !== '' ? 'set' : 'not set' }}
-                    · Webhook secret: {{ trim((string) config('billing.polar.webhook_secret')) !== '' ? 'set' : 'not set' }}
+                    Polar token: {{ trim((string) ($polarConfig['access_token'] ?? '')) !== '' ? 'set' : 'not set' }}
+                    · Webhook secret: {{ trim((string) ($polarConfig['webhook_secret'] ?? '')) !== '' ? 'set' : 'not set' }}
                 </p>
             </div>
             <span class="icon-tile"><x-icon name="credit-card" class="h-5 w-5" /></span>

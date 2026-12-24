@@ -48,12 +48,8 @@
                 <div class="rounded-lg border border-line bg-surface-deep px-4 py-3 text-sm text-muted">
                     @if ((float) $amount <= 0)
                         This plan is free. No payment is needed. Your license key appears on the next page.
-                    @elseif ($gateway === 'polar')
-                        Payment: you will finish the payment on <span class="text-accent">Polar checkout</span>, then return to your order page.
-                    @elseif ($gateway === 'demo')
-                        Payment mode: <span class="text-accent">demo (instant test payment)</span>
                     @else
-                        Payment method: <span class="text-accent">bank transfer</span>. You will get payment details on the next page.
+                        Payment: you will finish the payment on <span class="text-accent">Polar checkout</span>, then return to your order page.
                     @endif
                 </div>
 
@@ -61,7 +57,7 @@
                     @if ((float) $amount <= 0)
                         Get free license
                     @else
-                        {{ $gateway === 'polar' ? 'Continue to Polar checkout' : 'Place order' }} — ${{ number_format((float) $amount, 2) }}
+                        Continue to Polar checkout — ${{ number_format((float) $amount, 2) }}
                     @endif
                 </button>
             </form>

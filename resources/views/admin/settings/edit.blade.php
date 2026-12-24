@@ -26,7 +26,7 @@
                 <div>
                     <label for="payment_gateway" class="mb-1 block text-sm text-body">Payment gateway</label>
                     <select id="payment_gateway" name="payment_gateway" class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                        @foreach (['polar' => 'Polar (polar.sh)', 'manual' => 'Manual / bank transfer', 'demo' => 'Demo (test only)'] as $value => $label)
+                        @foreach (['polar_sandbox' => 'Polar Sandbox (test payments)', 'polar_live' => 'Polar Live (real payments)'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('payment_gateway', $current['payment_gateway']) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -46,34 +46,55 @@
 
         <section class="rounded-xl border border-line bg-surface p-6">
             <h2 class="font-semibold">Polar</h2>
-            <p class="mt-1 text-xs text-muted">Webhook URL: <span class="font-mono">{{ route('webhooks.polar') }}</span> (events: order.paid, subscription.revoked).</p>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <p class="mt-1 text-xs text-muted">Webhook URL: <span class="font-mono">{{ route('webhooks.polar') }}</span> (events: order.paid, subscription.revoked). Use the same URL in both Polar environments. Only the active gateway is used for checkout. Webhooks from both environments are accepted.</p>
+
+            <h3 class="mt-5 text-sm font-semibold text-body-strong">Sandbox (test payments)</h3>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="polar_environment" class="mb-1 block text-sm text-body">Environment</label>
-                    <select id="polar_environment" name="polar_environment" class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                        <option value="sandbox" @selected(old('polar_environment', $current['polar_environment']) === 'sandbox')>Sandbox (testing)</option>
-                        <option value="production" @selected(old('polar_environment', $current['polar_environment']) === 'production')>Production (real payments)</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="polar_access_token" class="mb-1 block text-sm text-body">Access token</label>
-                    <input id="polar_access_token" name="polar_access_token" type="password" autocomplete="off"
-                           placeholder="{{ $hasPolarToken ? 'Saved — leave blank to keep' : 'polar_oat_...' }}"
+                    <label for="polar_sandbox_access_token" class="mb-1 block text-sm text-body">Access token</label>
+                    <input id="polar_sandbox_access_token" name="polar_sandbox_access_token" type="password" autocomplete="off"
+                           placeholder="{{ $hasPolarSandboxToken ? 'Saved — leave blank to keep' : 'polar_oat_... (sandbox)' }}"
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
-                    @if ($hasPolarToken)
+                    @if ($hasPolarSandboxToken)
                         <label class="mt-1 flex items-center gap-2 text-xs text-muted">
-                            <input type="checkbox" name="clear_polar_access_token" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved token
+                            <input type="checkbox" name="clear_polar_sandbox_access_token" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved token
                         </label>
                     @endif
                 </div>
-                <div class="sm:col-span-2">
-                    <label for="polar_webhook_secret" class="mb-1 block text-sm text-body">Webhook secret</label>
-                    <input id="polar_webhook_secret" name="polar_webhook_secret" type="password" autocomplete="off"
-                           placeholder="{{ $hasPolarWebhook ? 'Saved — leave blank to keep' : 'whsec_...' }}"
+                <div>
+                    <label for="polar_sandbox_webhook_secret" class="mb-1 block text-sm text-body">Webhook secret</label>
+                    <input id="polar_sandbox_webhook_secret" name="polar_sandbox_webhook_secret" type="password" autocomplete="off"
+                           placeholder="{{ $hasPolarSandboxWebhook ? 'Saved — leave blank to keep' : 'whsec_... (sandbox)' }}"
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
-                    @if ($hasPolarWebhook)
+                    @if ($hasPolarSandboxWebhook)
                         <label class="mt-1 flex items-center gap-2 text-xs text-muted">
-                            <input type="checkbox" name="clear_polar_webhook_secret" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved secret
+                            <input type="checkbox" name="clear_polar_sandbox_webhook_secret" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved secret
+                        </label>
+                    @endif
+                </div>
+            </div>
+
+            <h3 class="mt-5 text-sm font-semibold text-body-strong">Live (real payments)</h3>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="polar_live_access_token" class="mb-1 block text-sm text-body">Access token</label>
+                    <input id="polar_live_access_token" name="polar_live_access_token" type="password" autocomplete="off"
+                           placeholder="{{ $hasPolarLiveToken ? 'Saved — leave blank to keep' : 'polar_oat_... (live)' }}"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
+                    @if ($hasPolarLiveToken)
+                        <label class="mt-1 flex items-center gap-2 text-xs text-muted">
+                            <input type="checkbox" name="clear_polar_live_access_token" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved token
+                        </label>
+                    @endif
+                </div>
+                <div>
+                    <label for="polar_live_webhook_secret" class="mb-1 block text-sm text-body">Webhook secret</label>
+                    <input id="polar_live_webhook_secret" name="polar_live_webhook_secret" type="password" autocomplete="off"
+                           placeholder="{{ $hasPolarLiveWebhook ? 'Saved — leave blank to keep' : 'whsec_... (live)' }}"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
+                    @if ($hasPolarLiveWebhook)
+                        <label class="mt-1 flex items-center gap-2 text-xs text-muted">
+                            <input type="checkbox" name="clear_polar_live_webhook_secret" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved secret
                         </label>
                     @endif
                 </div>
@@ -94,32 +115,6 @@
                             <input type="checkbox" name="clear_update_token" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved token
                         </label>
                     @endif
-                </div>
-            </div>
-        </section>
-
-        <section class="rounded-xl border border-line bg-surface p-6">
-            <h2 class="font-semibold">Bank transfer details (manual gateway)</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="bank_name" class="mb-1 block text-sm text-body">Bank name</label>
-                    <input id="bank_name" name="bank_name" type="text" value="{{ old('bank_name', $current['bank_name']) }}"
-                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                </div>
-                <div>
-                    <label for="bank_account_name" class="mb-1 block text-sm text-body">Account name</label>
-                    <input id="bank_account_name" name="bank_account_name" type="text" value="{{ old('bank_account_name', $current['bank_account_name']) }}"
-                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                </div>
-                <div>
-                    <label for="bank_account_number" class="mb-1 block text-sm text-body">Account number</label>
-                    <input id="bank_account_number" name="bank_account_number" type="text" value="{{ old('bank_account_number', $current['bank_account_number']) }}"
-                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                </div>
-                <div>
-                    <label for="bank_instructions" class="mb-1 block text-sm text-body">Instructions</label>
-                    <input id="bank_instructions" name="bank_instructions" type="text" value="{{ old('bank_instructions', $current['bank_instructions']) }}"
-                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
                 </div>
             </div>
         </section>

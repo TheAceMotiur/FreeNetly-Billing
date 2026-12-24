@@ -196,60 +196,67 @@ class AdminPanelTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->put(route('admin.settings.update'), [
-            'payment_gateway' => 'polar',
+            'payment_gateway' => 'polar_live',
             'currency' => 'eur',
             'license_prefix' => 'fnet',
-            'polar_environment' => 'production',
-            'polar_access_token' => 'polar_oat_saved',
-            'polar_webhook_secret' => 'whsec_c2F2ZWQ=',
-            'bank_name' => 'Test Bank',
-            'bank_account_name' => 'FreeNetly Ltd',
-            'bank_account_number' => '1234',
-            'bank_instructions' => 'Use order number as note.',
+            'polar_sandbox_access_token' => 'polar_oat_sandbox',
+            'polar_sandbox_webhook_secret' => 'whsec_c2FuZGJveA==',
+            'polar_live_access_token' => 'polar_oat_saved',
+            'polar_live_webhook_secret' => 'whsec_c2F2ZWQ=',
             'update_token' => 'github_pat_saved',
         ])->assertRedirect(route('admin.settings.edit'));
 
-        $this->assertSame('polar', Setting::getValue('payment_gateway'));
+        $this->assertSame('polar_live', Setting::getValue('payment_gateway'));
         $this->assertSame('EUR', Setting::getValue('currency'));
         $this->assertSame('FNET', Setting::getValue('license_prefix'));
-        $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+        $this->assertSame('polar_oat_sandbox', Setting::getValue('polar_sandbox_access_token'));
+        $this->assertSame('polar_oat_saved', Setting::getValue('polar_live_access_token'));
         $this->assertSame('github_pat_saved', Setting::getValue('update_token'));
 
-        // Blank secret keeps the saved value.
+        // Blank secrets keep the saved values.
         $this->actingAs($admin)->put(route('admin.settings.update'), [
-            'payment_gateway' => 'polar',
+            'payment_gateway' => 'polar_live',
             'currency' => 'USD',
             'license_prefix' => 'FNET',
-            'polar_environment' => 'production',
-            'polar_access_token' => '',
-            'polar_webhook_secret' => '',
-            'bank_name' => 'Test Bank',
-            'bank_account_name' => 'FreeNetly Ltd',
-            'bank_account_number' => '1234',
-            'bank_instructions' => 'Use order number as note.',
+            'polar_sandbox_access_token' => '',
+            'polar_sandbox_webhook_secret' => '',
+            'polar_live_access_token' => '',
+            'polar_live_webhook_secret' => '',
             'update_token' => '',
         ])->assertRedirect(route('admin.settings.edit'));
 
-        $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+        $this->assertSame('polar_oat_sandbox', Setting::getValue('polar_sandbox_access_token'));
+        $this->assertSame('polar_oat_saved', Setting::getValue('polar_live_access_token'));
         $this->assertSame('github_pat_saved', Setting::getValue('update_token'));
 
         // A fresh app boot applies the saved settings to config (as on a new request).
         (new \App\Providers\AppServiceProvider($this->app))->boot();
-        $this->assertSame('polar', config('billing.payment_gateway'));
-        $this->assertSame('https://api.polar.sh/v1', config('billing.polar.api_url'));
-        $this->assertSame('Test Bank', config('billing.bank_details.bank_name'));
+        $this->assertSame('polar_live', config('billing.payment_gateway'));
+        $this->assertSame('https://sandbox-api.polar.sh/v1', config('billing.polar.sandbox.api_url'));
+        $this->assertSame('https://api.polar.sh/v1', config('billing.polar.live.api_url'));
+        $this->assertSame('polar_oat_sandbox', config('billing.polar.sandbox.access_token'));
+        $this->assertSame('polar_oat_saved', config('billing.polar.live.access_token'));
         $this->assertSame('github_pat_saved', config('billing.update_token'));
 
+        // Manual and demo gateways are not accepted.
         $this->actingAs($admin)->put(route('admin.settings.update'), [
             'payment_gateway' => 'manual',
             'currency' => 'USD',
             'license_prefix' => 'FNET',
-            'polar_environment' => 'sandbox',
-            'clear_polar_access_token' => '1',
+        ])->assertSessionHasErrors('payment_gateway');
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'payment_gateway' => 'polar_sandbox',
+            'currency' => 'USD',
+            'license_prefix' => 'FNET',
+            'clear_polar_sandbox_access_token' => '1',
+            'clear_polar_live_access_token' => '1',
             'clear_update_token' => '1',
         ])->assertRedirect(route('admin.settings.edit'));
 
-        $this->assertSame('', Setting::getValue('polar_access_token'));
+        $this->assertSame('polar_sandbox', Setting::getValue('payment_gateway'));
+        $this->assertSame('', Setting::getValue('polar_sandbox_access_token'));
+        $this->assertSame('', Setting::getValue('polar_live_access_token'));
         $this->assertSame('', Setting::getValue('update_token'));
     }
 }

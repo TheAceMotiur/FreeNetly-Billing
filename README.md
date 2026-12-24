@@ -9,7 +9,7 @@ Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses My
 - Polar webhook marks the order paid and issues a license key (`FNET-XXXX-XXXX-XXXX-XXXX`).
 - Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
 - "My License" page: the customer looks up a license by key and email, and can **change the server IP** from the website (for example after moving to a new server).
-- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (payment gateway, Polar keys, bank details).
+- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (Polar Sandbox/Live gateway and Polar keys).
 - License API for the Web Control Panel: activate an IP, check a license, deactivate an IP.
 
 ## Setup
@@ -32,7 +32,7 @@ The app includes a browser installer at `public/install.php`. Open `https://your
 
 **First time (site is not installed yet):**
 
-- The page checks the server (PHP 8.3+, extensions, writable folders, `vendor/`) and shows a form: site URL, MySQL host/port/database/user/password, admin name/email/password, payment gateway, currency, license prefix, Polar environment/token/webhook secret and bank details.
+- The page checks the server (PHP 8.3+, extensions, writable folders, `vendor/`) and shows a form: site URL, MySQL host/port/database/user/password, admin name/email/password, currency and license prefix.
 - It writes `.env` (`APP_ENV=production`, `APP_DEBUG=false`), creates the tables, adds the default plans and creates your admin account.
 - The "Installation complete" page shows the admin URL, license API URL and Polar webhook URL.
 
@@ -75,7 +75,7 @@ Admin pages:
 - **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
 - **Plans**: create, edit (prices, max IPs, Pro features such as API access and the reseller system, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
-- **Settings**: change payment gateway (polar, manual, demo), currency, license prefix, Polar environment, Polar access token, Polar webhook secret, and bank transfer details. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
+- **Settings**: change payment gateway (Polar Sandbox or Polar Live), currency, license prefix, Polar sandbox/live access tokens and webhook secrets. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
 
 Seeded admin account: `admin@freenetly.test` / `password`.
 
@@ -83,14 +83,14 @@ Seeded admin account: `admin@freenetly.test` / `password`.
 
 1. Create a Polar account and organization (start in **Sandbox** to test).
 2. Create one Polar product for each plan and billing cycle you sell (for example: Pro Monthly and Pro Yearly). Set the price to match the plan price. The Free plan needs no Polar product.
-3. Create an **Organization Access Token** in Polar (Settings → Developers → Organization Access Tokens) and put it in `.env` as `POLAR_ACCESS_TOKEN`.
+3. Create an **Organization Access Token** in Polar for each environment (Settings → Developers → Organization Access Tokens) and put them in `.env` as `POLAR_SANDBOX_ACCESS_TOKEN` and `POLAR_LIVE_ACCESS_TOKEN` (or save them in Admin → Settings).
 4. In `Admin → Plans → Edit`, paste the Polar **product ID** for each cycle (monthly, yearly, lifetime) and save.
-5. Create a webhook endpoint in Polar (Settings → Webhooks):
+5. Create a webhook endpoint in each Polar environment you use (Settings → Webhooks):
    - URL: `https://your-domain/webhooks/polar`
    - Format: Raw
    - Events: `order.paid`, `subscription.revoked`
-   - Copy the secret into `.env` as `POLAR_WEBHOOK_SECRET`.
-6. Set `BILLING_PAYMENT_GATEWAY=polar` and `POLAR_ENVIRONMENT=sandbox` (or `production`).
+   - Copy the secrets into `.env` as `POLAR_SANDBOX_WEBHOOK_SECRET` and `POLAR_LIVE_WEBHOOK_SECRET` (or save them in Admin → Settings).
+6. Set `BILLING_PAYMENT_GATEWAY=polar_sandbox` (tests) or `polar_live` (real payments).
 
 How it works with Polar:
 
@@ -99,7 +99,7 @@ How it works with Polar:
 - `subscription.revoked` revokes the license.
 - Webhook signatures are verified (Standard Webhooks, plus Polar's older HMAC scheme). Webhook IDs are stored in `webhook_events` so retries are ignored.
 
-Until Polar keys are added, local `.env` uses `BILLING_PAYMENT_GATEWAY=demo` (instant test payment on the order page). `manual` (bank transfer, admin marks paid) still works too.
+Polar is the only payment method. Use `polar_sandbox` with sandbox keys to test, and `polar_live` with live keys to take real payments. Admins can still mark a pending order paid by hand in Admin → Orders.
 
 ## Public pages
 

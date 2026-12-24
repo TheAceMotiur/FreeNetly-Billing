@@ -77,7 +77,7 @@
                     @csrf
                     <h2 class="font-semibold">Mark as paid</h2>
                     <p class="mt-1 text-xs text-muted">This issues the license key for this order.</p>
-                    <textarea name="notes" rows="2" placeholder="Optional note (e.g. bank reference)"
+                    <textarea name="notes" rows="2" placeholder="Optional note (e.g. payment reference)"
                               class="mt-3 w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 text-sm focus:border-accent focus:outline-none"></textarea>
                     <button type="submit" class="mt-3 w-full rounded-lg bg-success px-4 py-2 font-semibold text-on-accent hover:bg-success-strong">
                         Mark paid and issue license

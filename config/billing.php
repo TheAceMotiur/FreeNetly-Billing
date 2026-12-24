@@ -1,5 +1,9 @@
 <?php
 
+$legacyEnvironment = env('POLAR_ENVIRONMENT', 'sandbox') === 'production' ? 'live' : 'sandbox';
+$legacyToken = (string) env('POLAR_ACCESS_TOKEN', '');
+$legacySecret = (string) env('POLAR_WEBHOOK_SECRET', '');
+
 return [
 
     /*
@@ -15,43 +19,38 @@ return [
     | Payment gateway
     |--------------------------------------------------------------------------
     |
-    | "polar"  : customers pay on Polar checkout. You need a Polar access token
-    |            (or sandbox token), a webhook secret, and a Polar product ID
-    |            for each plan cycle (set them in Admin -> Plans).
-    | "manual" : the customer pays by bank transfer and an admin marks the
-    |            order as paid.
-    | "demo"   : the customer can pay instantly on the order page. Use this
-    |            only for local testing.
+    | "polar_sandbox" : customers pay on Polar sandbox checkout (test mode).
+    | "polar_live"    : customers pay on Polar live checkout (real payments).
+    |
+    | Each mode has its own access token, webhook secret and product IDs.
+    | Set the product IDs in Admin -> Plans.
     |
     */
 
-    'payment_gateway' => env('BILLING_PAYMENT_GATEWAY', 'polar'),
-
-    'bank_details' => [
-        'bank_name' => env('BILLING_BANK_NAME', 'Your Bank Name'),
-        'account_name' => env('BILLING_BANK_ACCOUNT_NAME', 'FreeNetly'),
-        'account_number' => env('BILLING_BANK_ACCOUNT_NUMBER', '0000-0000-0000'),
-        'instructions' => env('BILLING_BANK_INSTRUCTIONS', 'Send the exact amount and put the order number in the payment note.'),
-    ],
+    'payment_gateway' => env('BILLING_PAYMENT_GATEWAY', 'polar_sandbox'),
 
     /*
     |--------------------------------------------------------------------------
     | Polar (polar.sh)
     |--------------------------------------------------------------------------
     |
-    | Create an Organization Access Token in Polar, and a webhook endpoint that
-    | points to /webhooks/polar with the events "order.paid" and
-    | "subscription.revoked".
+    | Create an Organization Access Token in Polar for each environment, and a
+    | webhook endpoint that points to /webhooks/polar with the events
+    | "order.paid" and "subscription.revoked".
     |
     */
 
     'polar' => [
-        'access_token' => env('POLAR_ACCESS_TOKEN', ''),
-        'webhook_secret' => env('POLAR_WEBHOOK_SECRET', ''),
-        'environment' => env('POLAR_ENVIRONMENT', 'sandbox'),
-        'api_url' => env('POLAR_ENVIRONMENT', 'sandbox') === 'production'
-            ? 'https://api.polar.sh/v1'
-            : 'https://sandbox-api.polar.sh/v1',
+        'sandbox' => [
+            'access_token' => env('POLAR_SANDBOX_ACCESS_TOKEN', $legacyEnvironment === 'sandbox' ? $legacyToken : ''),
+            'webhook_secret' => env('POLAR_SANDBOX_WEBHOOK_SECRET', $legacyEnvironment === 'sandbox' ? $legacySecret : ''),
+            'api_url' => 'https://sandbox-api.polar.sh/v1',
+        ],
+        'live' => [
+            'access_token' => env('POLAR_LIVE_ACCESS_TOKEN', $legacyEnvironment === 'live' ? $legacyToken : ''),
+            'webhook_secret' => env('POLAR_LIVE_WEBHOOK_SECRET', $legacyEnvironment === 'live' ? $legacySecret : ''),
+            'api_url' => 'https://api.polar.sh/v1',
+        ],
     ],
 
     /*

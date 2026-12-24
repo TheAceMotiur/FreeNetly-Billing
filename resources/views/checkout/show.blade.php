@@ -55,7 +55,7 @@
                     </p>
                 </div>
             @elseif ($order->status === 'pending')
-                @if ($gateway === 'polar' && $polarReady)
+                @if ($polarReady)
                     <div class="mt-6 rounded-lg border border-line-strong bg-surface-deep p-5">
                         <p class="text-sm text-body">
                             @if ($order->polar_checkout_id)
@@ -71,28 +71,9 @@
                             </button>
                         </form>
                     </div>
-                @elseif ($gateway === 'demo')
-                    <div class="mt-6 rounded-lg border border-line-strong bg-surface-deep p-5">
-                        <p class="text-sm text-body">Demo payment mode is on. Pay now to get your license key instantly.</p>
-                        <form method="POST" action="{{ route('orders.pay', $order->order_number) }}" class="mt-4">
-                            @csrf
-                            <button type="submit" class="rounded-lg bg-accent-bg px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-bg-hover">
-                                Pay ${{ number_format((float) $order->amount, 2) }} now
-                            </button>
-                        </form>
-                    </div>
                 @else
-                    <div class="mt-6 rounded-lg border border-line-strong bg-surface-deep p-5 text-sm">
-                        <p class="font-semibold text-body-strong">Bank transfer details</p>
-                        <dl class="mt-3 space-y-2 text-body">
-                            <div class="flex justify-between gap-4"><dt class="text-muted">Bank</dt><dd>{{ $bank['bank_name'] }}</dd></div>
-                            <div class="flex justify-between gap-4"><dt class="text-muted">Account name</dt><dd>{{ $bank['account_name'] }}</dd></div>
-                            <div class="flex justify-between gap-4"><dt class="text-muted">Account number</dt><dd class="font-mono">{{ $bank['account_number'] }}</dd></div>
-                            <div class="flex justify-between gap-4"><dt class="text-muted">Amount</dt><dd>${{ number_format((float) $order->amount, 2) }} {{ $order->currency }}</dd></div>
-                            <div class="flex justify-between gap-4"><dt class="text-muted">Payment note</dt><dd class="font-mono">{{ $order->order_number }}</dd></div>
-                        </dl>
-                        <p class="mt-3 text-muted">{{ $bank['instructions'] }}</p>
-                        <p class="mt-3 text-muted">After we receive the payment, an admin marks the order as paid and your license key shows on this page.</p>
+                    <div class="mt-6 rounded-lg border border-line-strong bg-surface-deep p-5 text-sm text-muted">
+                        Polar checkout is not ready for this order yet. Contact support if you have a question.
                     </div>
                 @endif
             @else
@@ -105,7 +86,7 @@
                 <p class="mt-4 text-xs text-faint">Note: {{ $order->notes }}</p>
             @endif
 
-            @if ($order->isPending() && $gateway === 'polar' && $polarReady)
+            @if ($order->isPending() && $polarReady)
                 <p class="mt-4 text-xs text-faint">Refresh this page after Polar sends the payment confirmation.</p>
             @endif
         </div>

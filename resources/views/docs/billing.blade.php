@@ -23,10 +23,10 @@
 
     <h2 class="mt-8 text-xl font-semibold">Set up Polar</h2>
     <ol class="mt-3 list-inside list-decimal space-y-2 text-sm text-body">
-        <li>Create a Polar account and organization. Start in Sandbox to test.</li>
-        <li>Create one Polar product for each plan and billing cycle you sell. Set the price to match the plan price.</li>
-        <li>Create an Organization Access Token in Polar (Settings → Developers → Organization Access Tokens).</li>
-        <li>Create a webhook endpoint in Polar:
+        <li>Create a Polar account and organization. Use Sandbox for tests and Live for real payments.</li>
+        <li>Create one Polar product for each plan and billing cycle you sell in each environment you use. Set the price to match the plan price.</li>
+        <li>Create an Organization Access Token in Polar for each environment (Settings → Developers → Organization Access Tokens).</li>
+        <li>Create a webhook endpoint in each Polar environment you use:
             <ul class="mt-1 list-inside list-disc text-muted">
                 <li>URL: <span class="font-mono">{{ route('webhooks.polar') }}</span></li>
                 <li>Format: Raw</li>
@@ -35,17 +35,17 @@
         </li>
         <li>Open @if (auth()->user()?->is_admin)<a href="{{ route('admin.login') }}" class="text-accent underline">Admin → Settings</a>@else<strong>Admin → Settings</strong>@endif and save:
             <ul class="mt-1 list-inside list-disc text-muted">
-                <li>Payment gateway: Polar</li>
-                <li>Polar environment: Sandbox or Production</li>
-                <li>Polar access token and webhook secret</li>
+                <li>Payment gateway: Polar Sandbox or Polar Live</li>
+                <li>Sandbox access token and webhook secret</li>
+                <li>Live access token and webhook secret</li>
             </ul>
         </li>
         <li>Open <strong>Admin → Plans → Edit</strong> and paste the Polar product ID for each cycle.</li>
     </ol>
 
-    <h2 class="mt-8 text-xl font-semibold">Other payment modes</h2>
+    <h2 class="mt-8 text-xl font-semibold">Sandbox and live</h2>
     <p class="mt-2 text-sm text-body">
-        In Admin → Settings you can also pick <strong>Manual</strong> (bank transfer; an admin marks the order paid in Admin → Orders) or <strong>Demo</strong> (instant test payment on the order page). Use Demo only for local testing.
+        Set the gateway to <strong>Polar Sandbox</strong> to test with test payments. Set it to <strong>Polar Live</strong> to take real payments. Polar is the only payment method.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">Order statuses</h2>

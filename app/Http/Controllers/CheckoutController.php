@@ -29,8 +29,8 @@ class CheckoutController extends Controller
         $gateway = $this->gateway();
         $amount = $plan->priceFor($cycle);
 
-        if ((float) $amount > 0 && $gateway === 'polar' && ! $this->polar->isConfigured()) {
-            return redirect()->route('pricing')->with('error', 'Polar is not configured yet. Add your Polar access token first.');
+        if ((float) $amount > 0 && ! $this->polar->isConfigured()) {
+            return redirect()->route('pricing')->with('error', 'Polar is not configured yet. Add your Polar access token in Admin -> Settings first.');
         }
 
         return view('checkout.create', [
@@ -74,18 +74,14 @@ class CheckoutController extends Controller
                 ->with('status', 'Your free license is ready.');
         }
 
-        if ($gateway === 'polar') {
-            try {
-                $session = $this->polar->createCheckoutSession($order);
+        try {
+            $session = $this->polar->createCheckoutSession($order);
 
-                return redirect()->away($session['url']);
-            } catch (RuntimeException $e) {
-                return redirect()->route('orders.show', $order->order_number)
-                    ->with('error', 'Could not start Polar checkout: '.$e->getMessage().' Use the Pay button to try again.');
-            }
+            return redirect()->away($session['url']);
+        } catch (RuntimeException $e) {
+            return redirect()->route('orders.show', $order->order_number)
+                ->with('error', 'Could not start Polar checkout: '.$e->getMessage().' Use the Pay button to try again.');
         }
-
-        return redirect()->route('orders.show', $order->order_number);
     }
 
     public function show(string $orderNumber): View
@@ -95,7 +91,6 @@ class CheckoutController extends Controller
         return view('checkout.show', [
             'order' => $order,
             'gateway' => $this->gateway(),
-            'bank' => config('billing.bank_details'),
             'polarReady' => $order->isPending() && $this->polar->canCheckout($order),
         ]);
     }
@@ -112,31 +107,17 @@ class CheckoutController extends Controller
             return back()->with('error', 'This order is not pending.');
         }
 
-        if ($this->gateway() === 'polar') {
-            try {
-                $session = $this->polar->createCheckoutSession($order);
-            } catch (RuntimeException $e) {
-                return back()->with('error', $e->getMessage());
-            }
-
-            return redirect()->away($session['url']);
-        }
-
-        if ($this->gateway() !== 'demo') {
-            abort(403, 'Online payment is not enabled.');
-        }
-
         try {
-            $this->billing->markPaid($order, 'Paid with demo gateway.');
+            $session = $this->polar->createCheckoutSession($order);
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('orders.show', $order->order_number)->with('status', 'Payment received. Your license is ready.');
+        return redirect()->away($session['url']);
     }
 
     private function gateway(): string
     {
-        return (string) config('billing.payment_gateway', 'manual');
+        return (string) config('billing.payment_gateway') === 'polar_live' ? 'polar_live' : 'polar_sandbox';
     }
 }

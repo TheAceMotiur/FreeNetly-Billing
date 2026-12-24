@@ -46,8 +46,26 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        config(['billing.polar.api_url' => config('billing.polar.environment') === 'production'
-            ? 'https://api.polar.sh/v1'
-            : 'https://sandbox-api.polar.sh/v1']);
+        // Older installs saved one Polar token and secret plus an environment.
+        // Move those values to the matching sandbox or live slot.
+        $legacySlots = [
+            'polar_access_token' => 'access_token',
+            'polar_webhook_secret' => 'webhook_secret',
+        ];
+
+        $legacyMode = ($values['polar_environment'] ?? '') === 'production' ? 'live' : 'sandbox';
+
+        foreach ($legacySlots as $legacyKey => $slot) {
+            $newKey = 'polar_'.$legacyMode.'_'.$slot;
+
+            if (trim((string) ($values[$legacyKey] ?? '')) !== '' && trim((string) ($values[$newKey] ?? '')) === '') {
+                config(['billing.polar.'.$legacyMode.'.'.$slot => $values[$legacyKey]]);
+            }
+        }
+
+        // The old gateway value "polar" is now "polar_sandbox" or "polar_live".
+        if ((string) config('billing.payment_gateway') === 'polar') {
+            config(['billing.payment_gateway' => $legacyMode === 'live' ? 'polar_live' : 'polar_sandbox']);
+        }
     }
 }
