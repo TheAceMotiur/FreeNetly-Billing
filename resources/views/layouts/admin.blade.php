@@ -3,16 +3,17 @@
 <head>
     @include('layouts._head')
 </head>
-<body class="app-bg-admin min-h-screen text-slate-100 antialiased">
-    <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-slate-950/80 backdrop-blur-xl">
+<body class="app-bg-admin min-h-screen text-body antialiased">
+    <header class="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-            <a href="{{ route('admin.dashboard') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+            <a href="{{ route('admin.dashboard') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
                 <x-logo subtitle="Admin" />
             </a>
-            <div class="flex flex-wrap items-center gap-3 text-sm text-slate-400">
+            <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
                 <a href="{{ route('home') }}" target="_blank" rel="noopener" class="nav-link text-xs"><x-icon name="arrow-top-right" class="h-4 w-4" /> View site</a>
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
-                    <x-icon name="shield-check" class="h-4 w-4 text-sky-400" />
+                <x-theme-toggle />
+                <span class="inline-flex items-center gap-2 rounded-full border border-line bg-chip px-3 py-1.5 text-xs font-medium text-body-strong">
+                    <x-icon name="shield-check" class="h-4 w-4 text-accent" />
                     {{ auth()->user()->name }}
                 </span>
                 <form method="POST" action="{{ route('admin.logout') }}">
@@ -26,7 +27,7 @@
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[228px_1fr]">
         <aside>
             <nav class="flex flex-wrap gap-1 text-sm lg:flex-col lg:gap-0.5">
-                <p class="w-full px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Store</p>
+                <p class="w-full px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Store</p>
                 @php
                     $adminLinks = [
                         ['admin.dashboard', 'Dashboard', 'admin.dashboard', 'squares'],
@@ -41,17 +42,17 @@
                     </a>
                 @endforeach
 
-                <p class="w-full px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">System</p>
+                <p class="w-full px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-faint">System</p>
                 <a href="{{ route('admin.users.index') }}" class="side-link {{ request()->routeIs('admin.users.*') ? 'side-link-active' : '' }}"><x-icon name="users" class="h-4 w-4 shrink-0" /> Users</a>
                 <a href="{{ route('admin.settings.edit') }}" class="side-link {{ request()->routeIs('admin.settings.*') ? 'side-link-active' : '' }}"><x-icon name="cog" class="h-4 w-4 shrink-0" /> Settings</a>
             </nav>
 
-            <div class="card mt-6 hidden p-4 text-xs text-slate-400 lg:block">
-                <p class="flex items-center gap-2 font-semibold text-slate-200"><x-icon name="bolt" class="h-4 w-4 text-sky-400" /> Quick actions</p>
+            <div class="card mt-6 hidden p-4 text-xs text-muted lg:block">
+                <p class="flex items-center gap-2 font-semibold text-body-strong"><x-icon name="bolt" class="h-4 w-4 text-accent" /> Quick actions</p>
                 <div class="mt-3 flex flex-col gap-2">
-                    <a href="{{ route('admin.licenses.create') }}" class="inline-flex items-center gap-2 text-sky-400 transition hover:text-sky-300"><x-icon name="plus-circle" class="h-4 w-4" /> Issue a license</a>
-                    <a href="{{ route('admin.plans.create') }}" class="inline-flex items-center gap-2 text-sky-400 transition hover:text-sky-300"><x-icon name="plus-circle" class="h-4 w-4" /> New plan</a>
-                    <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="inline-flex items-center gap-2 text-sky-400 transition hover:text-sky-300"><x-icon name="clock" class="h-4 w-4" /> Pending orders</a>
+                    <a href="{{ route('admin.licenses.create') }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="plus-circle" class="h-4 w-4" /> Issue a license</a>
+                    <a href="{{ route('admin.plans.create') }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="plus-circle" class="h-4 w-4" /> New plan</a>
+                    <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="clock" class="h-4 w-4" /> Pending orders</a>
                 </div>
             </div>
         </aside>

@@ -1,42 +1,50 @@
 {
-  "_fonts-iZg3g7Zp.css": {
-    "file": "assets/fonts-iZg3g7Zp.css",
-    "src": "_fonts-iZg3g7Zp.css"
+  "_fonts-Ca1stQp5.css": {
+    "file": "assets/fonts-Ca1stQp5.css",
+    "src": "_fonts-Ca1stQp5.css"
   },
-  "_instrument-sans-400-normal-D1W7dsQl.woff": {
-    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
-    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  "_inter-400-normal-C38fXH4l.woff2": {
+    "file": "assets/inter-400-normal-C38fXH4l.woff2",
+    "src": "_inter-400-normal-C38fXH4l.woff2"
   },
-  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
-    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
-    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  "_inter-400-normal-CyCys3Eg.woff": {
+    "file": "assets/inter-400-normal-CyCys3Eg.woff",
+    "src": "_inter-400-normal-CyCys3Eg.woff"
   },
-  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
-    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
-    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  "_inter-500-normal-BL9OpVg8.woff": {
+    "file": "assets/inter-500-normal-BL9OpVg8.woff",
+    "src": "_inter-500-normal-BL9OpVg8.woff"
   },
-  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
-    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
-    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  "_inter-500-normal-Cerq10X2.woff2": {
+    "file": "assets/inter-500-normal-Cerq10X2.woff2",
+    "src": "_inter-500-normal-Cerq10X2.woff2"
   },
-  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
-    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
-    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  "_inter-600-normal-CiBQ2DWP.woff": {
+    "file": "assets/inter-600-normal-CiBQ2DWP.woff",
+    "src": "_inter-600-normal-CiBQ2DWP.woff"
   },
-  "_instrument-sans-600-normal-B9e8oLYv.woff": {
-    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
-    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  "_inter-600-normal-LgqL8muc.woff2": {
+    "file": "assets/inter-600-normal-LgqL8muc.woff2",
+    "src": "_inter-600-normal-LgqL8muc.woff2"
   },
-  "_instrument-sans-700-normal-CYfAanHo.woff2": {
-    "file": "assets/instrument-sans-700-normal-CYfAanHo.woff2",
-    "src": "_instrument-sans-700-normal-CYfAanHo.woff2"
+  "_inter-700-normal-BLAVimhd.woff": {
+    "file": "assets/inter-700-normal-BLAVimhd.woff",
+    "src": "_inter-700-normal-BLAVimhd.woff"
   },
-  "_instrument-sans-700-normal-DfAjL1vF.woff": {
-    "file": "assets/instrument-sans-700-normal-DfAjL1vF.woff",
-    "src": "_instrument-sans-700-normal-DfAjL1vF.woff"
+  "_inter-700-normal-Yt3aPRUw.woff2": {
+    "file": "assets/inter-700-normal-Yt3aPRUw.woff2",
+    "src": "_inter-700-normal-Yt3aPRUw.woff2"
+  },
+  "_inter-800-normal-BYj_oED-.woff2": {
+    "file": "assets/inter-800-normal-BYj_oED-.woff2",
+    "src": "_inter-800-normal-BYj_oED-.woff2"
+  },
+  "_inter-800-normal-D1mf63XC.woff": {
+    "file": "assets/inter-800-normal-D1mf63XC.woff",
+    "src": "_inter-800-normal-D1mf63XC.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DrKFuXrZ.css",
+    "file": "assets/app-ria2SlIF.css",
     "name": "app",
     "names": [
       "app.css"
@@ -45,7 +53,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BvRk9kiK.js",
+    "file": "assets/app-DqLfepaX.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

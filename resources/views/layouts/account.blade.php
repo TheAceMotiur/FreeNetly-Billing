@@ -3,19 +3,20 @@
 <head>
     @include('layouts._head')
 </head>
-<body class="app-bg min-h-screen text-slate-100 antialiased">
-    <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-slate-950/80 backdrop-blur-xl">
+<body class="app-bg min-h-screen text-body antialiased">
+    <header class="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-            <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400">
+            <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
                 <x-logo />
             </a>
-            <nav class="flex flex-wrap items-center gap-1 text-sm text-slate-300">
+            <nav class="flex flex-wrap items-center gap-1 text-sm text-body">
                 <a href="{{ route('pricing') }}" class="nav-link"><x-icon name="credit-card" class="h-4 w-4" /> Pricing</a>
                 <a href="{{ route('docs.index') }}" class="nav-link"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
                 <a href="{{ route('faq') }}" class="nav-link"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
                 <a href="{{ route('licenses.index') }}" class="nav-link"><x-icon name="key" class="h-4 w-4" /> License lookup</a>
-                <span class="ml-1 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
-                    <x-icon name="user-circle" class="h-4 w-4 text-sky-400" />
+                <x-theme-toggle />
+                <span class="ml-1 inline-flex items-center gap-2 rounded-full border border-line bg-chip px-3 py-1.5 text-xs font-medium text-body-strong">
+                    <x-icon name="user-circle" class="h-4 w-4 text-accent" />
                     <span class="max-w-[140px] truncate">{{ auth()->user()->name }}</span>
                 </span>
             </nav>
@@ -25,17 +26,17 @@
     <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[240px_1fr]">
         <aside>
             <div class="card flex items-center gap-3 p-4">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-sm font-bold text-slate-950">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">
                     {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                 </span>
                 <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</p>
-                    <p class="mt-0.5 truncate text-xs text-slate-400">{{ auth()->user()->email }}</p>
+                    <p class="truncate text-sm font-semibold text-heading">{{ auth()->user()->name }}</p>
+                    <p class="mt-0.5 truncate text-xs text-muted">{{ auth()->user()->email }}</p>
                 </div>
             </div>
 
             <nav class="mt-4 space-y-1 text-sm">
-                <p class="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Account</p>
+                <p class="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-faint">Account</p>
                 @php
                     $accountLinks = [
                         ['account.index', 'Overview', 'account.index', 'squares'],
@@ -50,7 +51,7 @@
                     </a>
                 @endforeach
 
-                <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Help</p>
+                <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-faint">Help</p>
                 <a href="{{ route('licenses.index') }}" class="side-link"><x-icon name="magnifying-glass" class="h-4 w-4 shrink-0" /> License lookup</a>
                 <a href="{{ route('faq') }}" class="side-link"><x-icon name="question-mark-circle" class="h-4 w-4 shrink-0" /> FAQ</a>
                 <a href="{{ route('contact') }}" class="side-link"><x-icon name="lifebuoy" class="h-4 w-4 shrink-0" /> Contact support</a>

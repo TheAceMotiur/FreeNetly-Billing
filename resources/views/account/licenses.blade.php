@@ -5,12 +5,12 @@
 @section('content')
     <div>
         <p class="eyebrow"><x-icon name="key" class="h-3.5 w-3.5" /> Licenses</p>
-        <h1 class="mt-3 text-2xl font-bold tracking-tight text-white">My licenses</h1>
-        <p class="mt-1 text-sm text-slate-400">All licenses that use {{ $user->email }}.</p>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-heading">My licenses</h1>
+        <p class="mt-1 text-sm text-muted">All licenses that use {{ $user->email }}.</p>
     </div>
 
     @if ($licenses->isEmpty())
-        <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-6 text-sm text-slate-400">
+        <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-6 text-sm text-muted">
             <span>No license uses this email yet.</span>
             <a href="{{ route('pricing') }}" class="link">See plans</a>
         </div>

@@ -6,8 +6,8 @@
     <div class="mx-auto max-w-md">
         <div class="text-center">
             <span class="icon-tile mx-auto"><x-icon name="user-plus" class="h-5 w-5" /></span>
-            <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">Create an account</h1>
-            <p class="mt-1 text-sm text-slate-400">Use the same email as your order to see your licenses.</p>
+            <h1 class="mt-4 text-2xl font-bold tracking-tight text-heading">Create an account</h1>
+            <p class="mt-1 text-sm text-muted">Use the same email as your order to see your licenses.</p>
         </div>
 
         @if ($errors->any())
@@ -34,7 +34,7 @@
             <div>
                 <label for="password" class="label">Password</label>
                 <input id="password" name="password" type="password" required autocomplete="new-password" class="input">
-                <p class="mt-1.5 text-xs text-slate-500">At least 8 characters.</p>
+                <p class="mt-1.5 text-xs text-faint">At least 8 characters.</p>
             </div>
             <div>
                 <label for="password_confirmation" class="label">Repeat password</label>
@@ -45,7 +45,7 @@
             </button>
         </form>
 
-        <p class="mt-4 text-center text-sm text-slate-400">
+        <p class="mt-4 text-center text-sm text-muted">
             Already have an account? <a href="{{ route('login') }}" class="link">Log in</a>
         </p>
     </div>

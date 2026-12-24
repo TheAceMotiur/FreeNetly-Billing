@@ -1,11 +1,11 @@
 @props(['compact' => false, 'subtitle' => 'Billing'])
 
 <span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
-    <svg class="h-9 w-9 shrink-0 drop-shadow-[0_4px_12px_rgba(56,189,248,0.35)]" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg class="h-9 w-9 shrink-0 drop-shadow-[0_4px_12px_rgba(6,143,255,0.35)]" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <defs>
             <linearGradient id="fn-logo-gradient" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#38BDF8" />
-                <stop offset="1" stop-color="#4F46E5" />
+                <stop stop-color="#068FFF" />
+                <stop offset="1" stop-color="#9B50D7" />
             </linearGradient>
         </defs>
         <rect width="32" height="32" rx="9" fill="url(#fn-logo-gradient)" />
@@ -15,8 +15,8 @@
     </svg>
     @unless ($compact)
         <span class="flex flex-col leading-none">
-            <span class="text-[17px] font-bold tracking-tight text-white">FreeNetly</span>
-            <span class="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-400">{{ $subtitle }}</span>
+            <span class="text-[17px] font-bold tracking-tight text-heading">FreeNetly</span>
+            <span class="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">{{ $subtitle }}</span>
         </span>
     @endunless
 </span>

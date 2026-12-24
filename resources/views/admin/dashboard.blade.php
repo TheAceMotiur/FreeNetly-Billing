@@ -6,8 +6,8 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <p class="eyebrow"><x-icon name="squares" class="h-3.5 w-3.5" /> Admin</p>
-            <h1 class="mt-3 text-2xl font-bold tracking-tight text-white">Dashboard</h1>
-            <p class="mt-1 text-sm text-slate-400">Store status, orders and licenses at a glance.</p>
+            <h1 class="mt-3 text-2xl font-bold tracking-tight text-heading">Dashboard</h1>
+            <p class="mt-1 text-sm text-muted">Store status, orders and licenses at a glance.</p>
         </div>
         <div class="flex flex-wrap gap-2 text-sm">
             <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="btn btn-secondary btn-sm"><x-icon name="clock" class="h-4 w-4" /> Pending orders</a>
@@ -18,11 +18,11 @@
     </div>
 
     @if ($stats['pending_orders'] > 0 || $stats['expiring_soon'] > 0)
-        <div class="mt-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
-            <x-icon name="exclamation-triangle" class="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+        <div class="mt-6 flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+            <x-icon name="exclamation-triangle" class="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <div>
-                <p class="font-semibold text-amber-200">Needs attention</p>
-                <ul class="mt-1 list-inside list-disc space-y-0.5 text-amber-200/90">
+                <p class="font-semibold text-warning">Needs attention</p>
+                <ul class="mt-1 list-inside list-disc space-y-0.5 text-warning/90">
                     @if ($stats['pending_orders'] > 0)
                         <li>{{ $stats['pending_orders'] }} {{ \Illuminate\Support\Str::plural('order waits', $stats['pending_orders']) }} for payment. <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="underline">Open orders</a></li>
                     @endif
@@ -37,53 +37,53 @@
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Revenue (paid)</p>
-                <p class="mt-1.5 text-2xl font-bold text-white">${{ number_format((float) $stats['revenue'], 2) }}</p>
-                <p class="mt-1 text-xs text-slate-500">{{ $stats['paid_orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $stats['paid_orders']) }}</p>
+                <p class="text-sm text-muted">Revenue (paid)</p>
+                <p class="mt-1.5 text-2xl font-bold text-heading">${{ number_format((float) $stats['revenue'], 2) }}</p>
+                <p class="mt-1 text-xs text-faint">{{ $stats['paid_orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $stats['paid_orders']) }}</p>
             </div>
             <span class="icon-tile"><x-icon name="chart-bar" class="h-5 w-5" /></span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Pending orders</p>
-                <p class="mt-1.5 text-2xl font-bold {{ $stats['pending_orders'] > 0 ? 'text-amber-300' : 'text-white' }}">{{ $stats['pending_orders'] }}</p>
-                <p class="mt-1 text-xs text-slate-500">Wait for payment or admin action</p>
+                <p class="text-sm text-muted">Pending orders</p>
+                <p class="mt-1.5 text-2xl font-bold {{ $stats['pending_orders'] > 0 ? 'text-warning' : 'text-heading' }}">{{ $stats['pending_orders'] }}</p>
+                <p class="mt-1 text-xs text-faint">Wait for payment or admin action</p>
             </div>
-            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-warning/20 bg-warning/10 text-warning">
                 <x-icon name="clock" class="h-5 w-5" />
             </span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Active licenses</p>
-                <p class="mt-1.5 text-2xl font-bold text-emerald-300">{{ $stats['active_licenses'] }}</p>
-                <p class="mt-1 text-xs text-slate-500">{{ $stats['expiring_soon'] }} expire in 30 days</p>
+                <p class="text-sm text-muted">Active licenses</p>
+                <p class="mt-1.5 text-2xl font-bold text-success">{{ $stats['active_licenses'] }}</p>
+                <p class="mt-1 text-xs text-faint">{{ $stats['expiring_soon'] }} expire in 30 days</p>
             </div>
-            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success/20 bg-success/10 text-success">
                 <x-icon name="shield-check" class="h-5 w-5" />
             </span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Customer accounts</p>
-                <p class="mt-1.5 text-2xl font-bold text-white">{{ $stats['customers'] }}</p>
-                <p class="mt-1 text-xs text-slate-500">Normal users who can log in</p>
+                <p class="text-sm text-muted">Customer accounts</p>
+                <p class="mt-1.5 text-2xl font-bold text-heading">{{ $stats['customers'] }}</p>
+                <p class="mt-1 text-xs text-faint">Normal users who can log in</p>
             </div>
             <span class="icon-tile"><x-icon name="users" class="h-5 w-5" /></span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Active plans</p>
-                <p class="mt-1.5 text-2xl font-bold text-white">{{ $activePlans }}</p>
-                <p class="mt-1 text-xs text-slate-500"><a href="{{ route('admin.plans.index') }}" class="link">Manage plans</a></p>
+                <p class="text-sm text-muted">Active plans</p>
+                <p class="mt-1.5 text-2xl font-bold text-heading">{{ $activePlans }}</p>
+                <p class="mt-1 text-xs text-faint"><a href="{{ route('admin.plans.index') }}" class="link">Manage plans</a></p>
             </div>
             <span class="icon-tile"><x-icon name="tag" class="h-5 w-5" /></span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-sm text-slate-400">Payment gateway</p>
-                <p class="mt-1.5 text-2xl font-bold capitalize text-white">{{ config('billing.payment_gateway') }}</p>
-                <p class="mt-1 text-xs text-slate-500">
+                <p class="text-sm text-muted">Payment gateway</p>
+                <p class="mt-1.5 text-2xl font-bold capitalize text-heading">{{ config('billing.payment_gateway') }}</p>
+                <p class="mt-1 text-xs text-faint">
                     Polar token: {{ trim((string) config('billing.polar.access_token')) !== '' ? 'set' : 'not set' }}
                     · Webhook secret: {{ trim((string) config('billing.polar.webhook_secret')) !== '' ? 'set' : 'not set' }}
                 </p>
@@ -93,7 +93,7 @@
     </div>
 
     <div class="mt-10 flex items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 text-lg font-semibold text-white"><x-icon name="shopping-bag" class="h-5 w-5 text-sky-400" /> Recent orders</h2>
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-heading"><x-icon name="shopping-bag" class="h-5 w-5 text-accent" /> Recent orders</h2>
         <a href="{{ route('admin.orders.index') }}" class="link inline-flex items-center gap-1 text-sm">All orders <x-icon name="arrow-right" class="h-4 w-4" /></a>
     </div>
     <div class="table-wrap mt-4">
@@ -108,27 +108,27 @@
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/[0.06]">
+            <tbody class="divide-y divide-line">
                 @forelse ($recentOrders as $order)
-                    <tr class="transition hover:bg-white/[0.03]">
-                        <td class="px-4 py-3 font-mono text-xs text-slate-200">{{ $order->order_number }}</td>
-                        <td class="px-4 py-3 text-slate-300">{{ $order->customer_email }}</td>
-                        <td class="px-4 py-3 text-slate-300">{{ $order->plan->name }} ({{ $order->billing_cycle }})</td>
-                        <td class="px-4 py-3 font-medium text-slate-200">${{ number_format((float) $order->amount, 2) }}</td>
-                        <td class="px-4 py-3 capitalize text-slate-300">{{ $order->status }}</td>
+                    <tr class="transition hover:bg-hover">
+                        <td class="px-4 py-3 font-mono text-xs text-body-strong">{{ $order->order_number }}</td>
+                        <td class="px-4 py-3 text-body">{{ $order->customer_email }}</td>
+                        <td class="px-4 py-3 text-body">{{ $order->plan->name }} ({{ $order->billing_cycle }})</td>
+                        <td class="px-4 py-3 font-medium text-body-strong">${{ number_format((float) $order->amount, 2) }}</td>
+                        <td class="px-4 py-3 capitalize text-body">{{ $order->status }}</td>
                         <td class="px-4 py-3 text-right">
                             <a href="{{ route('admin.orders.show', $order) }}" class="link">View</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No orders yet.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-muted">No orders yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
     <div class="mt-10 flex items-center justify-between gap-3">
-        <h2 class="flex items-center gap-2 text-lg font-semibold text-white"><x-icon name="key" class="h-5 w-5 text-sky-400" /> Recent licenses</h2>
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-heading"><x-icon name="key" class="h-5 w-5 text-accent" /> Recent licenses</h2>
         <a href="{{ route('admin.licenses.index') }}" class="link inline-flex items-center gap-1 text-sm">All licenses <x-icon name="arrow-right" class="h-4 w-4" /></a>
     </div>
     <div class="table-wrap mt-4">
@@ -143,28 +143,28 @@
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/[0.06]">
+            <tbody class="divide-y divide-line">
                 @forelse ($recentLicenses as $license)
                     @php
                         $status = $license->isExpired() ? 'expired' : $license->status;
                         $statusClass = match ($status) {
-                            'active' => 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
-                            'expired' => 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-                            default => 'border-slate-600 bg-slate-800 text-slate-300',
+                            'active' => 'border-success/30 bg-success/10 text-success',
+                            'expired' => 'border-warning/30 bg-warning/10 text-warning',
+                            default => 'border-line-strong bg-chip text-body',
                         };
                     @endphp
-                    <tr class="transition hover:bg-white/[0.03]">
-                        <td class="px-4 py-3 font-mono text-xs text-slate-200">{{ $license->license_key }}</td>
-                        <td class="px-4 py-3 text-slate-300">{{ $license->customer_email }}</td>
-                        <td class="px-4 py-3 text-slate-300">{{ $license->plan->name }}</td>
+                    <tr class="transition hover:bg-hover">
+                        <td class="px-4 py-3 font-mono text-xs text-body-strong">{{ $license->license_key }}</td>
+                        <td class="px-4 py-3 text-body">{{ $license->customer_email }}</td>
+                        <td class="px-4 py-3 text-body">{{ $license->plan->name }}</td>
                         <td class="px-4 py-3"><span class="badge capitalize {{ $statusClass }}">{{ $status }}</span></td>
-                        <td class="px-4 py-3 text-slate-300">{{ $license->expires_at?->format('Y-m-d') ?? 'Lifetime' }}</td>
+                        <td class="px-4 py-3 text-body">{{ $license->expires_at?->format('Y-m-d') ?? 'Lifetime' }}</td>
                         <td class="px-4 py-3 text-right">
                             <a href="{{ route('admin.licenses.show', $license) }}" class="link">View</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No licenses yet.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-muted">No licenses yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
