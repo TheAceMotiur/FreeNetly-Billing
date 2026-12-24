@@ -27,9 +27,11 @@ class SettingController extends Controller
                 'bank_account_name' => $values['bank_account_name'] ?? config('billing.bank_details.account_name'),
                 'bank_account_number' => $values['bank_account_number'] ?? config('billing.bank_details.account_number'),
                 'bank_instructions' => $values['bank_instructions'] ?? config('billing.bank_details.instructions'),
+                'update_token' => $values['update_token'] ?? config('billing.update_token'),
             ],
             'hasPolarToken' => trim((string) config('billing.polar.access_token')) !== '',
             'hasPolarWebhook' => trim((string) config('billing.polar.webhook_secret')) !== '',
+            'hasUpdateToken' => trim((string) config('billing.update_token')) !== '',
         ]);
     }
 
@@ -46,8 +48,10 @@ class SettingController extends Controller
             'bank_account_name' => ['nullable', 'string', 'max:190'],
             'bank_account_number' => ['nullable', 'string', 'max:190'],
             'bank_instructions' => ['nullable', 'string', 'max:500'],
+            'update_token' => ['nullable', 'string', 'max:500'],
             'clear_polar_access_token' => ['nullable', 'boolean'],
             'clear_polar_webhook_secret' => ['nullable', 'boolean'],
+            'clear_update_token' => ['nullable', 'boolean'],
         ]);
 
         Setting::setValue('payment_gateway', $data['payment_gateway']);
@@ -62,6 +66,7 @@ class SettingController extends Controller
         // Secrets: an empty field keeps the saved value. The "clear" box removes it.
         $this->updateSecret('polar_access_token', $data['polar_access_token'] ?? null, $request->boolean('clear_polar_access_token'));
         $this->updateSecret('polar_webhook_secret', $data['polar_webhook_secret'] ?? null, $request->boolean('clear_polar_webhook_secret'));
+        $this->updateSecret('update_token', $data['update_token'] ?? null, $request->boolean('clear_update_token'));
 
         return redirect()->route('admin.settings.edit')->with('status', 'Settings saved.');
     }

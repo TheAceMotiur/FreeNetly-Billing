@@ -315,6 +315,12 @@ function fn_requirements(string $root, bool $fresh): array
 
 function fn_boot(string $root): void
 {
+    static $booted = false;
+
+    if ($booted) {
+        return;
+    }
+
     if (! is_file($root . '/vendor/autoload.php')) {
         throw new RuntimeException('The vendor folder is missing. Run "composer install" in the project folder first.');
     }
@@ -328,6 +334,7 @@ function fn_boot(string $root): void
     $app = require $root . '/bootstrap/app.php';
     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
     $kernel->bootstrap();
+    $booted = true;
 }
 
 /**
@@ -488,6 +495,28 @@ function fn_http_get(string $url, ?string $token = null, ?string $saveTo = null)
         'body' => is_string($body) ? $body : '',
         'error' => $error,
     ];
+}
+
+/**
+ * Read the update token from Admin -> Settings (database) first, then from
+ * UPDATE_TOKEN in .env. The Settings value is applied to config at boot.
+ */
+function fn_update_token(string $root, string $envPath): string
+{
+    $token = '';
+
+    try {
+        fn_boot($root);
+        $token = trim((string) config('billing.update_token', ''));
+    } catch (Throwable) {
+        $token = '';
+    }
+
+    if ($token === '') {
+        $token = trim((string) (fn_env_read($envPath)['UPDATE_TOKEN'] ?? ''));
+    }
+
+    return $token;
 }
 
 /**
@@ -1018,7 +1047,7 @@ function fn_do_update(string $root, string $adminEmail): array
 {
     $envPath = $root . '/.env';
     $lockPath = $root . '/storage/app/install.json';
-    $token = trim((string) (fn_env_read($envPath)['UPDATE_TOKEN'] ?? ''));
+    $token = fn_update_token($root, $envPath);
     $latest = fn_update_latest($token !== '' ? $token : null);
 
     $useZip = class_exists('ZipArchive');
@@ -1045,7 +1074,7 @@ function fn_do_update(string $root, string $adminEmail): array
         $download = fn_http_get($url, $token !== '' ? $token : null, $archivePath);
 
         if (! $download['ok'] || ! is_file($archivePath) || filesize($archivePath) < 100) {
-            $hint = $token === '' ? ' If the update source is private, add UPDATE_TOKEN to .env.' : '';
+            $hint = $token === '' ? ' If the update source is private, add the update token in Admin -> Settings (or UPDATE_TOKEN in .env).' : '';
             $detail = $download['error'] !== '' ? ' ' . $download['error'] : '';
 
             return [
@@ -1594,7 +1623,7 @@ if (! $admin) {
 // Logged in as admin: show the update panel.
 try {
     fn_boot($root);
-    $latest = fn_update_latest(trim((string) (fn_env_read($envPath)['UPDATE_TOKEN'] ?? '')) ?: null);
+    $latest = fn_update_latest(fn_update_token($root, $envPath) ?: null);
 } catch (Throwable $e) {
     $latestError = $e->getMessage();
 }

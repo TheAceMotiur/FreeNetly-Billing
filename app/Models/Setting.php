@@ -22,6 +22,7 @@ class Setting extends Model
         'bank_account_name' => 'billing.bank_details.account_name',
         'bank_account_number' => 'billing.bank_details.account_number',
         'bank_instructions' => 'billing.bank_details.instructions',
+        'update_token' => 'billing.update_token',
     ];
 
     public static function getValue(string $key, mixed $default = null): mixed

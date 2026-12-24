@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="text-2xl font-bold">Billing settings</h1>
-    <p class="mt-1 text-sm text-slate-400">Values saved here override <code>.env</code> for payment, Polar and license settings.</p>
+    <p class="mt-1 text-sm text-slate-400">Values saved here override <code>.env</code> for payment, Polar, code update and license settings.</p>
 
     @if ($errors->any())
         <div class="mt-4 rounded-lg border border-rose-700 bg-rose-950 px-4 py-3 text-sm text-rose-200">
@@ -74,6 +74,24 @@
                     @if ($hasPolarWebhook)
                         <label class="mt-1 flex items-center gap-2 text-xs text-slate-400">
                             <input type="checkbox" name="clear_polar_webhook_secret" value="1" class="rounded border-slate-600 bg-slate-950"> Remove saved secret
+                        </label>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        <section class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <h2 class="font-semibold">Code updates</h2>
+            <p class="mt-1 text-xs text-slate-400">The updater on <code>/install.php</code> uses this token to check and download code updates. Make a read-only token for the private code repository (Contents: Read-only).</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="update_token" class="mb-1 block text-sm text-slate-300">Update token</label>
+                    <input id="update_token" name="update_token" type="password" autocomplete="off"
+                           placeholder="{{ $hasUpdateToken ? 'Saved — leave blank to keep' : 'github_pat_...' }}"
+                           class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs focus:border-sky-500 focus:outline-none">
+                    @if ($hasUpdateToken)
+                        <label class="mt-1 flex items-center gap-2 text-xs text-slate-400">
+                            <input type="checkbox" name="clear_update_token" value="1" class="rounded border-slate-600 bg-slate-950"> Remove saved token
                         </label>
                     @endif
                 </div>

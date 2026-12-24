@@ -206,12 +206,14 @@ class AdminPanelTest extends TestCase
             'bank_account_name' => 'FreeNetly Ltd',
             'bank_account_number' => '1234',
             'bank_instructions' => 'Use order number as note.',
+            'update_token' => 'github_pat_saved',
         ])->assertRedirect(route('admin.settings.edit'));
 
         $this->assertSame('polar', Setting::getValue('payment_gateway'));
         $this->assertSame('EUR', Setting::getValue('currency'));
         $this->assertSame('FNET', Setting::getValue('license_prefix'));
         $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+        $this->assertSame('github_pat_saved', Setting::getValue('update_token'));
 
         // Blank secret keeps the saved value.
         $this->actingAs($admin)->put(route('admin.settings.update'), [
@@ -225,15 +227,18 @@ class AdminPanelTest extends TestCase
             'bank_account_name' => 'FreeNetly Ltd',
             'bank_account_number' => '1234',
             'bank_instructions' => 'Use order number as note.',
+            'update_token' => '',
         ])->assertRedirect(route('admin.settings.edit'));
 
         $this->assertSame('polar_oat_saved', Setting::getValue('polar_access_token'));
+        $this->assertSame('github_pat_saved', Setting::getValue('update_token'));
 
         // A fresh app boot applies the saved settings to config (as on a new request).
         (new \App\Providers\AppServiceProvider($this->app))->boot();
         $this->assertSame('polar', config('billing.payment_gateway'));
         $this->assertSame('https://api.polar.sh/v1', config('billing.polar.api_url'));
         $this->assertSame('Test Bank', config('billing.bank_details.bank_name'));
+        $this->assertSame('github_pat_saved', config('billing.update_token'));
 
         $this->actingAs($admin)->put(route('admin.settings.update'), [
             'payment_gateway' => 'manual',
@@ -241,8 +246,10 @@ class AdminPanelTest extends TestCase
             'license_prefix' => 'FNET',
             'polar_environment' => 'sandbox',
             'clear_polar_access_token' => '1',
+            'clear_update_token' => '1',
         ])->assertRedirect(route('admin.settings.edit'));
 
         $this->assertSame('', Setting::getValue('polar_access_token'));
+        $this->assertSame('', Setting::getValue('update_token'));
     }
 }

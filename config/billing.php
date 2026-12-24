@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Code updates
+    |--------------------------------------------------------------------------
+    |
+    | Read-only token for the private update source. Admin -> Settings can save
+    | it in the database. That value overrides this one. /install.php uses it.
+    |
+    */
+
+    'update_token' => env('UPDATE_TOKEN', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | License keys
     |--------------------------------------------------------------------------
     */
