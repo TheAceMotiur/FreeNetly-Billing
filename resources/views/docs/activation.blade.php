@@ -1,6 +1,7 @@
 @extends('layouts.docs')
 
-@section('title', 'Activate a license')
+@section('title', 'Activate a License — FreeNetly Docs')
+@section('description', 'Learn how to activate a FreeNetly license key on your server IP, validate it from the panel and change the IP when you move servers.')
 
 @section('content')
     <h1 class="text-3xl font-bold">Activate a license</h1>
@@ -15,7 +16,7 @@
 
     <h2 class="mt-8 text-xl font-semibold">Step 2: Enter the key in the panel</h2>
     <p class="mt-2 text-sm text-body">
-        Open the FreeNetly admin panel on port 2087, go to the license page and paste the key. The panel sends its public server IP to this billing app:
+        Open the FreeNetly admin panel on port 2087, go to the license page and paste the key. The panel sends its public server IP to the FreeNetly license service:
     </p>
     <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>POST https://freenetly.com/api/v1/licenses/activate
 Content-Type: application/json

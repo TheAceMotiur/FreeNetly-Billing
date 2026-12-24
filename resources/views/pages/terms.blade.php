@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Terms of Service — FreeNetly Billing')
+@section('title', 'Terms of Service — FreeNetly')
+@section('description', 'Terms of Service for FreeNetly licenses, payments, server use and account management.')
 
 @section('content')
     <div class="max-w-3xl">

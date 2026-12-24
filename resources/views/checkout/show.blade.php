@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Order '.$order->order_number.' — FreeNetly Billing')
+@section('title', 'Order '.$order->order_number.' — FreeNetly')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <div class="mx-auto max-w-2xl">

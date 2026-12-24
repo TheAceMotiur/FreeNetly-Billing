@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Create an account — FreeNetly Billing')
+@section('title', 'Create an Account — FreeNetly')
+@section('description', 'Create a free FreeNetly account to keep all your licenses, server IP activations and orders in one place.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <div class="mx-auto max-w-md">

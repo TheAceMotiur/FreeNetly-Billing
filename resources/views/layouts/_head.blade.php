@@ -1,8 +1,52 @@
+@php
+    $seoTitle = trim($__env->yieldContent('title', 'FreeNetly — Web Control Panel for Debian and Ubuntu Servers'));
+    $seoDescription = trim($__env->yieldContent('description', 'FreeNetly is a web control panel for Debian and Ubuntu servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and backups from one dashboard.'));
+    $seoRobots = trim($__env->yieldContent('robots', $robots ?? 'index, follow'));
+    $seoType = trim($__env->yieldContent('og_type', 'website'));
+    $seoCanonical = url()->current();
+    $seoImage = asset('brand/icon-512.png');
+    $seoImageAlt = 'FreeNetly logo';
+    $seoSchema = trim($__env->yieldContent('schema'));
+    if ($seoSchema === '') {
+        $seoSchema = json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => 'FreeNetly',
+            'url' => url('/'),
+            'logo' => $seoImage,
+            'description' => 'FreeNetly is a web control panel for Debian and Ubuntu servers.',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+@endphp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'FreeNetly Billing')</title>
-<meta name="description" content="@yield('description', 'Licenses for the FreeNetly Web Control Panel. Manage Apache websites, databases, email, DNS, FTP and backups from one page.')">
+<title>{{ $seoTitle }}</title>
+<meta name="description" content="{{ $seoDescription }}">
+<meta name="robots" content="{{ $seoRobots }}">
+<meta name="author" content="FreeNetly">
+<meta name="application-name" content="FreeNetly">
 <meta name="theme-color" content="#f4f8ff">
+<link rel="canonical" href="{{ $seoCanonical }}">
+
+<meta property="og:type" content="{{ $seoType }}">
+<meta property="og:site_name" content="FreeNetly">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="{{ $seoTitle }}">
+<meta property="og:description" content="{{ $seoDescription }}">
+<meta property="og:url" content="{{ $seoCanonical }}">
+<meta property="og:image" content="{{ $seoImage }}">
+<meta property="og:image:alt" content="{{ $seoImageAlt }}">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ $seoTitle }}">
+<meta name="twitter:description" content="{{ $seoDescription }}">
+<meta name="twitter:image" content="{{ $seoImage }}">
+<meta name="twitter:image:alt" content="{{ $seoImageAlt }}">
+
+<script type="application/ld+json">{!! $seoSchema !!}</script>
+
 <script>
     (function () {
         var key = 'freenetly-theme';

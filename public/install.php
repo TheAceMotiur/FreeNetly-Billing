@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| FreeNetly Billing - web installer and updater
+| FreeNetly - web installer and updater
 |--------------------------------------------------------------------------
 |
 | First run (no .env / not installed yet):
-|   Shows a form for the site, database, admin account and billing details.
+|   Shows a form for the site, database, admin account and payment details.
 |   It writes .env, creates the tables, adds the plans and the admin user.
 |
 | Later runs (already installed):
@@ -785,7 +785,7 @@ function fn_install_fresh(string $root, string $envPath, string $examplePath, st
     }
 
     fn_env_write($envPath, $examplePath, [
-        'APP_NAME' => 'FreeNetly Billing',
+        'APP_NAME' => 'FreeNetly',
         'APP_ENV' => 'production',
         'APP_KEY' => 'base64:' . base64_encode(random_bytes(32)),
         'APP_DEBUG' => 'false',
@@ -1118,7 +1118,7 @@ function fn_do_update(string $root, string $adminEmail): array
             : $extractDir;
 
         if (! is_file($srcRoot . '/artisan') || ! is_dir($srcRoot . '/app')) {
-            throw new RuntimeException('The update archive does not look like the FreeNetly Billing app.');
+            throw new RuntimeException('The update archive does not look like the FreeNetly app.');
         }
 
         fn_copy_tree($srcRoot, $root, '', $stats, $copyErrors);
@@ -1182,7 +1182,7 @@ function fn_do_update(string $root, string $adminEmail): array
 
 function fn_page_top(string $title, string $subtitle = ''): void
 {
-    $fullTitle = $title . ' - FreeNetly Billing Installer';
+    $fullTitle = $title . ' - FreeNetly Installer';
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1243,7 +1243,7 @@ summary { cursor: pointer; color: #94a3b8; }
 <body>
 <div class="wrap">
 <header class="top">
-  <div class="brand"><span class="logo">FN</span> FreeNetly Billing <span class="tag">Installer</span></div>
+  <div class="brand"><span class="logo">FN</span> FreeNetly <span class="tag">Installer</span></div>
   <div class="quiet"><?= fn_h($subtitle) ?></div>
 </header>
     <?php
@@ -1252,7 +1252,7 @@ summary { cursor: pointer; color: #94a3b8; }
 function fn_page_bottom(): void
 {
     ?>
-<footer class="foot">FreeNetly Billing installer. This page is not indexed by search engines.</footer>
+<footer class="foot">FreeNetly installer. This page is not indexed by search engines.</footer>
 </div>
 </body>
 </html>
@@ -1422,7 +1422,7 @@ if (! $installed) {
 
     fn_page_top('Install', 'First-time setup');
     ?>
-    <h1>Set up FreeNetly Billing</h1>
+    <h1>Set up FreeNetly</h1>
     <p class="muted">Fill in the details below. The installer writes <code>.env</code>, creates the database tables, adds the default plans and creates your admin account.</p>
 
     <div class="card">
@@ -1586,7 +1586,7 @@ fn_page_top('Update', 'Code update');
 if (! $admin) {
     ?>
     <h1>Site is already installed</h1>
-    <p class="muted">This page updates the FreeNetly Billing code from the update source. Log in with your admin account to continue.</p>
+    <p class="muted">This page updates the FreeNetly code from the update source. Log in with your admin account to continue.</p>
 
     <?php if ($loginError !== ''): ?>
         <div class="alert err"><?= fn_h($loginError) ?></div>

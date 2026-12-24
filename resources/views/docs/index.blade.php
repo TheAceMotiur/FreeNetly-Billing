@@ -1,11 +1,12 @@
 @extends('layouts.docs')
 
-@section('title', 'Docs overview')
+@section('title', 'FreeNetly Docs — Installation, Activation and License API')
+@section('description', 'Read the FreeNetly documentation. Learn how to install the web control panel on Debian or Ubuntu, activate a license key on your server IP and use the License API.')
 
 @section('content')
     <h1 class="text-3xl font-bold">FreeNetly docs</h1>
     <p class="mt-3 text-muted">
-        FreeNetly is a web control panel for Debian and Ubuntu servers. It manages Apache websites, MariaDB databases, email, DNS, FTP and backups from one page. This site sells licenses for it.
+        FreeNetly is a web control panel for Debian and Ubuntu servers. It brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one dashboard. This website is the home of FreeNetly licenses: compare plans, activate a key on your server and manage everything from your account.
     </p>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2">
@@ -22,8 +23,8 @@
             <p class="mt-1 text-sm text-muted">Activate, validate and deactivate a server IP from the control panel.</p>
         </a>
         <a href="{{ route('docs.show', 'billing') }}" class="rounded-xl border border-line bg-surface p-5 hover:border-accent">
-            <h2 class="font-semibold">Billing and Polar</h2>
-            <p class="mt-1 text-sm text-muted">How checkout, payment and license issue work, and how to set up Polar.</p>
+            <h2 class="font-semibold">Payments and Polar</h2>
+            <p class="mt-1 text-sm text-muted">How checkout, payment and license delivery work, and how to set up Polar.</p>
         </a>
         <a href="{{ route('docs.show', 'faq') }}" class="rounded-xl border border-line bg-surface p-5 hover:border-accent">
             <h2 class="font-semibold">FAQ</h2>

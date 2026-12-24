@@ -1,2 +1,15 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /orders
+Disallow: /licenses
+Disallow: /login
+Disallow: /register
+Disallow: /webhooks
+Disallow: /api
+Disallow: /install.php
+Disallow: /install.sh
+
+Sitemap: https://freenetly.com/sitemap.xml

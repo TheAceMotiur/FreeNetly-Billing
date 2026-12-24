@@ -49,7 +49,7 @@
 
     <footer class="mt-10 border-t border-line bg-surface-deep/70 py-8">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-faint">
-            <p>FreeNetly Billing — license sales for the FreeNetly Web Control Panel</p>
+            <p>FreeNetly — Web control panel for Debian and Ubuntu servers</p>
             <nav class="flex flex-wrap gap-5">
                 <a href="{{ route('pricing') }}" class="transition hover:text-body-strong">Pricing</a>
                 <a href="{{ route('faq') }}" class="transition hover:text-body-strong">FAQ</a>

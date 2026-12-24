@@ -1,6 +1,7 @@
 @extends('layouts.docs')
 
-@section('title', 'License API')
+@section('title', 'License API — FreeNetly Docs')
+@section('description', 'Reference for the FreeNetly License API: activate, validate and deactivate a server IP with JSON requests.')
 
 @section('content')
     <h1 class="text-3xl font-bold">License API</h1>

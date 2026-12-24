@@ -1,6 +1,7 @@
 @extends('layouts.docs')
 
-@section('title', 'FAQ')
+@section('title', 'FAQ — FreeNetly Docs')
+@section('description', 'Answers to common questions about FreeNetly licenses, server IPs, expiry and payments.')
 
 @section('content')
     <h1 class="text-3xl font-bold">FAQ</h1>
@@ -24,7 +25,7 @@
         </div>
         <div class="rounded-xl border border-line bg-surface p-5">
             <h2 class="font-semibold">Can I use a license without internet?</h2>
-            <p class="mt-2 text-sm text-muted">No. The FreeNetly panel must reach this billing app to validate its license.</p>
+            <p class="mt-2 text-sm text-muted">No. The FreeNetly panel must reach this website to validate its license.</p>
         </div>
         <div class="rounded-xl border border-line bg-surface p-5">
             <h2 class="font-semibold">Is my license key secret?</h2>

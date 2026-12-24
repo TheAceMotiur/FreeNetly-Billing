@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Log in — FreeNetly Billing')
+@section('title', 'Log In — FreeNetly Account')
+@section('description', 'Log in to your FreeNetly account to view your licenses, activations and orders.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <div class="mx-auto max-w-md">

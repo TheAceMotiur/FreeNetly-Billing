@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy — FreeNetly Billing')
+@section('title', 'Privacy Policy — FreeNetly')
+@section('description', 'How FreeNetly collects, uses and protects your personal data for orders, licenses and accounts.')
 
 @section('content')
     <div class="max-w-3xl">

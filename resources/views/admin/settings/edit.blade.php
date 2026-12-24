@@ -3,7 +3,7 @@
 @section('title', 'Settings — Admin')
 
 @section('content')
-    <h1 class="text-2xl font-bold">Billing settings</h1>
+    <h1 class="text-2xl font-bold">Store settings</h1>
     <p class="mt-1 text-sm text-muted">Values saved here override <code>.env</code> for payment, Polar, code update and license settings.</p>
 
     @if ($errors->any())

@@ -10,7 +10,7 @@ class DocsController extends Controller
         'install' => 'Install the panel',
         'activation' => 'Activate a license',
         'api' => 'License API',
-        'billing' => 'Billing and Polar',
+        'billing' => 'Payments and Polar',
         'faq' => 'FAQ',
     ];
 

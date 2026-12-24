@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout — FreeNetly Billing')
+@section('title', 'Checkout — FreeNetly')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <div class="mx-auto max-w-xl">

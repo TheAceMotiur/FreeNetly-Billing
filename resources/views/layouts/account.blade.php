@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    @include('layouts._head')
+    @include('layouts._head', ['robots' => 'noindex, nofollow'])
 </head>
 <body class="app-bg min-h-screen text-body antialiased">
     <header class="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl">

@@ -1,6 +1,7 @@
 @extends('layouts.docs')
 
-@section('title', 'Install the panel')
+@section('title', 'Install the Panel — FreeNetly Docs')
+@section('description', 'Install the FreeNetly web control panel on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server with one command.')
 
 @section('content')
     <h1 class="text-3xl font-bold">Install the panel</h1>

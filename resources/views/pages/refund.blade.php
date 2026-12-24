@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Refund Policy — FreeNetly Billing')
+@section('title', 'Refund Policy — FreeNetly')
+@section('description', 'FreeNetly refund policy for Pro plan payments, duplicate charges and revoked licenses.')
 
 @section('content')
     <div class="max-w-3xl">

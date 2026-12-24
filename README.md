@@ -1,4 +1,4 @@
-# FreeNetly Billing
+# FreeNetly
 
 Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses MySQL and **Polar (polar.sh)** for payments.
 

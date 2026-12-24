@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'License '.$license->license_key.' — FreeNetly Billing')
+@section('title', 'License '.$license->license_key.' — FreeNetly')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <div class="mx-auto max-w-2xl">

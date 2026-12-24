@@ -49,7 +49,7 @@
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div class="lg:col-span-2">
                 <x-logo />
-                <p class="mt-4 max-w-sm text-sm text-muted">License sales for the FreeNetly Web Control Panel. Secure checkout, invoices and receipts.</p>
+                <p class="mt-4 max-w-sm text-sm text-muted">FreeNetly is a web control panel for Debian and Ubuntu servers. Buy a license, activate it on your server IP and manage it from your account.</p>
                 <p class="mt-4 inline-flex items-center gap-2 rounded-full border border-success/25 bg-success/10 px-3 py-1 text-xs font-medium text-success">
                     <x-icon name="shield-check" class="h-4 w-4" /> Payments handled by Polar
                 </p>

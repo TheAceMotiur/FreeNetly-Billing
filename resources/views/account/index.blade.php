@@ -1,13 +1,13 @@
 @extends('layouts.account')
 
-@section('title', 'Overview')
+@section('title', 'Account Overview — FreeNetly')
 
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
             <p class="eyebrow"><x-icon name="squares" class="h-3.5 w-3.5" /> Dashboard</p>
             <h1 class="mt-3 text-2xl font-bold tracking-tight text-heading">Hello, {{ $user->name }}</h1>
-            <p class="mt-1 text-sm text-muted">This is your dashboard for licenses and orders.</p>
+            <p class="mt-1 text-sm text-muted">Review your licenses, activations and orders in one place.</p>
         </div>
         <a href="{{ route('pricing') }}" class="btn btn-primary">
             <x-icon name="credit-card" class="h-4 w-4" /> Buy a license
