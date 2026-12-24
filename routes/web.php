@@ -14,6 +14,7 @@ use App\Http\Controllers\DocsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LicenseLookupController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PanelSourceController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Webhooks\PolarWebhookController;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+Route::get('/panel.tar.gz', PanelSourceController::class)->name('panel.source');
 
 Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 

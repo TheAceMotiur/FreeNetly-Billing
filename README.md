@@ -49,7 +49,7 @@ Notes:
 - PHP needs `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `fileinfo`, `tokenizer`, `curl`, and `zip` or `phar` (to unpack updates).
 - The project folder, `storage/`, `storage/app/` and `bootstrap/cache/` must be writable by the web server.
 - The repository is private. The updater needs a read-only token to download the code. Create a fine-grained token for `TheAceMotiur/FreeNetly-Billing` with **Contents: Read-only**, then save it in **Admin → Settings → Code updates** (`/admin/settings`). You can also put `UPDATE_TOKEN=...` in `.env`. A value saved in Settings overrides `.env`.
-- `https://freenetly.com/install.sh` serves the FreeNetly panel installer. It is a minified copy of the panel `install.sh` and needs a read-only panel token: `curl -fsSL https://freenetly.com/install.sh | sudo bash -s -- --token=YOUR_PANEL_TOKEN`.
+- `https://freenetly.com/install.sh` serves the FreeNetly panel installer. It is a minified copy of the panel `install.sh`: `curl -fsSL https://freenetly.com/install.sh | sudo bash`. The script downloads the panel from `/panel.tar.gz` on this site. That route uses the update token (Admin → Settings → Code updates, or `UPDATE_TOKEN` in `.env`) to fetch the private panel repository. The token must have **Contents: Read-only** access to both `TheAceMotiur/FreeNetly-Billing` and `TheAceMotiur/FreeNetly`.
 - Admin login on the update screen is limited to 5 failed tries per 10 minutes per IP address.
 
 ## FTP deploy (GitHub Actions)

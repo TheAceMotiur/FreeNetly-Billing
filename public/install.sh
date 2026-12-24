@@ -84,7 +84,7 @@ printf '%s\n' \
 '  --check                     Test the server and stop. Change nothing.' \
 '' \
 'To install without a local copy:' \
-'  curl -fsSL https://freenetly.com/install.sh | sudo bash -s -- --token=YOUR_PANEL_TOKEN'
+'  curl -fsSL https://freenetly.com/install.sh | sudo bash'
 exit 0
 ;;
 *) die "Unknown option: $argument" ;;
@@ -323,6 +323,11 @@ curl --fail --silent --show-error --location --proto '=https' --max-filesize 268
 --output "$WORK_DIR/source.tar.gz" \
 "https://api.github.com/repos/$UPDATE_REPO/tarball/$UPDATE_REF" \
 || die "The download failed. Check the network, the repository name and the token."
+elif [ "$UPDATE_REPO" = "TheAceMotiur/FreeNetly" ] && [ "$UPDATE_REF" = "main" ]; then
+curl --fail --silent --show-error --location --proto '=https' --max-filesize 268435456 \
+--output "$WORK_DIR/source.tar.gz" \
+"https://freenetly.com/panel.tar.gz" \
+|| die "The panel download failed. Check the network and try again."
 else
 curl --fail --silent --show-error --location --proto '=https' --max-filesize 268435456 \
 --output "$WORK_DIR/source.tar.gz" \

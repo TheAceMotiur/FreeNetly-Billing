@@ -11,9 +11,9 @@
 
     <h2 class="mt-8 text-xl font-semibold">Install the panel</h2>
     <p class="mt-2 text-sm text-muted">Run this command on the server:</p>
-    <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>curl -fsSL https://freenetly.com/install.sh | sudo bash -s -- --token=YOUR_PANEL_TOKEN</code></pre>
+    <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>curl -fsSL https://freenetly.com/install.sh | sudo bash</code></pre>
     <p class="mt-2 text-sm text-muted">
-        The panel code is private. Ask for a read-only panel token, or download the panel and run the installer from its folder.
+        The installer downloads the FreeNetly panel for you. You do not need a token.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">Or from a local copy</h2>

@@ -82,7 +82,7 @@
 
         <section class="rounded-xl border border-line bg-surface p-6">
             <h2 class="font-semibold">Code updates</h2>
-            <p class="mt-1 text-xs text-muted">The updater on <code>/install.php</code> uses this token to check and download code updates. Make a read-only token for the private code repository (Contents: Read-only).</p>
+            <p class="mt-1 text-xs text-muted">The updater on <code>/install.php</code> and the panel installer use this token. Make a read-only token for both private code repositories (Contents: Read-only).</p>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="update_token" class="mb-1 block text-sm text-body">Update token</label>
