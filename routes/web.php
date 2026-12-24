@@ -6,10 +6,12 @@ use App\Http\Controllers\Admin\LicenseController as AdminLicenseController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DeployController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LicenseLookupController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PanelSourceController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\Webhooks\PolarWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +53,8 @@ Route::post('/licenses/change-ip', [LicenseLookupController::class, 'changeIp'])
 
 Route::post('/webhooks/polar', [PolarWebhookController::class, 'handle'])->name('webhooks.polar');
 
+Route::post('/deploy/run', DeployController::class)->middleware('throttle:10,1')->name('deploy.run');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -63,6 +68,13 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
     Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
     Route::put('/password', [AccountController::class, 'updatePassword'])->name('password.update');
+
+    Route::get('/tickets', [SupportTicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tickets/create', [SupportTicketController::class, 'create'])->name('tickets.create');
+    Route::post('/tickets', [SupportTicketController::class, 'store'])->name('tickets.store');
+    Route::get('/tickets/{ticket}', [SupportTicketController::class, 'show'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/reply', [SupportTicketController::class, 'reply'])->name('tickets.reply');
+    Route::post('/tickets/{ticket}/close', [SupportTicketController::class, 'close'])->name('tickets.close');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -102,7 +114,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
+        Route::get('/tickets', [AdminSupportTicketController::class, 'index'])->name('tickets.index');
+        Route::get('/tickets/{ticket}', [AdminSupportTicketController::class, 'show'])->name('tickets.show');
+        Route::post('/tickets/{ticket}/reply', [AdminSupportTicketController::class, 'reply'])->name('tickets.reply');
+        Route::put('/tickets/{ticket}', [AdminSupportTicketController::class, 'update'])->name('tickets.update');
+
         Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/test-email', [AdminSettingController::class, 'sendTestEmail'])->name('settings.test-email');
     });
 });

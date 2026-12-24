@@ -205,7 +205,7 @@ class AccountTest extends TestCase
             'is_admin' => false,
         ]);
 
-        foreach (['/account', '/account/licenses', '/account/orders', '/account/profile'] as $url) {
+        foreach (['/account', '/account/licenses', '/account/orders', '/account/profile', '/account/tickets', '/account/tickets/create'] as $url) {
             $this->actingAs($user)->get($url)->assertOk();
         }
 

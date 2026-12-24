@@ -20,6 +20,16 @@ class Setting extends Model
         'polar_live_access_token' => 'billing.polar.live.access_token',
         'polar_live_webhook_secret' => 'billing.polar.live.webhook_secret',
         'update_token' => 'billing.update_token',
+        'deploy_token' => 'billing.deploy_token',
+        'notification_email' => 'billing.notification_email',
+        'mail_mailer' => 'mail.default',
+        'mail_host' => 'mail.mailers.smtp.host',
+        'mail_port' => 'mail.mailers.smtp.port',
+        'mail_scheme' => 'mail.mailers.smtp.scheme',
+        'mail_username' => 'mail.mailers.smtp.username',
+        'mail_password' => 'mail.mailers.smtp.password',
+        'mail_from_address' => 'mail.from.address',
+        'mail_from_name' => 'mail.from.name',
     ];
 
     public static function getValue(string $key, mixed $default = null): mixed

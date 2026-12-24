@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="text-2xl font-bold">Store settings</h1>
-    <p class="mt-1 text-sm text-muted">Values saved here override <code>.env</code> for payment, Polar, code update and license settings.</p>
+    <p class="mt-1 text-sm text-muted">Values saved here override <code>.env</code> for payment, Polar, email, code update and license settings.</p>
 
     @if ($errors->any())
         <div class="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -102,8 +102,80 @@
         </section>
 
         <section class="rounded-xl border border-line bg-surface p-6">
-            <h2 class="font-semibold">Code updates</h2>
-            <p class="mt-1 text-xs text-muted">The updater on <code>/install.php</code> and the panel installer use this token. Make a read-only token for both private code repositories (Contents: Read-only).</p>
+            <h2 class="font-semibold">Email notifications</h2>
+            <p class="mt-1 text-xs text-muted">Paid orders, support tickets and replies use these mail settings. Saved values override <code>.env</code>. Use <strong>Log only</strong> for local tests and <strong>SMTP</strong> for real email.</p>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="notification_email" class="mb-1 block text-sm text-body">Admin notification email</label>
+                    <input id="notification_email" name="notification_email" type="email" maxlength="190" value="{{ old('notification_email', $current['notification_email']) }}" placeholder="support@freenetly.com"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                    <p class="mt-1 text-xs text-muted">New tickets and customer replies go to this address. Empty uses support@freenetly.com.</p>
+                </div>
+                <div>
+                    <label for="mail_mailer" class="mb-1 block text-sm text-body">Mailer</label>
+                    <select id="mail_mailer" name="mail_mailer" class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                        @foreach (['smtp' => 'SMTP (real email)', 'sendmail' => 'Sendmail', 'log' => 'Log only (no email sent)'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('mail_mailer', $current['mail_mailer']) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <h3 class="mt-5 text-sm font-semibold text-body-strong">SMTP server</h3>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="mail_host" class="mb-1 block text-sm text-body">Host</label>
+                    <input id="mail_host" name="mail_host" type="text" maxlength="255" value="{{ old('mail_host', $current['mail_host']) }}" placeholder="smtp.example.com"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="mail_port" class="mb-1 block text-sm text-body">Port</label>
+                        <input id="mail_port" name="mail_port" type="number" min="1" max="65535" value="{{ old('mail_port', $current['mail_port']) }}" placeholder="587"
+                               class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="mail_scheme" class="mb-1 block text-sm text-body">Security</label>
+                        <select id="mail_scheme" name="mail_scheme" class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                            @foreach (['' => 'Auto', 'smtp' => 'STARTTLS', 'smtps' => 'SSL'] as $value => $label)
+                                <option value="{{ $value }}" @selected((string) old('mail_scheme', $current['mail_scheme']) === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="mail_username" class="mb-1 block text-sm text-body">User name</label>
+                    <input id="mail_username" name="mail_username" type="text" maxlength="255" value="{{ old('mail_username', $current['mail_username']) }}" autocomplete="off"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                </div>
+                <div>
+                    <label for="mail_password" class="mb-1 block text-sm text-body">Password</label>
+                    <input id="mail_password" name="mail_password" type="password" autocomplete="off"
+                           placeholder="{{ $hasMailPassword ? 'Saved — leave blank to keep' : 'SMTP password' }}"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
+                    @if ($hasMailPassword)
+                        <label class="mt-1 flex items-center gap-2 text-xs text-muted">
+                            <input type="checkbox" name="clear_mail_password" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved password
+                        </label>
+                    @endif
+                </div>
+                <div>
+                    <label for="mail_from_address" class="mb-1 block text-sm text-body">From address</label>
+                    <input id="mail_from_address" name="mail_from_address" type="email" maxlength="190" value="{{ old('mail_from_address', $current['mail_from_address']) }}" placeholder="support@freenetly.com"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                </div>
+                <div>
+                    <label for="mail_from_name" class="mb-1 block text-sm text-body">From name</label>
+                    <input id="mail_from_name" name="mail_from_name" type="text" maxlength="120" value="{{ old('mail_from_name', $current['mail_from_name']) }}" placeholder="FreeNetly"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                </div>
+            </div>
+        </section>
+
+        <section class="rounded-xl border border-line bg-surface p-6">
+            <h2 class="font-semibold">Code updates and deploy</h2>
+            <p class="mt-1 text-xs text-muted">The updater on <code>/install.php</code> and the panel installer use the update token. Make a read-only token for both private code repositories (Contents: Read-only).</p>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="update_token" class="mb-1 block text-sm text-body">Update token</label>
@@ -116,6 +188,18 @@
                         </label>
                     @endif
                 </div>
+                <div>
+                    <label for="deploy_token" class="mb-1 block text-sm text-body">Deploy token</label>
+                    <input id="deploy_token" name="deploy_token" type="password" autocomplete="off"
+                           placeholder="{{ $hasDeployToken ? 'Saved — leave blank to keep' : 'Long secret value used by GitHub Actions' }}"
+                           class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
+                    @if ($hasDeployToken)
+                        <label class="mt-1 flex items-center gap-2 text-xs text-muted">
+                            <input type="checkbox" name="clear_deploy_token" value="1" class="rounded border-line-strong bg-surface-deep"> Remove saved token
+                        </label>
+                    @endif
+                    <p class="mt-1 text-xs text-muted">The GitHub Actions workflow sends this token to <code>/deploy/run</code> to unpack <code>vendor.zip</code> and run migrations. Save the same value as the <code>DEPLOY_TOKEN</code> secret in GitHub.</p>
+                </div>
             </div>
         </section>
 
@@ -123,4 +207,18 @@
             Save settings
         </button>
     </form>
+
+    <section class="mt-6 max-w-3xl rounded-xl border border-line bg-surface p-6">
+        <h2 class="font-semibold">Send a test email</h2>
+        <p class="mt-1 text-xs text-muted">Save the settings above first. Then send a test email to check your mail server.</p>
+        <form method="POST" action="{{ route('admin.settings.test-email') }}" class="mt-4 flex flex-wrap items-end gap-3">
+            @csrf
+            <div class="min-w-[240px] flex-1">
+                <label for="test_email" class="mb-1 block text-sm text-body">Send to</label>
+                <input id="test_email" name="email" type="email" maxlength="190" value="{{ old('email', $testEmail) }}" required
+                       class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+            </div>
+            <button type="submit" class="rounded-lg bg-accent-bg px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-bg-hover">Send test email</button>
+        </form>
+    </section>
 @endsection

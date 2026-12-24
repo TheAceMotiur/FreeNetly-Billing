@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    @if ($stats['pending_orders'] > 0 || $stats['expiring_soon'] > 0)
+    @if ($stats['pending_orders'] > 0 || $stats['expiring_soon'] > 0 || $stats['open_tickets'] > 0)
         <div class="mt-6 flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
             <x-icon name="exclamation-triangle" class="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <div>
@@ -28,6 +28,9 @@
                     @endif
                     @if ($stats['expiring_soon'] > 0)
                         <li>{{ $stats['expiring_soon'] }} {{ \Illuminate\Support\Str::plural('license expires', $stats['expiring_soon']) }} in the next 30 days. <a href="{{ route('admin.licenses.index') }}" class="underline">Open licenses</a></li>
+                    @endif
+                    @if ($stats['open_tickets'] > 0)
+                        <li>{{ $stats['open_tickets'] }} {{ \Illuminate\Support\Str::plural('support ticket waits', $stats['open_tickets']) }} for a reply. <a href="{{ route('admin.tickets.index', ['status' => 'open']) }}" class="underline">Open tickets</a></li>
                     @endif
                 </ul>
             </div>
@@ -78,6 +81,14 @@
                 <p class="mt-1 text-xs text-faint"><a href="{{ route('admin.plans.index') }}" class="link">Manage plans</a></p>
             </div>
             <span class="icon-tile"><x-icon name="tag" class="h-5 w-5" /></span>
+        </div>
+        <div class="stat-card">
+            <div>
+                <p class="text-sm text-muted">Open support tickets</p>
+                <p class="mt-1.5 text-2xl font-bold {{ $stats['open_tickets'] > 0 ? 'text-warning' : 'text-heading' }}">{{ $stats['open_tickets'] }}</p>
+                <p class="mt-1 text-xs text-faint"><a href="{{ route('admin.tickets.index') }}" class="link">Manage tickets</a></p>
+            </div>
+            <span class="icon-tile"><x-icon name="lifebuoy" class="h-5 w-5" /></span>
         </div>
         <div class="stat-card">
             <div>

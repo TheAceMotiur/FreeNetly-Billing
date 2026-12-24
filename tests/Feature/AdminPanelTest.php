@@ -42,6 +42,7 @@ class AdminPanelTest extends TestCase
         foreach ([
             '/admin',
             '/admin/orders',
+            '/admin/tickets',
             '/admin/licenses',
             '/admin/licenses/create',
             '/admin/plans',

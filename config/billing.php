@@ -67,6 +67,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Deployment
+    |--------------------------------------------------------------------------
+    |
+    | Token for POST /deploy/run. The GitHub Actions deploy workflow calls this
+    | URL to unpack vendor.zip, run migrations and clear caches.
+    |
+    */
+
+    'deploy_token' => env('DEPLOY_TOKEN', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Email notifications
+    |--------------------------------------------------------------------------
+    |
+    | Admin inbox for new support tickets and customer replies. Empty uses
+    | support@freenetly.com.
+    |
+    */
+
+    'notification_email' => env('BILLING_NOTIFICATION_EMAIL', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | License keys
     |--------------------------------------------------------------------------
     */

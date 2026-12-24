@@ -52,6 +52,7 @@
                 @endforeach
 
                 <p class="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-wider text-faint">Help</p>
+                <a href="{{ route('account.tickets.index') }}" class="side-link {{ request()->routeIs('account.tickets.*') ? 'side-link-active' : '' }}"><x-icon name="lifebuoy" class="h-4 w-4 shrink-0" /> Support tickets</a>
                 <a href="{{ route('licenses.index') }}" class="side-link"><x-icon name="magnifying-glass" class="h-4 w-4 shrink-0" /> License lookup</a>
                 <a href="{{ route('faq') }}" class="side-link"><x-icon name="question-mark-circle" class="h-4 w-4 shrink-0" /> FAQ</a>
                 <a href="{{ route('contact') }}" class="side-link"><x-icon name="lifebuoy" class="h-4 w-4 shrink-0" /> Contact support</a>

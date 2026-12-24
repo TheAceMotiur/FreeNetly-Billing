@@ -7,7 +7,16 @@
     <div class="max-w-3xl">
         <p class="eyebrow"><x-icon name="envelope" class="h-3.5 w-3.5" /> Support</p>
         <h1 class="mt-4 text-3xl font-bold tracking-tight text-heading">Contact support</h1>
-        <p class="mt-3 text-muted">Need help with an order, a license or your account? Send us a message and we will get back to you.</p>
+        <p class="mt-3 text-muted">Need help with an order, a license or your account? Open a support ticket and we will get back to you.</p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+            @auth
+                <a href="{{ route('account.tickets.create') }}" class="btn btn-primary"><x-icon name="lifebuoy" class="h-4 w-4" /> Open a support ticket</a>
+                <a href="{{ route('account.tickets.index') }}" class="link text-sm">View my tickets</a>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-primary"><x-icon name="lifebuoy" class="h-4 w-4" /> Log in to open a ticket</a>
+            @endauth
+        </div>
 
         <div class="mt-8 grid gap-5 sm:grid-cols-2">
             <div class="card p-5">

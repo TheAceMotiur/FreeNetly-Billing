@@ -10,7 +10,10 @@ use RuntimeException;
 
 class BillingService
 {
-    public function __construct(private LicenseService $licenses) {}
+    public function __construct(
+        private LicenseService $licenses,
+        private NotificationService $notifications,
+    ) {}
 
     public function createOrder(Plan $plan, string $cycle, string $name, string $email, string $paymentMethod = 'polar_sandbox'): Order
     {
@@ -36,7 +39,9 @@ class BillingService
      */
     public function markPaid(Order $order, ?string $notes = null): Order
     {
-        return DB::transaction(function () use ($order, $notes) {
+        $wasPaid = $order->isPaid();
+
+        $order = DB::transaction(function () use ($order, $notes) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
             if ($order->isPaid()) {
@@ -57,6 +62,12 @@ class BillingService
 
             return $order->refresh();
         });
+
+        if (! $wasPaid && $order->isPaid()) {
+            $this->notifications->orderPaid($order);
+        }
+
+        return $order;
     }
 
     /**

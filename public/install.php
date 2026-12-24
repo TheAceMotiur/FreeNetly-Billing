@@ -339,17 +339,20 @@ function fn_boot(string $root): void
 
 /**
  * Unpack vendor.zip (put there by the deploy workflow) when the vendor folder
- * is missing. Only files inside vendor/ are extracted.
+ * is missing or when a newer vendor.zip was uploaded. Only files inside
+ * vendor/ are extracted.
  */
 function fn_unpack_vendor(string $root): bool
 {
-    if (is_file($root . '/vendor/autoload.php')) {
+    $hasVendor = is_file($root . '/vendor/autoload.php');
+    $zipPath = $root . '/vendor.zip';
+
+    if ($hasVendor && (! is_file($zipPath) || @filemtime($zipPath) <= @filemtime($root . '/vendor/autoload.php'))) {
         return true;
     }
 
-    $zipPath = $root . '/vendor.zip';
     if (! is_file($zipPath) || ! class_exists('ZipArchive')) {
-        return false;
+        return $hasVendor;
     }
 
     @set_time_limit(0);
@@ -376,7 +379,7 @@ function fn_unpack_vendor(string $root): bool
         return true;
     }
 
-    return is_file($root . '/vendor/autoload.php');
+    return $hasVendor && is_file($root . '/vendor/autoload.php');
 }
 
 function fn_clear_caches(string $root): void
@@ -1106,6 +1109,9 @@ function fn_do_update(string $root, string $adminEmail): array
             @unlink($archivePath);
         }
     }
+
+    // New Composer packages may arrive as vendor.zip from the deploy workflow.
+    fn_unpack_vendor($root);
 
     // Remove old caches first, so the new code and config are used.
     fn_clear_caches($root);

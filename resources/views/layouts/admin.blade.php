@@ -32,6 +32,7 @@
                     $adminLinks = [
                         ['admin.dashboard', 'Dashboard', 'admin.dashboard', 'squares'],
                         ['admin.orders.index', 'Orders', 'admin.orders.*', 'shopping-bag'],
+                        ['admin.tickets.index', 'Tickets', 'admin.tickets.*', 'lifebuoy'],
                         ['admin.licenses.index', 'Licenses', 'admin.licenses.*', 'key'],
                         ['admin.plans.index', 'Plans', 'admin.plans.*', 'tag'],
                     ];
@@ -53,6 +54,7 @@
                     <a href="{{ route('admin.licenses.create') }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="plus-circle" class="h-4 w-4" /> Issue a license</a>
                     <a href="{{ route('admin.plans.create') }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="plus-circle" class="h-4 w-4" /> New plan</a>
                     <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="clock" class="h-4 w-4" /> Pending orders</a>
+                    <a href="{{ route('admin.tickets.index', ['status' => 'open']) }}" class="inline-flex items-center gap-2 text-accent transition hover:text-accent-strong"><x-icon name="lifebuoy" class="h-4 w-4" /> Open tickets</a>
                 </div>
             </div>
         </aside>

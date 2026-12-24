@@ -117,8 +117,9 @@
             <span class="icon-tile"><x-icon name="lifebuoy" class="h-5 w-5" /></span>
             <div class="min-w-0">
                 <h2 class="text-lg font-semibold text-heading">Need help?</h2>
-                <p class="mt-1 text-sm text-muted">Read the guides, or contact support with your order number.</p>
+                <p class="mt-1 text-sm text-muted">Read the guides, or open a support ticket with your order number.</p>
                 <div class="mt-4 flex flex-wrap gap-3 text-sm">
+                    <a href="{{ route('account.tickets.index') }}" class="btn btn-primary btn-sm"><x-icon name="lifebuoy" class="h-4 w-4" /> Support tickets</a>
                     <a href="{{ route('docs.show', 'activation') }}" class="btn btn-secondary btn-sm"><x-icon name="key" class="h-4 w-4" /> Activation guide</a>
                     <a href="{{ route('faq') }}" class="btn btn-secondary btn-sm"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
                     <a href="{{ route('contact') }}" class="btn btn-secondary btn-sm"><x-icon name="envelope" class="h-4 w-4" /> Contact support</a>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\License;
 use App\Models\Order;
 use App\Models\Plan;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -21,6 +22,7 @@ class DashboardController extends Controller
             })->count(),
             'revenue' => Order::where('status', 'paid')->sum('amount'),
             'customers' => User::where('is_admin', false)->count(),
+            'open_tickets' => SupportTicket::where('status', 'open')->count(),
             'expiring_soon' => License::where('status', 'active')
                 ->whereNotNull('expires_at')
                 ->whereBetween('expires_at', [now(), now()->addDays(30)])

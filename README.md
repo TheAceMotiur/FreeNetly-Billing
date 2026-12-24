@@ -9,7 +9,9 @@ Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses My
 - Polar webhook marks the order paid and issues a license key (`FNET-XXXX-XXXX-XXXX-XXXX`).
 - Licenses are **IP based**: a license activates on a server IP, up to the plan's IP limit (`max_ips`).
 - "My License" page: the customer looks up a license by key and email, and can **change the server IP** from the website (for example after moving to a new server).
-- Admin panel (`/admin`): dashboard, orders, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (Polar Sandbox/Live gateway and Polar keys).
+- Support tickets: customers open tickets from their account, reply and close them. Admin reads, replies and changes status/priority in Admin → Tickets.
+- Email notifications: order paid (license key), new tickets, customer replies and support replies. Mail settings and a test email button are in Admin → Settings.
+- Admin panel (`/admin`): dashboard, orders, support tickets, licenses (issue, change IP, extend, revoke, reactivate, remove IP), plans (create, edit, delete, Polar product IDs), users (`is_admin` role), and settings (Polar Sandbox/Live, email/SMTP, deploy token, code update token, license settings).
 - License API for the Web Control Panel: activate an IP, check a license, deactivate an IP.
 
 ## Setup
@@ -44,7 +46,7 @@ The app includes a browser installer at `public/install.php`. Open `https://your
 
 Notes:
 
-- `vendor/` must exist on the server (`composer install`). The updater does not run Composer. If an update adds new packages, run `composer install` once on the server.
+- `vendor/` must exist on the server (`composer install`). The deploy workflow uploads `vendor.zip`; `/deploy/run` and `/install.php` unpack it. The updater does not run Composer itself. If an update adds new packages, run the deploy workflow with Composer install or update.
 - Built CSS and JS files are included in the repository (`public/build`), so the updater brings them too. If you change styles or scripts, run `npm install && npm run build` and commit `public/build`.
 - PHP needs `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `fileinfo`, `tokenizer`, `curl`, and `zip` or `phar` (to unpack updates).
 - The project folder, `storage/`, `storage/app/` and `bootstrap/cache/` must be writable by the web server.
@@ -52,17 +54,57 @@ Notes:
 - `https://freenetly.com/install.sh` serves the FreeNetly panel installer. It is a minified copy of the panel `install.sh`: `curl -fsSL https://freenetly.com/install.sh | sudo bash`. The script downloads the panel from `/panel.tar.gz` on this site. That route uses the update token (Admin → Settings → Code updates, or `UPDATE_TOKEN` in `.env`) to fetch the private panel repository. The token must have **Contents: Read-only** access to both `TheAceMotiur/FreeNetly-Billing` and `TheAceMotiur/FreeNetly`.
 - Admin login on the update screen is limited to 5 failed tries per 10 minutes per IP address.
 
+## Support tickets
+
+- Customers log in and open **Account → Support tickets** (`/account/tickets`). They choose a subject, category, priority and message.
+- A ticket belongs to one account. Customers can read the thread, reply and close their own ticket. They cannot open another account's ticket.
+- Admin opens **Admin → Tickets** (`/admin/tickets`), filters by status, reads the thread, replies, and changes status and priority.
+- A customer reply sets the ticket to **Open** and emails the admin. An admin reply sets it to **Pending (waiting for customer)** and emails the customer. Closing a ticket stops customer replies.
+
+## Email notifications
+
+The app sends email for these events:
+
+- Order paid: the customer gets the license key, plan, expiry and links.
+- New support ticket: the admin notification address gets the ticket and first message.
+- Customer ticket reply: the admin notification address gets the reply.
+- Support reply: the customer gets the reply.
+
+Configure mail in **Admin → Settings → Email notifications** or in `.env`. Saved settings override `.env`:
+
+- **Mailer**: `smtp` sends real email; `log` writes to `storage/logs/laravel.log` (good for tests).
+- **SMTP host, port, security, user name, password**.
+- **From address** and **From name**.
+- **Admin notification email** (`BILLING_NOTIFICATION_EMAIL`). Empty uses `support@freenetly.com`.
+
+Use **Send a test email** in Admin → Settings to check your mail server. Email failures are logged and do not block an order or a ticket reply. Notifications are sent immediately; no queue worker is needed.
+
 ## FTP deploy (GitHub Actions)
 
-`.github/workflows/deploy.yml` deploys the app to the FTP server on every push to `main`. It uses three GitHub Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+`.github/workflows/deploy.yml` deploys the app to the FTP server on every push to `main`. You can also start it by hand: open **Actions → Deploy to FTP → Run workflow**.
 
-Server layout (relative to the FTP login folder):
+Manual run inputs:
 
-- App root is the FTP login folder: `app/`, `config/`, `routes/`, `resources/`, `database/`, `bootstrap/`, `public/`, `.env`, `vendor/`, `storage/`.
+- **Composer step**: `install` (default), `update`, or `skip`.
+- **Run npm install and npm run build**: default on. The build makes a fresh `public/build` and uploads it.
+- **Run database migrations on the site**: default on. It calls `POST /deploy/run` with the deploy token.
+
+Required GitHub Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. For manual migrations, also add `DEPLOY_TOKEN` and optionally `SITE_URL` (default `https://freenetly.com`).
+
+Deploy token setup:
+
+1. Make a long random value (for example `openssl rand -hex 32`).
+2. Save it in **Admin → Settings → Deploy token** (or `DEPLOY_TOKEN` in `.env`).
+3. Add the same value as the `DEPLOY_TOKEN` secret in GitHub.
+
+All app files are uploaded except the excludes below. Server layout (relative to the FTP login folder):
+
+- App root is the FTP login folder: `app/`, `config/`, `routes/`, `resources/`, `database/` (with migrations), `bootstrap/`, `public/`, `composer.json`, `composer.lock`, `.env.example`, `vendor.zip`, `.env`, `vendor/`, `storage/`.
 - Website root is `public_html/`. The workflow copies the contents of `public/` there (`index.php`, `install.php`, `.htaccess`, `build/`, `robots.txt`, `favicon.ico`). The domain must point to `public_html`.
-- `.env`, `vendor/`, `storage/`, `bootstrap/cache/` and `tests/` are not uploaded. Create `.env` with the installer.
-- The workflow runs `composer install --no-dev` and uploads one file, `vendor.zip`. On first load, `install.php` unpacks it into `vendor/` and deletes the zip. This avoids uploading thousands of small files over FTP.
+- Not uploaded: `.git`, `.github/`, `node_modules/`, `vendor/` (sent as `vendor.zip`), `tests/`, `storage/`, `bootstrap/cache/`, `public/storage/`, `.env` and log files. Create `.env` with the installer. This keeps production keys, storage and the database safe.
+- The workflow packs `vendor/` into `vendor.zip`. After upload, `POST /deploy/run` unpacks it into `vendor/`, runs `php artisan migrate --force` and clears caches. `/install.php` also unpacks a newer `vendor.zip` when you open it.
 - After the first deploy, open `https://your-domain/install.php` to finish the setup.
+- Push to `main` uploads code and runs Composer install and the asset build, but it does not run migrations. Run the workflow by hand with migrations checked after a push adds a migration.
 
 ## Admin panel and the `is_admin` system
 
@@ -72,10 +114,11 @@ Admin pages:
 
 - **Dashboard**: orders, licenses and revenue counts, recent orders and licenses, current gateway and Polar status.
 - **Orders**: list, filter by status, view, mark paid (issues license), cancel.
+- **Tickets**: list, filter by status/priority, view the thread, reply to the customer, change status and priority.
 - **Licenses**: search, issue a license directly (no payment), view, change an activated IP, extend by 1 month or 1 year, revoke, reactivate, remove an IP.
 - **Plans**: create, edit (prices, max IPs, Pro features such as API access and the reseller system, features, Polar product IDs, active flag), delete (only when it has no orders or licenses).
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
-- **Settings**: change payment gateway (Polar Sandbox or Polar Live), currency, license prefix, Polar sandbox/live access tokens and webhook secrets. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
+- **Settings**: change payment gateway (Polar Sandbox or Polar Live), currency, license prefix, Polar sandbox/live access tokens and webhook secrets, email/SMTP settings, admin notification email, deploy token and code update token. Send a test email from the same page. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
 
 Seeded admin account: `admin@freenetly.test` / `password`.
 
