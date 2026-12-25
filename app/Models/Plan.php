@@ -43,28 +43,32 @@ class Plan extends Model
     }
 
     /**
-     * Public description with old hosting resale wording removed.
+     * Public description. Old resale wording is shown with the current
+     * reseller system text until the database copy is updated.
      */
     public function displayDescription(): string
     {
         $text = (string) $this->description;
 
         if (preg_match('/reseller|sell hosting|hosting business/i', $text)) {
-            return 'For larger server setups. Includes API access and priority support.';
+            return 'For larger server setups. Includes API access, reseller system and priority support.';
         }
 
         return $text;
     }
 
     /**
-     * Public feature list with old hosting resale wording removed.
+     * Public feature list. Old resale wording is shown as "Reseller system"
+     * until the database copy is updated.
      */
     public function displayFeatures(): array
     {
-        return array_values(array_filter(
-            $this->features ?? [],
-            fn ($line) => ! preg_match('/reseller|sell hosting/i', (string) $line)
-        ));
+        return collect($this->features ?? [])
+            ->map(fn ($line) => preg_match('/reseller|sell hosting/i', (string) $line) ? 'Reseller system' : trim((string) $line))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function orders(): HasMany

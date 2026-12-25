@@ -49,6 +49,10 @@
         <input type="checkbox" name="allows_api" value="1" @checked(old('allows_api', $p?->allows_api ?? false)) class="rounded border-line-strong bg-surface-deep">
         API access (API tokens and the panel API)
     </label>
+    <label class="flex items-center gap-2 text-sm text-body">
+        <input type="checkbox" name="allows_reseller" value="1" @checked(old('allows_reseller', $p?->allows_reseller ?? false)) class="rounded border-line-strong bg-surface-deep">
+        Reseller system (the control panel can manage reseller accounts)
+    </label>
 </fieldset>
 
 <div>

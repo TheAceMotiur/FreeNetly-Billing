@@ -32,7 +32,7 @@
                         <td class="px-4 py-3">${{ number_format((float) $plan->price_yearly, 2) }}</td>
                         <td class="px-4 py-3">{{ $plan->max_ips }}</td>
                         <td class="px-4 py-3 text-xs text-muted">
-                            {{ $plan->allows_api ? 'API' : '—' }}
+                            {{ implode(', ', array_filter([$plan->allows_api ? 'API' : null, $plan->allows_reseller ? 'Reseller' : null])) ?: '—' }}
                         </td>
                         <td class="px-4 py-3 text-xs text-muted">
                             @php
