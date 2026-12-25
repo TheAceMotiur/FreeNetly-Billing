@@ -40,7 +40,6 @@
             <select id="billing_cycle" name="billing_cycle" required class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
                 <option value="monthly" @selected(old('billing_cycle') === 'monthly')>Monthly (1 month)</option>
                 <option value="yearly" @selected(old('billing_cycle') === 'yearly')>Yearly (1 year)</option>
-                <option value="lifetime" @selected(old('billing_cycle') === 'lifetime')>Lifetime (no expiry)</option>
             </select>
         </div>
 

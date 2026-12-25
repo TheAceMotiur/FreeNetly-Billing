@@ -789,4 +789,44 @@ class AdminPanelTest extends TestCase
         $this->assertSame('20.00', $cancelled->refund_amount);
         $this->assertSame('refund-3', $cancelled->polar_refund_id);
     }
+
+    public function test_issue_license_form_hides_old_starter_and_lifetime_plans(): void
+    {
+        $admin = $this->admin();
+
+        $starter = Plan::create([
+            'name' => 'Starter',
+            'slug' => 'starter',
+            'price_monthly' => 5,
+            'price_yearly' => 50,
+            'max_ips' => 1,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+        Plan::create([
+            'name' => 'Lifetime',
+            'slug' => 'lifetime',
+            'price_monthly' => 99,
+            'price_yearly' => 990,
+            'price_lifetime' => 199,
+            'max_ips' => 10,
+            'is_active' => true,
+            'sort_order' => 10,
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.licenses.create'))
+            ->assertOk()
+            ->assertSee('Free (max 1 IPs)')
+            ->assertSee('Pro (max 5 IPs)')
+            ->assertDontSee('Starter')
+            ->assertDontSee('Lifetime');
+
+        $this->actingAs($admin)->post(route('admin.licenses.store'), [
+            'plan_id' => $starter->id,
+            'customer_email' => 'old@example.com',
+            'billing_cycle' => 'monthly',
+        ])->assertSessionHas('error');
+
+        $this->assertDatabaseCount('licenses', 0);
+    }
 }

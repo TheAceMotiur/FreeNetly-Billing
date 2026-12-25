@@ -74,7 +74,7 @@ class LicenseController extends Controller
 
     public function create(): View
     {
-        $plans = Plan::orderBy('sort_order')->get();
+        $plans = $this->sellablePlans()->get();
 
         return view('admin.licenses.create', compact('plans'));
     }
@@ -87,7 +87,15 @@ class LicenseController extends Controller
             'billing_cycle' => ['required', 'in:monthly,yearly,lifetime'],
         ]);
 
-        $plan = Plan::findOrFail($data['plan_id']);
+        $plan = $this->sellablePlans()->find($data['plan_id']);
+
+        if (! $plan) {
+            return back()->withInput()->with('error', 'This plan is not for sale. Pick Free or Pro.');
+        }
+
+        if (! in_array($data['billing_cycle'], ['monthly', 'yearly'], true)) {
+            return back()->withInput()->with('error', 'Pick a monthly or yearly billing cycle.');
+        }
 
         try {
             $license = $this->licenses->issueManual($plan, $data['customer_email'], $data['billing_cycle']);
@@ -158,6 +166,17 @@ class LicenseController extends Controller
         $license->activations()->whereKey($activation)->delete();
 
         return back()->with('status', 'IP removed from license.');
+    }
+
+    /**
+     * Plans that can get a new manual license. Old Starter/Lifetime plans
+     * stay out even before the cleanup migration runs on the live database.
+     */
+    private function sellablePlans(): Builder
+    {
+        return Plan::where('is_active', true)
+            ->whereNotIn('slug', ['starter', 'lifetime'])
+            ->orderBy('sort_order');
     }
 
     private function filteredQuery(array $filters): Builder
