@@ -1,8 +1,8 @@
 @php
     $p = $plan;
     $val = fn (string $field, $default = null) => old($field, $p?->{$field} ?? $default);
-    $featureList = $p?->features;
-    $featureText = is_array($featureList) ? implode("\n", $featureList) : (string) $featureList;
+    $featureText = $p ? implode("\n", $p->displayFeatures()) : '';
+    $descriptionText = old('description', $p?->displayDescription());
 @endphp
 
 <div>
@@ -13,7 +13,7 @@
 
 <div>
     <label for="description" class="mb-1 block text-sm text-body">Description</label>
-    <input id="description" name="description" type="text" value="{{ $val('description') }}"
+    <input id="description" name="description" type="text" value="{{ $descriptionText }}"
            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
 </div>
 

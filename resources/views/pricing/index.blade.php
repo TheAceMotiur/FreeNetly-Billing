@@ -79,7 +79,7 @@
                     @endif
                     <span class="icon-tile"><x-icon :name="$isPaid ? 'bolt' : 'server-stack'" class="h-5 w-5" /></span>
                     <h2 class="mt-4 text-xl font-semibold text-heading">{{ $plan->name }}</h2>
-                    <p class="mt-1 min-h-10 text-sm text-muted">{{ $plan->description }}</p>
+                    <p class="mt-1 min-h-10 text-sm text-muted">{{ $plan->displayDescription() }}</p>
 
                     <div class="mt-6 space-y-3">
                         @if ((float) $plan->price_monthly > 0)
@@ -122,7 +122,7 @@
 
                     <ul class="mt-6 space-y-2.5 border-t border-line pt-5 text-sm text-body">
                         <li class="flex items-center gap-2.5"><x-icon name="check-circle" class="h-4 w-4 shrink-0 text-accent" /> Up to {{ $plan->max_ips }} {{ \Illuminate\Support\Str::plural('server IP', $plan->max_ips) }}</li>
-                        @foreach ($plan->features ?? [] as $feature)
+                        @foreach ($plan->displayFeatures() as $feature)
                             <li class="flex items-center gap-2.5"><x-icon name="check" class="h-4 w-4 shrink-0 text-accent" /> {{ $feature }}</li>
                         @endforeach
                     </ul>

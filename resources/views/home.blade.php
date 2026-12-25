@@ -253,7 +253,7 @@ Content-Type: application/json
                         <div class="flex items-start justify-between gap-4">
                             <div>
                                 <h3 class="text-lg font-semibold text-heading">{{ $plan->name }}</h3>
-                                <p class="mt-1 text-sm text-muted">{{ $plan->description }}</p>
+                                <p class="mt-1 text-sm text-muted">{{ $plan->displayDescription() }}</p>
                             </div>
                             <span class="icon-tile"><x-icon :name="(float) $plan->price_monthly > 0 ? 'bolt' : 'server-stack'" class="h-5 w-5" /></span>
                         </div>
@@ -273,7 +273,7 @@ Content-Type: application/json
                             <x-icon name="check-circle" class="h-4 w-4 text-accent" />
                             Up to {{ $plan->max_ips }} {{ \Illuminate\Support\Str::plural('server IP', $plan->max_ips) }}
                         </p>
-                        @foreach ($plan->features ?? [] as $feature)
+                        @foreach ($plan->displayFeatures() as $feature)
                             <p class="mt-2 flex items-center gap-2 text-sm text-body">
                                 <x-icon name="check" class="h-4 w-4 text-accent" /> {{ $feature }}
                             </p>
