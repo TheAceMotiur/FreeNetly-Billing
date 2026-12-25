@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -14,7 +15,10 @@ class PlanController extends Controller
 {
     public function index(): View
     {
-        $plans = Plan::orderBy('sort_order')->orderBy('price_monthly')->get();
+        $plans = Plan::whereNotIn('slug', ['starter', 'lifetime'])
+            ->orderBy('sort_order')
+            ->orderBy('price_monthly')
+            ->get();
 
         return view('admin.plans.index', compact('plans'));
     }
@@ -31,11 +35,7 @@ class PlanController extends Controller
 
         Plan::create([
             ...$data,
-            'allows_api' => $request->boolean('allows_api'),
-            'allows_reseller' => $request->boolean('allows_reseller'),
-            'features' => $this->featuresFrom($request),
-            'is_active' => $request->boolean('is_active'),
-            'sort_order' => $data['sort_order'] ?? 0,
+            ...$this->planSettings($request, $data),
         ]);
 
         return redirect()->route('admin.plans.index')->with('status', 'Plan created.');
@@ -52,11 +52,7 @@ class PlanController extends Controller
 
         $plan->update([
             ...$data,
-            'allows_api' => $request->boolean('allows_api'),
-            'allows_reseller' => $request->boolean('allows_reseller'),
-            'features' => $this->featuresFrom($request),
-            'is_active' => $request->boolean('is_active'),
-            'sort_order' => $data['sort_order'] ?? 0,
+            ...$this->planSettings($request, $data),
         ]);
 
         return redirect()->route('admin.plans.index')->with('status', 'Plan updated.');
@@ -91,6 +87,26 @@ class PlanController extends Controller
             'polar_product_yearly' => ['nullable', 'string', 'max:255'],
             'polar_product_lifetime' => ['nullable', 'string', 'max:255'],
         ]);
+    }
+
+    private function planSettings(Request $request, array $data): array
+    {
+        $settings = [
+            'features' => $this->featuresFrom($request),
+            'is_active' => $request->boolean('is_active'),
+            'sort_order' => $data['sort_order'] ?? 0,
+        ];
+
+        // Keep the form usable if an old database missed the feature migration.
+        if (Schema::hasColumn('plans', 'allows_api')) {
+            $settings['allows_api'] = $request->boolean('allows_api');
+        }
+
+        if (Schema::hasColumn('plans', 'allows_reseller')) {
+            $settings['allows_reseller'] = $request->boolean('allows_reseller');
+        }
+
+        return $settings;
     }
 
     private function featuresFrom(Request $request): array

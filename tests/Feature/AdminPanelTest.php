@@ -141,6 +141,39 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.plans.destroy', $plan))->assertRedirect(route('admin.plans.index'));
         $this->assertDatabaseMissing('plans', ['id' => $plan->id]);
 
+        // Edit page opens and saves the Polar product IDs.
+        Plan::create([
+            'name' => 'Starter',
+            'slug' => 'starter',
+            'price_monthly' => 9,
+            'price_yearly' => 90,
+            'max_ips' => 1,
+            'is_active' => false,
+        ]);
+        $pro = Plan::where('slug', 'pro')->firstOrFail();
+        $this->actingAs($admin)->get(route('admin.plans.index'))->assertOk()->assertDontSee('Starter');
+        $this->actingAs($admin)->get(route('admin.plans.edit', $pro))->assertOk()->assertSee('Polar product IDs');
+
+        $this->actingAs($admin)->put(route('admin.plans.update', $pro), [
+            'name' => 'Pro',
+            'description' => 'Pro plan',
+            'price_monthly' => 20,
+            'price_yearly' => 216,
+            'max_ips' => 5,
+            'allows_api' => '1',
+            'allows_reseller' => '1',
+            'features' => "5 server IPs\nAPI access",
+            'is_active' => '1',
+            'sort_order' => 2,
+            'polar_product_monthly' => 'prod-pro-monthly',
+            'polar_product_yearly' => 'prod-pro-yearly',
+        ])->assertRedirect(route('admin.plans.index'));
+
+        $pro->refresh();
+        $this->assertSame('prod-pro-monthly', $pro->polar_product_monthly);
+        $this->assertSame('prod-pro-yearly', $pro->polar_product_yearly);
+        $this->assertSame(['5 server IPs', 'API access'], $pro->features);
+
         $free = Plan::where('slug', 'free')->firstOrFail();
         $this->actingAs($admin)->post(route('admin.licenses.store'), [
             'plan_id' => $free->id,

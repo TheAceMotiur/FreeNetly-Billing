@@ -1,6 +1,8 @@
 @php
     $p = $plan;
     $val = fn (string $field, $default = null) => old($field, $p?->{$field} ?? $default);
+    $featureList = $p?->features;
+    $featureText = is_array($featureList) ? implode("\n", $featureList) : (string) $featureList;
 @endphp
 
 <div>
@@ -15,7 +17,7 @@
            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
 </div>
 
-<div class="grid gap-4 sm:grid-cols-3">
+<div class="grid gap-4 sm:grid-cols-2">
     <div>
         <label for="price_monthly" class="mb-1 block text-sm text-body">Monthly price</label>
         <input id="price_monthly" name="price_monthly" type="number" step="0.01" min="0" value="{{ $val('price_monthly', 0) }}" required
@@ -24,11 +26,6 @@
     <div>
         <label for="price_yearly" class="mb-1 block text-sm text-body">Yearly price</label>
         <input id="price_yearly" name="price_yearly" type="number" step="0.01" min="0" value="{{ $val('price_yearly', 0) }}" required
-               class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-    </div>
-    <div>
-        <label for="price_lifetime" class="mb-1 block text-sm text-body">Lifetime price (optional)</label>
-        <input id="price_lifetime" name="price_lifetime" type="number" step="0.01" min="0" value="{{ $val('price_lifetime') }}"
                class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
     </div>
 </div>
@@ -61,13 +58,13 @@
 <div>
     <label for="features" class="mb-1 block text-sm text-body">Features (one per line)</label>
     <textarea id="features" name="features" rows="5"
-              class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">{{ $val('features', implode("\n", $p?->features ?? [])) }}</textarea>
+              class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">{{ old('features', $featureText) }}</textarea>
 </div>
 
 <fieldset class="space-y-3 rounded-lg border border-line bg-surface-deep p-4">
     <legend class="px-1 text-sm font-semibold text-body-strong">Polar product IDs</legend>
     <p class="text-xs text-muted">Create one Polar product for each billing cycle you sell, then paste its product ID here. The price on Polar must match the price above.</p>
-    <div class="grid gap-3 sm:grid-cols-3">
+    <div class="grid gap-3 sm:grid-cols-2">
         <div>
             <label for="polar_product_monthly" class="mb-1 block text-sm text-body">Monthly product ID</label>
             <input id="polar_product_monthly" name="polar_product_monthly" type="text" value="{{ $val('polar_product_monthly') }}" placeholder="uuid"
@@ -76,11 +73,6 @@
         <div>
             <label for="polar_product_yearly" class="mb-1 block text-sm text-body">Yearly product ID</label>
             <input id="polar_product_yearly" name="polar_product_yearly" type="text" value="{{ $val('polar_product_yearly') }}" placeholder="uuid"
-                   class="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
-        </div>
-        <div>
-            <label for="polar_product_lifetime" class="mb-1 block text-sm text-body">Lifetime product ID</label>
-            <input id="polar_product_lifetime" name="polar_product_lifetime" type="text" value="{{ $val('polar_product_lifetime') }}" placeholder="uuid"
                    class="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
         </div>
     </div>
