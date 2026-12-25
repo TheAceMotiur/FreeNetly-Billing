@@ -84,7 +84,7 @@
             </p>
         </div>
 
-        <div class="relative">
+        <div class="relative min-w-0">
             <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-accent-bg/20 via-[#9b50d7]/10 to-transparent blur-2xl"></div>
             <div class="card overflow-hidden p-0">
                 <div class="flex items-center gap-2 border-b border-line bg-surface-deep/70 px-4 py-3 text-xs text-muted">

@@ -1,12 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="g" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#38BDF8" />
-      <stop offset="1" stop-color="#4F46E5" />
+    <linearGradient id="fn-bg" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#068FFF" />
+      <stop offset="1" stop-color="#8A3FE0" />
+    </linearGradient>
+    <linearGradient id="fn-gloss" x1="32" y1="0" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="fn-bolt" x1="52" y1="22.5" x2="42" y2="56.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE98A" />
+      <stop offset="1" stop-color="#FFAE1A" />
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="9" fill="url(#g)" />
-  <rect x=".5" y=".5" width="31" height="31" rx="8.5" stroke="#fff" stroke-opacity=".25" />
-  <path d="M8.5 9.8A1.8 1.8 0 0 1 10.3 8h11.4a1.8 1.8 0 0 1 0 3.6h-9.6v2.2h6a1.8 1.8 0 0 1 0 3.6h-6v4.8a1.8 1.8 0 0 1-3.6 0V9.8Z" fill="#fff" />
-  <path d="M24.8 14.6 18.2 22.6h4.2L21.2 28l6.2-7.4h-4.2l1.6-6Z" fill="#FDE68A" />
+  <rect width="64" height="64" rx="15" fill="url(#fn-bg)" />
+  <rect width="64" height="64" rx="15" fill="url(#fn-gloss)" />
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5" />
+  <g fill="#fff">
+    <rect x="14" y="13" width="9" height="38" rx="3.5" />
+    <rect x="14" y="13" width="31" height="9" rx="4.5" />
+    <rect x="14" y="27.5" width="22.5" height="9" rx="4.5" />
+  </g>
+  <path d="M52 22.5 37.5 41.5H46l-4.5 15L58 37.5h-9z" fill="url(#fn-bolt)" />
 </svg>

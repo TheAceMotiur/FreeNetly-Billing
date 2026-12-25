@@ -4,41 +4,37 @@
     @include('layouts._head')
 </head>
 <body class="app-bg min-h-screen text-body antialiased">
-    <header class="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-xl">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-            <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-                <x-logo />
-            </a>
-            <nav class="flex flex-wrap items-center gap-1 text-sm">
-                <a href="{{ route('home') }}" class="nav-link"><x-icon name="home" class="h-4 w-4" /> Home</a>
-                <a href="{{ route('pricing') }}" class="nav-link"><x-icon name="credit-card" class="h-4 w-4" /> Pricing</a>
-                <a href="{{ route('docs.index') }}" class="nav-link nav-link-active"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
-                <a href="{{ route('faq') }}" class="nav-link"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
-                <a href="{{ route('licenses.index') }}" class="nav-link"><x-icon name="key" class="h-4 w-4" /> My License</a>
-                <x-theme-toggle />
-                @auth
-                    <a href="{{ route('account.index') }}" class="btn btn-secondary btn-sm"><x-icon name="user-circle" class="h-4 w-4" /> My account</a>
-                @else
-                    <a href="{{ route('login') }}" class="nav-link"><x-icon name="user" class="h-4 w-4" /> Log in</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm"><x-icon name="user-plus" class="h-4 w-4" /> Create account</a>
-                @endauth
-            </nav>
-        </div>
-    </header>
+    @include('layouts.partials.site-header', ['showMenu' => false, 'showDesktopLogo' => true, 'pageTitle' => 'Documentation'])
 
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[230px_1fr]">
+    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[230px_1fr] lg:px-8">
         <aside>
             <div class="card p-4">
                 <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
                     <x-icon name="book-open" class="h-4 w-4 text-accent" /> Documentation
                 </p>
-                <nav class="mt-3 space-y-1 text-sm">
-                    <a href="{{ route('docs.index') }}" class="side-link {{ request()->routeIs('docs.index') ? 'side-link-active' : '' }}"><x-icon name="squares" class="h-4 w-4" /> Overview</a>
+                <nav class="mt-3 space-y-0.5 text-sm">
+                    <a href="{{ route('docs.index') }}" class="side-link {{ request()->routeIs('docs.index') ? 'side-link-active' : '' }}"><x-icon name="squares" class="h-4 w-4 shrink-0" /> Overview</a>
                     @foreach (\App\Http\Controllers\DocsController::PAGES as $slug => $label)
                         <a href="{{ route('docs.show', $slug) }}" class="side-link {{ request()->routeIs('docs.show') && request()->route('page') === $slug ? 'side-link-active' : '' }}">{{ $label }}</a>
                     @endforeach
-                    <a href="{{ route('faq') }}" class="side-link {{ request()->routeIs('faq') ? 'side-link-active' : '' }}"><x-icon name="question-mark-circle" class="h-4 w-4" /> Full FAQ</a>
+                    <a href="{{ route('faq') }}" class="side-link {{ request()->routeIs('faq') ? 'side-link-active' : '' }}"><x-icon name="question-mark-circle" class="h-4 w-4 shrink-0" /> Full FAQ</a>
                 </nav>
+
+                <p class="mt-4 flex items-center gap-2 border-t border-line pt-4 text-xs font-semibold uppercase tracking-wider text-muted">
+                    <x-icon name="squares" class="h-4 w-4 text-accent" /> FreeNetly
+                </p>
+                <nav class="mt-3 space-y-0.5 text-sm">
+                    <a href="{{ route('home') }}" class="side-link"><x-icon name="home" class="h-4 w-4 shrink-0" /> Home</a>
+                    <a href="{{ route('pricing') }}" class="side-link"><x-icon name="credit-card" class="h-4 w-4 shrink-0" /> Pricing</a>
+                    <a href="{{ route('forum.index') }}" class="side-link"><x-icon name="chat" class="h-4 w-4 shrink-0" /> Forum</a>
+                    <a href="{{ route('licenses.index') }}" class="side-link"><x-icon name="key" class="h-4 w-4 shrink-0" /> My License</a>
+                    <a href="{{ route('contact') }}" class="side-link"><x-icon name="envelope" class="h-4 w-4 shrink-0" /> Contact</a>
+                </nav>
+
+                <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-deep px-3 py-2">
+                    <span class="text-xs font-medium text-muted">Appearance</span>
+                    <x-theme-toggle />
+                </div>
             </div>
         </aside>
 
@@ -48,7 +44,7 @@
     </div>
 
     <footer class="mt-10 border-t border-line bg-surface-deep/70 py-8">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-faint">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-faint sm:px-6 lg:px-8">
             <p>FreeNetly — Web control panel for Debian and Ubuntu servers</p>
             <nav class="flex flex-wrap gap-5">
                 <a href="{{ route('pricing') }}" class="transition hover:text-body-strong">Pricing</a>

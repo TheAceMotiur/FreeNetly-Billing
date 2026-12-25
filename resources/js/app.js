@@ -38,3 +38,40 @@ document.addEventListener('click', (event) => {
 });
 
 syncTheme(currentTheme());
+
+function setSidebar(open) {
+    document.body.classList.toggle('sidebar-open', open);
+
+    document.querySelectorAll('[data-sidebar-open]').forEach((button) => {
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    if (open) {
+        const closeButton = document.querySelector('[data-sidebar-close]');
+        if (closeButton) {
+            closeButton.focus();
+        }
+    }
+}
+
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-sidebar-open]')) {
+        setSidebar(true);
+        return;
+    }
+
+    if (event.target.closest('[data-sidebar-close]') || event.target.closest('[data-sidebar-backdrop]')) {
+        setSidebar(false);
+        return;
+    }
+
+    if (event.target.closest('[data-sidebar] a')) {
+        setSidebar(false);
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        setSidebar(false);
+    }
+});
