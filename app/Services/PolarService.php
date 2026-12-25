@@ -52,18 +52,30 @@ class PolarService
 
         $successUrl = route('orders.show', $order->order_number).'?checkout_id={CHECKOUT_ID}';
 
+        $payload = [
+            'products' => [$productId],
+            'customer_name' => $order->customer_name,
+            'metadata' => [
+                'order_number' => $order->order_number,
+            ],
+            'success_url' => $successUrl,
+            'return_url' => route('orders.show', $order->order_number),
+        ];
+
+        // Polar locks the email field when the session uses an existing
+        // customer. Create or find the customer first so the buyer cannot
+        // change the email on the checkout page.
+        $customerId = $this->findOrCreateCustomerId((string) $order->customer_email, (string) $order->customer_name, $polar);
+
+        if ($customerId !== null) {
+            $payload['customer_id'] = $customerId;
+        } else {
+            $payload['customer_email'] = $order->customer_email;
+        }
+
         $response = Http::withToken((string) ($polar['access_token'] ?? ''))
             ->acceptJson()
-            ->post(rtrim((string) ($polar['api_url'] ?? ''), '/').'/checkouts/', [
-                'products' => [$productId],
-                'customer_email' => $order->customer_email,
-                'customer_name' => $order->customer_name,
-                'metadata' => [
-                    'order_number' => $order->order_number,
-                ],
-                'success_url' => $successUrl,
-                'return_url' => route('orders.show', $order->order_number),
-            ]);
+            ->post(rtrim((string) ($polar['api_url'] ?? ''), '/').'/checkouts/', $payload);
 
         if ($response->failed()) {
             $message = $response->json('detail')
@@ -88,6 +100,67 @@ class PolarService
         $order->update(['polar_checkout_id' => $id]);
 
         return ['id' => $id, 'url' => $url];
+    }
+
+    /**
+     * Find the Polar customer for this email, or create one. Return null when
+     * Polar does not return a customer ID so checkout can still continue.
+     *
+     * @param  array{access_token?: string, api_url?: string}  $polar
+     */
+    private function findOrCreateCustomerId(string $email, string $name, array $polar): ?string
+    {
+        $email = strtolower(trim($email));
+        $apiUrl = rtrim((string) ($polar['api_url'] ?? ''), '/');
+        $token = (string) ($polar['access_token'] ?? '');
+
+        if ($email === '' || $apiUrl === '' || $token === '') {
+            return null;
+        }
+
+        $existing = Http::withToken($token)
+            ->acceptJson()
+            ->get($apiUrl.'/customers/', ['email' => $email, 'limit' => 1]);
+
+        if ($existing->successful()) {
+            foreach ((array) $existing->json('items', []) as $customer) {
+                $customerId = $customer['id'] ?? null;
+                $customerEmail = strtolower(trim((string) ($customer['email'] ?? '')));
+
+                if (is_string($customerId) && $customerId !== '' && $customerEmail === $email) {
+                    return $customerId;
+                }
+            }
+        }
+
+        $created = Http::withToken($token)
+            ->acceptJson()
+            ->post($apiUrl.'/customers/', [
+                'email' => $email,
+                'name' => $name !== '' ? $name : null,
+            ]);
+
+        $customerId = $created->json('id');
+
+        if ($created->successful() && is_string($customerId) && $customerId !== '') {
+            return $customerId;
+        }
+
+        // Another request may have created the same customer at the same time.
+        $retry = Http::withToken($token)
+            ->acceptJson()
+            ->get($apiUrl.'/customers/', ['email' => $email, 'limit' => 1]);
+
+        foreach ((array) $retry->json('items', []) as $customer) {
+            $customerId = $customer['id'] ?? null;
+            $customerEmail = strtolower(trim((string) ($customer['email'] ?? '')));
+
+            if (is_string($customerId) && $customerId !== '' && $customerEmail === $email) {
+                return $customerId;
+            }
+        }
+
+        return null;
     }
 
     /**

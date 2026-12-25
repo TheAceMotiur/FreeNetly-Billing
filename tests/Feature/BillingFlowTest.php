@@ -275,6 +275,11 @@ class BillingFlowTest extends TestCase
         $plan->update(['polar_product_monthly' => '11111111-1111-4111-8111-111111111111']);
 
         Http::fake([
+            'sandbox-api.polar.sh/v1/customers/?*' => Http::response(['items' => []], 200),
+            'sandbox-api.polar.sh/v1/customers/' => Http::response([
+                'id' => '66666666-6666-4666-8666-666666666666',
+                'email' => 'jane@example.com',
+            ], 201),
             'sandbox-api.polar.sh/v1/checkouts/*' => Http::response([
                 'id' => '22222222-2222-4222-8222-222222222222',
                 'url' => 'https://sandbox.polar.sh/checkout/abc',
@@ -292,7 +297,8 @@ class BillingFlowTest extends TestCase
         Http::assertSent(function ($request) {
             return $request->url() === 'https://sandbox-api.polar.sh/v1/checkouts/'
                 && $request['products'] === ['11111111-1111-4111-8111-111111111111']
-                && $request['customer_email'] === 'jane@example.com'
+                && $request['customer_id'] === '66666666-6666-4666-8666-666666666666'
+                && ! isset($request['customer_email'])
                 && isset($request['metadata']['order_number']);
         });
 
