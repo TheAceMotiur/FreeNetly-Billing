@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\WebhookController as AdminWebhookController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DeployController;
@@ -110,6 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
         Route::get('/licenses/export', [AdminLicenseController::class, 'export'])->name('licenses.export');
+        Route::post('/licenses/sync-subscriptions', [AdminLicenseController::class, 'syncSubscriptions'])->name('licenses.sync-subscriptions');
         Route::get('/licenses/create', [AdminLicenseController::class, 'create'])->name('licenses.create');
         Route::post('/licenses', [AdminLicenseController::class, 'store'])->name('licenses.store');
         Route::get('/licenses/{license}', [AdminLicenseController::class, 'show'])->name('licenses.show');
@@ -148,5 +150,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
         Route::post('/settings/test-email', [AdminSettingController::class, 'sendTestEmail'])->name('settings.test-email');
+        Route::post('/settings/test-polar', [AdminSettingController::class, 'testPolar'])->name('settings.test-polar');
+        Route::post('/settings/migrate', [AdminSettingController::class, 'runMigrations'])->name('settings.migrate');
+
+        Route::get('/webhooks', [AdminWebhookController::class, 'index'])->name('webhooks.index');
+        Route::post('/webhooks/{event}/retry', [AdminWebhookController::class, 'retry'])->name('webhooks.retry');
     });
 });

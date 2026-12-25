@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Cancel unpaid pending orders older than the days set in Admin -> Settings.
 Schedule::command('orders:cancel-stale')->hourly();
+
+// Read active subscriptions from Polar and fix license end dates.
+Schedule::command('subscriptions:sync')->hourly();

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -235,6 +236,76 @@ class BillingService
         }
 
         return $data;
+    }
+
+    /**
+     * Read every active paid subscription from Polar and make license end
+     * dates match. This repairs licenses when a renewal webhook was lost.
+     *
+     * @return array{checked: int, updated: int, revoked: int, failed: int}
+     */
+    public function syncAllSubscriptions(): array
+    {
+        $counts = ['checked' => 0, 'updated' => 0, 'revoked' => 0, 'failed' => 0];
+
+        $orders = Order::with('license')
+            ->whereNotNull('polar_subscription_id')
+            ->where('polar_subscription_id', '!=', '')
+            ->where('status', 'paid')
+            ->get();
+
+        foreach ($orders as $order) {
+            $license = $order->license;
+
+            if (! $license || $license->status === 'revoked') {
+                continue;
+            }
+
+            $counts['checked']++;
+            $mode = match ($order->payment_method) {
+                'polar_live' => 'live',
+                'polar_sandbox' => 'sandbox',
+                default => null,
+            };
+
+            try {
+                $data = $this->polar->getSubscription(trim((string) $order->polar_subscription_id), $mode);
+            } catch (RuntimeException $e) {
+                $counts['failed']++;
+                Log::warning('Subscription sync failed', ['order' => $order->order_number, 'error' => $e->getMessage()]);
+
+                continue;
+            }
+
+            $status = strtolower((string) ($data['status'] ?? 'active'));
+
+            if (in_array($status, ['canceled', 'revoked'], true)) {
+                if ($license->status !== 'revoked') {
+                    $this->licenses->revoke($license);
+                    $counts['revoked']++;
+                }
+
+                $order->update([
+                    'status' => 'cancelled',
+                    'notes' => trim(($order->notes ? $order->notes."\n" : '').'Polar subscription ended. Synced from Polar.'),
+                ]);
+
+                continue;
+            }
+
+            $end = $data['current_period_end'] ?? null;
+
+            if (is_string($end) && trim($end) !== '') {
+                $expiresAt = \Carbon\Carbon::parse($end);
+
+                if (! $license->expires_at || ! $license->expires_at->equalTo($expiresAt)) {
+                    $license->update(['expires_at' => $expiresAt]);
+                    $counts['updated']++;
+                }
+            }
+        }
+
+        return $counts;
     }
 
     /**

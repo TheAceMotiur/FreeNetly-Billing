@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\License;
 use App\Models\Plan;
+use App\Services\BillingService;
 use App\Services\LicenseService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -70,6 +71,13 @@ class LicenseController extends Controller
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function syncSubscriptions(BillingService $billing): RedirectResponse
+    {
+        $counts = $billing->syncAllSubscriptions();
+
+        return back()->with('status', 'Subscriptions checked: '.$counts['checked'].'. Licence dates updated: '.$counts['updated'].'. Revoked: '.$counts['revoked'].'. Failed: '.$counts['failed'].'.');
     }
 
     public function create(): View

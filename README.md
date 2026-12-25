@@ -143,7 +143,7 @@ Seeded admin account: `admin@freenetly.test` / `password`.
 5. Create a webhook endpoint in each Polar environment you use (Settings → Webhooks):
    - URL: `https://your-domain/webhooks/polar`
    - Format: Raw
-   - Events: `order.paid`, `subscription.revoked`
+   - Events: `order.paid`, `order.refunded`, `refund.updated`, `subscription.updated`, `subscription.canceled`, `subscription.uncanceled`, `subscription.revoked`
    - Copy the secrets into `.env` as `POLAR_SANDBOX_WEBHOOK_SECRET` and `POLAR_LIVE_WEBHOOK_SECRET` (or save them in Admin → Settings).
 6. Set `BILLING_PAYMENT_GATEWAY=polar_sandbox` (tests) or `polar_live` (real payments).
 

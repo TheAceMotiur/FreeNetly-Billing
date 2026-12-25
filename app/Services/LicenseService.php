@@ -155,6 +155,14 @@ class LicenseService
             return ['valid' => false, 'reason' => 'not_found', 'license' => null];
         }
 
+        $check = ['last_checked_at' => now()];
+
+        if ($ip !== null && trim($ip) !== '') {
+            $check['last_checked_ip'] = $this->normalizeIp($ip);
+        }
+
+        $license->update($check);
+
         if ($license->status === 'revoked') {
             return ['valid' => false, 'reason' => 'revoked', 'license' => $license];
         }

@@ -1337,7 +1337,7 @@ function fn_render_done(array $done): void
         <ul class="muted" style="margin:0; padding-left:18px">
             <li>Open <strong>Admin &rarr; Settings</strong> and add your Polar Sandbox or Live access token and webhook secret.</li>
             <li>Open <strong>Admin &rarr; Plans</strong> and add your Polar product ID for each plan and billing cycle.</li>
-            <li>In Polar, add the webhook URL above with the events <code>order.paid</code> and <code>subscription.revoked</code>.</li>
+            <li>In Polar, add the webhook URL above with the events <code>order.paid</code>, <code>order.refunded</code>, <code>refund.updated</code>, <code>subscription.updated</code>, <code>subscription.canceled</code>, <code>subscription.uncanceled</code> and <code>subscription.revoked</code>.</li>
             <li>Log in at the admin panel with the admin account you just created.</li>
             <li>Keep <code>install.php</code>. To update the code later, open it again and log in with your admin account.</li>
         </ul>

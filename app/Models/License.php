@@ -16,6 +16,8 @@ class License extends Model
         'status',
         'expires_at',
         'max_ips',
+        'last_checked_at',
+        'last_checked_ip',
     ];
 
     protected function casts(): array
@@ -23,6 +25,7 @@ class License extends Model
         return [
             'expires_at' => 'datetime',
             'max_ips' => 'integer',
+            'last_checked_at' => 'datetime',
         ];
     }
 

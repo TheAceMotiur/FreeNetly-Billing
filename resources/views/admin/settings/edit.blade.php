@@ -16,6 +16,32 @@
         </div>
     @endif
 
+    <section class="mt-6 max-w-3xl rounded-xl border {{ count($pendingMigrations) ? 'border-warning/40 bg-warning/10' : 'border-line bg-surface' }} p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-semibold">Database migrations</h2>
+                @if (count($pendingMigrations))
+                    <p class="mt-1 text-sm text-body">{{ count($pendingMigrations) }} migration(s) are waiting to run.</p>
+                    <ul class="mt-2 list-inside list-disc font-mono text-xs text-muted">
+                        @foreach ($pendingMigrations as $migration)
+                            <li>{{ $migration }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mt-1 text-sm text-muted">The database is up to date.</p>
+                @endif
+            </div>
+            @if (count($pendingMigrations))
+                <form method="POST" action="{{ route('admin.settings.migrate') }}">
+                    @csrf
+                    <button type="submit" class="rounded-lg bg-accent-bg px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-bg-hover" onclick="return confirm('Run the pending database migrations now? Make a database backup first.');">
+                        Run pending migrations
+                    </button>
+                </form>
+            @endif
+        </div>
+    </section>
+
     <form method="POST" action="{{ route('admin.settings.update') }}" class="mt-6 max-w-3xl space-y-6">
         @csrf
         @method('PUT')
@@ -52,7 +78,7 @@
 
         <section class="rounded-xl border border-line bg-surface p-6">
             <h2 class="font-semibold">Polar</h2>
-            <p class="mt-1 text-xs text-muted">Webhook URL: <span class="font-mono">{{ route('webhooks.polar') }}</span> (events: order.paid, subscription.revoked). Use the same URL in both Polar environments. Only the active gateway is used for checkout. Webhooks from both environments are accepted.</p>
+            <p class="mt-1 text-xs text-muted">Webhook URL: <span class="font-mono">{{ route('webhooks.polar') }}</span> (events: order.paid, order.refunded, refund.updated, subscription.updated, subscription.canceled, subscription.uncanceled, subscription.revoked). Use the same URL in both Polar environments. Only the active gateway is used for checkout. Webhooks from both environments are accepted.</p>
 
             <h3 class="mt-5 text-sm font-semibold text-body-strong">Sandbox (test payments)</h3>
             <div class="mt-3 grid gap-4 sm:grid-cols-2">
@@ -213,6 +239,15 @@
             Save settings
         </button>
     </form>
+
+    <section class="mt-6 max-w-3xl rounded-xl border border-line bg-surface p-6">
+        <h2 class="font-semibold">Test Polar connection</h2>
+        <p class="mt-1 text-xs text-muted">Calls Polar with the token for the active payment gateway. This checks the token and shows if a webhook secret is saved.</p>
+        <form method="POST" action="{{ route('admin.settings.test-polar') }}" class="mt-4">
+            @csrf
+            <button type="submit" class="rounded-lg bg-accent-bg px-4 py-2.5 font-semibold text-on-accent hover:bg-accent-bg-hover">Test Polar connection</button>
+        </form>
+    </section>
 
     <section class="mt-6 max-w-3xl rounded-xl border border-line bg-surface p-6">
         <h2 class="font-semibold">Send a test email</h2>

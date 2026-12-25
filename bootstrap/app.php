@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         \App\Console\Commands\CancelStaleOrders::class,
+        \App\Console\Commands\SyncSubscriptions::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([

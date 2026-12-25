@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\NotificationService;
+use App\Services\PolarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\View\View;
+use Throwable;
 
 class SettingController extends Controller
 {
@@ -45,7 +48,51 @@ class SettingController extends Controller
             'hasDeployToken' => trim((string) config('billing.deploy_token')) !== '',
             'hasMailPassword' => trim((string) config('mail.mailers.smtp.password')) !== '',
             'testEmail' => (string) ($values['notification_email'] ?? config('billing.notification_email') ?? config('mail.from.address')),
+            'pendingMigrations' => $this->pendingMigrations(),
         ]);
+    }
+
+    public function runMigrations(): RedirectResponse
+    {
+        try {
+            $exit = Artisan::call('migrate', ['--force' => true]);
+            $output = trim(Artisan::output());
+
+            if ($exit !== 0) {
+                return back()->with('error', 'Migration failed: '.$output);
+            }
+        } catch (Throwable $e) {
+            return back()->with('error', 'Migration failed: '.$e->getMessage());
+        }
+
+        return redirect()->route('admin.settings.edit')->with('status', 'Database migrations are done. '.($output !== '' ? $output : ''));
+    }
+
+    public function testPolar(PolarService $polar): RedirectResponse
+    {
+        try {
+            $info = $polar->testConnection();
+        } catch (Throwable $e) {
+            return back()->with('error', 'Polar connection failed: '.$e->getMessage());
+        }
+
+        return back()->with('status', 'Polar '.$info['mode'].' token works. Webhook secret: '.($info['webhook_secret'] ? 'saved' : 'not set').'. Products found in the first page: '.$info['products'].'.');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function pendingMigrations(): array
+    {
+        try {
+            $migrator = app('migrator');
+            $files = array_keys($migrator->getMigrationFiles(database_path('migrations')));
+            $ran = $migrator->getRepository()->getRan();
+
+            return array_values(array_diff($files, $ran));
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     public function update(Request $request): RedirectResponse

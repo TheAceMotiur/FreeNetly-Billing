@@ -121,6 +121,69 @@ class BillingFlowTest extends TestCase
             'allows_api' => true,
             'allows_reseller' => true,
         ]);
+
+        $this->assertNotNull($license->fresh()->last_checked_at);
+    }
+
+    public function test_refund_webhooks_update_order_and_license(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $license = $this->issueLicense($plan->id, 'yearly');
+        $order = $license->order;
+        $order->update(['polar_order_id' => 'polar-order-ref-1', 'polar_subscription_id' => null]);
+
+        // Partial refund keeps the order active.
+        $partial = json_encode([
+            'type' => 'refund.updated',
+            'data' => ['id' => 'refund-1', 'order_id' => 'polar-order-ref-1', 'amount' => 500, 'status' => 'succeeded'],
+        ]);
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($partial, 'msg_ref_part_1'), $partial)->assertStatus(202);
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertSame('5.00', $order->fresh()->refund_amount);
+        $this->assertSame('active', $license->fresh()->status);
+
+        // order.refunded with the full refunded amount closes the order.
+        $full = json_encode([
+            'type' => 'order.refunded',
+            'data' => ['id' => 'polar-order-ref-1', 'refunded_amount' => 1000, 'refunds' => [['id' => 'refund-2', 'amount' => 500, 'status' => 'succeeded']]],
+        ]);
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($full, 'msg_ref_full_1'), $full)->assertStatus(202);
+        $order->refresh();
+        $this->assertSame('refunded', $order->status);
+        $this->assertSame('10.00', $order->refund_amount);
+        $this->assertSame('revoked', $license->fresh()->status);
+    }
+
+    public function test_payment_for_cancelled_order_is_flagged_and_cancel_state_keeps_license(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $license = $this->issueLicense($plan->id, 'monthly');
+        $order = $license->order;
+        $order->update([
+            'status' => 'cancelled',
+            'polar_order_id' => 'polar-order-late-1',
+            'polar_subscription_id' => 'sub-cancel-state',
+        ]);
+
+        $paid = json_encode([
+            'type' => 'order.paid',
+            'data' => ['id' => 'polar-order-late-1', 'metadata' => ['order_number' => $order->order_number]],
+        ]);
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($paid, 'msg_late_paid_1'), $paid)->assertStatus(202);
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertStringContainsString('refund it if needed', (string) $order->fresh()->notes);
+
+        $license->update(['status' => 'active', 'expires_at' => now()->addMonth()]);
+
+        $canceled = json_encode([
+            'type' => 'subscription.canceled',
+            'data' => ['id' => 'sub-cancel-state', 'current_period_end' => '2027-04-01T00:00:00Z'],
+        ]);
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($canceled, 'msg_sub_canceled_1'), $canceled)->assertStatus(202);
+
+        $this->assertSame('active', $license->fresh()->status);
+        $this->assertSame('2027-04-01', $license->fresh()->expires_at->format('Y-m-d'));
+        $this->assertStringContainsString('cancel at period end', (string) $order->fresh()->notes);
     }
 
     public function test_paid_order_gets_a_working_license(): void

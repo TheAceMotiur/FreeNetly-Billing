@@ -47,6 +47,7 @@
 
                 <p class="w-full px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-faint">System</p>
                 <a href="{{ route('admin.users.index') }}" class="side-link {{ request()->routeIs('admin.users.*') ? 'side-link-active' : '' }}"><x-icon name="users" class="h-4 w-4 shrink-0" /> Users</a>
+                <a href="{{ route('admin.webhooks.index') }}" class="side-link {{ request()->routeIs('admin.webhooks.*') ? 'side-link-active' : '' }}"><x-icon name="bolt" class="h-4 w-4 shrink-0" /> Webhooks</a>
                 <a href="{{ route('admin.settings.edit') }}" class="side-link {{ request()->routeIs('admin.settings.*') ? 'side-link-active' : '' }}"><x-icon name="cog" class="h-4 w-4 shrink-0" /> Settings</a>
             </nav>
 

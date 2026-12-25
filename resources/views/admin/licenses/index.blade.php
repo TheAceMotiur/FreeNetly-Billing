@@ -21,6 +21,12 @@
             <a href="{{ route('admin.licenses.create') }}" class="rounded-lg bg-accent-bg px-4 py-1.5 font-semibold text-on-accent hover:bg-accent-bg-hover">
                 Issue license
             </a>
+            <form method="POST" action="{{ route('admin.licenses.sync-subscriptions') }}" class="inline">
+                @csrf
+                <button type="submit" class="rounded-lg border border-line-strong px-3 py-1.5 font-medium text-body hover:border-accent hover:text-heading" onclick="return confirm('Read every active subscription from Polar and update license end dates?');">
+                    Refresh from Polar
+                </button>
+            </form>
             <a href="{{ route('admin.licenses.export', $query) }}" class="rounded-lg border border-line-strong px-3 py-1.5 font-medium text-body hover:border-accent hover:text-heading">
                 Export CSV
             </a>
@@ -65,6 +71,7 @@
                     <th class="px-4 py-3">Plan</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Expires</th>
+                    <th class="px-4 py-3">Last checked</th>
                     <th class="px-4 py-3">IPs</th>
                     <th class="px-4 py-3"></th>
                 </tr>
@@ -86,13 +93,14 @@
                         <td class="px-4 py-3">{{ $license->plan->name }}</td>
                         <td class="px-4 py-3"><span class="badge capitalize {{ $statusClass }}">{{ $status }}</span></td>
                         <td class="px-4 py-3">{{ $license->expires_at?->format('Y-m-d') ?? 'Lifetime' }}</td>
+                        <td class="px-4 py-3 text-xs text-muted">{{ $license->last_checked_at?->diffForHumans() ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $license->activations_count }}/{{ $license->max_ips }}</td>
                         <td class="px-4 py-3 text-right">
                             <a href="{{ route('admin.licenses.show', $license) }}" class="text-accent hover:underline">View</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-6 text-center text-muted">No licenses found.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-6 text-center text-muted">No licenses found.</td></tr>
                 @endforelse
             </tbody>
         </table>

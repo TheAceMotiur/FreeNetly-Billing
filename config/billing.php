@@ -36,7 +36,8 @@ return [
     |
     | Create an Organization Access Token in Polar for each environment, and a
     | webhook endpoint that points to /webhooks/polar with the events
-    | "order.paid" and "subscription.revoked".
+    | "order.paid", "order.refunded", "refund.updated", "subscription.updated",
+    | "subscription.canceled", "subscription.uncanceled" and "subscription.revoked".
     |
     */
 

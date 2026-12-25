@@ -35,6 +35,10 @@
                     <dt class="text-muted">Server IPs</dt>
                     <dd class="font-medium">{{ $license->activations->count() }} / {{ $license->max_ips }} used</dd>
                 </div>
+                <div>
+                    <dt class="text-muted">Last checked</dt>
+                    <dd class="font-medium">{{ $license->last_checked_at?->format('Y-m-d H:i') ?? 'Not checked yet' }}@if ($license->last_checked_ip) · {{ $license->last_checked_ip }}@endif</dd>
+                </div>
             </dl>
 
             <h2 class="mt-8 text-base font-semibold">Activated server IPs</h2>

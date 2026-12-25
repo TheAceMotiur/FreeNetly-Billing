@@ -52,6 +52,7 @@ class AdminPanelTest extends TestCase
             '/admin/plans/create',
             '/admin/users',
             '/admin/users/create',
+            '/admin/webhooks',
             '/admin/settings',
         ] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
@@ -828,5 +829,78 @@ class AdminPanelTest extends TestCase
         ])->assertSessionHas('error');
 
         $this->assertDatabaseCount('licenses', 0);
+    }
+
+    public function test_admin_can_test_polar_connection_and_run_migrations(): void
+    {
+        $admin = $this->admin();
+
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+            'billing.polar.sandbox.webhook_secret' => 'whsec_c2VjcmV0',
+        ]);
+
+        Http::fakeSequence('sandbox-api.polar.sh/v1/products/*')
+            ->push(['items' => [['id' => 'prod-1']]], 200)
+            ->push(['detail' => 'Invalid token'], 401);
+
+        $this->actingAs($admin)->post(route('admin.settings.test-polar'))
+            ->assertRedirect()
+            ->assertSessionHas('status', fn ($message) => str_contains($message, 'Polar sandbox token works'));
+
+        $this->actingAs($admin)->post(route('admin.settings.test-polar'))
+            ->assertSessionHas('error', fn ($message) => str_contains($message, 'Invalid token'));
+
+        $this->actingAs($admin)->post(route('admin.settings.migrate'))
+            ->assertRedirect(route('admin.settings.edit'))
+            ->assertSessionHas('status', fn ($message) => str_contains($message, 'migrations are done'));
+    }
+
+    public function test_admin_can_sync_all_subscriptions_from_polar(): void
+    {
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $order = Order::create([
+            'order_number' => 'ORD-SYNC-ALL',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Sync User',
+            'customer_email' => 'sync@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'paid',
+            'payment_method' => 'polar_sandbox',
+            'paid_at' => now(),
+            'polar_subscription_id' => 'sub-sync-1',
+        ]);
+        $license = License::create([
+            'order_id' => $order->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-SYNC-AAAA-BBBB-CCCC',
+            'customer_email' => 'sync@example.com',
+            'status' => 'active',
+            'expires_at' => now()->addMonth(),
+            'max_ips' => 5,
+        ]);
+
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+        ]);
+
+        Http::fake([
+            'sandbox-api.polar.sh/v1/subscriptions/sub-sync-1' => Http::response([
+                'id' => 'sub-sync-1',
+                'status' => 'active',
+                'current_period_end' => '2027-06-15T00:00:00Z',
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.licenses.sync-subscriptions'))
+            ->assertRedirect()
+            ->assertSessionHas('status', fn ($message) => str_contains($message, 'Checked: 1') || str_contains($message, 'checked: 1'));
+
+        $this->assertSame('2027-06-15', $license->fresh()->expires_at->format('Y-m-d'));
     }
 }

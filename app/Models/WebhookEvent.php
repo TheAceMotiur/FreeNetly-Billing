@@ -11,6 +11,7 @@ class WebhookEvent extends Model
         'type',
         'payload',
         'processed_at',
+        'error',
     ];
 
     protected function casts(): array

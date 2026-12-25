@@ -30,7 +30,7 @@
             <ul class="mt-1 list-inside list-disc text-muted">
                 <li>URL: <span class="font-mono">{{ route('webhooks.polar') }}</span></li>
                 <li>Format: Raw</li>
-                <li>Events: <span class="font-mono">order.paid</span> and <span class="font-mono">subscription.revoked</span></li>
+                <li>Events: <span class="font-mono">order.paid</span>, <span class="font-mono">order.refunded</span>, <span class="font-mono">refund.updated</span>, <span class="font-mono">subscription.updated</span>, <span class="font-mono">subscription.canceled</span>, <span class="font-mono">subscription.uncanceled</span>, <span class="font-mono">subscription.revoked</span></li>
             </ul>
         </li>
         <li>Open @if (auth()->user()?->is_admin)<a href="{{ route('admin.login') }}" class="text-accent underline">Admin → Settings</a>@else<strong>Admin → Settings</strong>@endif and save:

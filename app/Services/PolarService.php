@@ -387,6 +387,38 @@ class PolarService
         return $data;
     }
 
+    /**
+     * Test the API token for a mode and return basic connection info.
+     *
+     * @return array{mode: string, products: int, webhook_secret: bool}
+     */
+    public function testConnection(?string $mode = null): array
+    {
+        $mode = $mode ?? $this->mode();
+        $polar = $this->config($mode);
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar '.$mode.' access token is not set.');
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->get(rtrim((string) ($polar['api_url'] ?? ''), '/').'/products/?limit=1');
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response, 'Polar connection test failed'));
+        }
+
+        $data = $response->json();
+        $items = is_array($data['items'] ?? null) ? $data['items'] : [];
+
+        return [
+            'mode' => $mode,
+            'products' => count($items),
+            'webhook_secret' => trim((string) ($polar['webhook_secret'] ?? '')) !== '',
+        ];
+    }
+
     private function modeForOrder(Order $order): ?string
     {
         return match ($order->payment_method) {
