@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\License;
+use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\User;
@@ -291,5 +292,94 @@ class AdminPanelTest extends TestCase
         $this->assertSame('', Setting::getValue('polar_sandbox_access_token'));
         $this->assertSame('', Setting::getValue('polar_live_access_token'));
         $this->assertSame('', Setting::getValue('update_token'));
+    }
+
+    public function test_admin_dashboard_orders_licenses_and_users_have_filters_and_export(): void
+    {
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+
+        $paid = Order::create([
+            'order_number' => 'ORD-PAID-1001',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Jane Doe',
+            'customer_email' => 'jane@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'paid',
+            'paid_at' => now(),
+        ]);
+        $pending = Order::create([
+            'order_number' => 'ORD-PEND-2002',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'yearly',
+            'customer_name' => 'Bob Smith',
+            'customer_email' => 'bob@example.com',
+            'amount' => 216,
+            'currency' => 'USD',
+            'status' => 'pending',
+        ]);
+
+        // Dashboard range filter and new report cards.
+        $this->actingAs($admin)->get(route('admin.dashboard', ['range' => '7']))
+            ->assertOk()->assertSee('Last 7 days')->assertSee('Revenue by month')->assertSee('Top plans by revenue');
+
+        // Orders search, status, plan and date filters.
+        $this->actingAs($admin)->get(route('admin.orders.index', ['status' => 'paid', 'q' => 'jane']))
+            ->assertOk()->assertSee($paid->order_number)->assertDontSee($pending->order_number);
+        $this->actingAs($admin)->get(route('admin.orders.index', ['plan_id' => $plan->id, 'from' => now()->subDay()->toDateString()]))
+            ->assertOk()->assertSee($paid->order_number)->assertSee($pending->order_number);
+        $this->actingAs($admin)->get(route('admin.orders.index', ['to' => now()->subYear()->toDateString()]))
+            ->assertOk()->assertDontSee($paid->order_number);
+
+        $export = $this->actingAs($admin)->get(route('admin.orders.export', ['status' => 'paid']));
+        $export->assertOk();
+        $csv = $export->streamedContent();
+        $this->assertStringContainsString('ORD-PAID-1001', $csv);
+        $this->assertStringNotContainsString('ORD-PEND-2002', $csv);
+
+        // License filters and export.
+        $active = License::create([
+            'order_id' => $paid->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-AAAA-BBBB-CCCC-DDDD',
+            'customer_email' => 'jane@example.com',
+            'status' => 'active',
+            'expires_at' => now()->addMonth(),
+            'max_ips' => 5,
+        ]);
+        $revoked = License::create([
+            'order_id' => $pending->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-EEEE-FFFF-GGGG-HHHH',
+            'customer_email' => 'bob@example.com',
+            'status' => 'revoked',
+            'expires_at' => now()->addMonth(),
+            'max_ips' => 5,
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.licenses.index', ['status' => 'revoked']))
+            ->assertOk()->assertSee($revoked->license_key)->assertDontSee($active->license_key);
+        $this->actingAs($admin)->get(route('admin.licenses.index', ['status' => 'active', 'plan_id' => $plan->id, 'q' => 'jane']))
+            ->assertOk()->assertSee($active->license_key)->assertDontSee($revoked->license_key);
+
+        $licenseCsv = $this->actingAs($admin)->get(route('admin.licenses.export', ['status' => 'active']))->streamedContent();
+        $this->assertStringContainsString('FNET-AAAA-BBBB-CCCC-DDDD', $licenseCsv);
+        $this->assertStringNotContainsString('FNET-EEEE-FFFF-GGGG-HHHH', $licenseCsv);
+
+        // User role and search filters, plus last login after admin sign in.
+        $customer = User::factory()->create(['name' => 'Customer One', 'email' => 'customer@example.com', 'is_admin' => false]);
+        $this->actingAs($admin)->get(route('admin.users.index', ['role' => 'admin']))
+            ->assertOk()->assertSee($admin->email)->assertDontSee($customer->email);
+        $this->actingAs($admin)->get(route('admin.users.index', ['q' => 'Customer One']))
+            ->assertOk()->assertSee($customer->email)->assertDontSee($admin->email);
+
+        auth()->logout();
+        $loginAdmin = User::factory()->create(['email' => 'login-admin@example.com', 'password' => 'secret1234', 'is_admin' => true]);
+        $this->assertNull($loginAdmin->last_login_at);
+        $this->post(route('admin.login.submit'), ['email' => 'login-admin@example.com', 'password' => 'secret1234'])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->assertNotNull($loginAdmin->fresh()->last_login_at);
     }
 }

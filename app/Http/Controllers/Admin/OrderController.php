@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Plan;
 use App\Services\BillingService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
@@ -17,14 +20,52 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $status = in_array($status, ['pending', 'paid', 'cancelled'], true) ? $status : null;
 
-        $orders = Order::with(['plan', 'license'])
-            ->when(in_array($status, ['pending', 'paid', 'cancelled'], true), fn ($q) => $q->where('status', $status))
+        $orders = $this->filteredQuery($request, $status)
+            ->with(['plan', 'license'])
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.orders.index', compact('orders', 'status'));
+        $summary = [
+            'count' => $this->filteredQuery($request, $status)->count(),
+            'paid_total' => (float) $this->filteredQuery($request, $status)->where('status', 'paid')->sum('amount'),
+        ];
+
+        $plans = Plan::orderBy('sort_order')->get(['id', 'name']);
+        $filters = $this->filters($request);
+
+        return view('admin.orders.index', compact('orders', 'status', 'summary', 'plans', 'filters'));
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $status = $request->query('status');
+        $status = in_array($status, ['pending', 'paid', 'cancelled'], true) ? $status : null;
+        $query = $this->filteredQuery($request, $status)->with('plan')->latest();
+
+        $filename = 'orders-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Order', 'Customer', 'Email', 'Plan', 'Cycle', 'Amount', 'Status', 'Created']);
+
+            foreach ($query->cursor() as $order) {
+                fputcsv($out, [
+                    $order->order_number,
+                    $this->csvSafe($order->customer_name),
+                    $this->csvSafe($order->customer_email),
+                    $this->csvSafe($order->plan?->name),
+                    $order->billing_cycle,
+                    number_format((float) $order->amount, 2, '.', ''),
+                    $order->status,
+                    $order->created_at?->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function show(Order $order): View
@@ -62,5 +103,45 @@ class OrderController extends Controller
         }
 
         return redirect()->route('admin.orders.show', $order)->with('status', 'Order cancelled.');
+    }
+
+    private function filteredQuery(Request $request, ?string $status): Builder
+    {
+        $filters = $this->filters($request);
+
+        return Order::query()
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($filters['q'] !== '', function ($q) use ($filters) {
+                $q->where(function ($inner) use ($filters) {
+                    $inner->where('order_number', 'like', '%'.$filters['q'].'%')
+                        ->orWhere('customer_email', 'like', '%'.$filters['q'].'%')
+                        ->orWhere('customer_name', 'like', '%'.$filters['q'].'%');
+                });
+            })
+            ->when($filters['plan_id'], fn ($q) => $q->where('plan_id', $filters['plan_id']))
+            ->when($filters['from'], fn ($q) => $q->whereDate('created_at', '>=', $filters['from']))
+            ->when($filters['to'], fn ($q) => $q->whereDate('created_at', '<=', $filters['to']));
+    }
+
+    /**
+     * @return array{q: string, plan_id: int|null, from: string|null, to: string|null}
+     */
+    private function filters(Request $request): array
+    {
+        $date = fn ($value) => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : null;
+
+        return [
+            'q' => trim((string) $request->query('q', '')),
+            'plan_id' => $request->filled('plan_id') && ctype_digit((string) $request->query('plan_id')) ? (int) $request->query('plan_id') : null,
+            'from' => $date($request->query('from')),
+            'to' => $date($request->query('to')),
+        ];
+    }
+
+    private function csvSafe(?string $value): string
+    {
+        $value = (string) $value;
+
+        return $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) ? "'".$value : $value;
     }
 }

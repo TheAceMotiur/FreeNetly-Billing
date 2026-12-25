@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -41,6 +42,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'email' => 'This account is not an admin.',
             ]);
+        }
+
+        if (Schema::hasColumn('users', 'last_login_at')) {
+            $request->user()->forceFill(['last_login_at' => now()])->save();
         }
 
         return redirect()->intended(route('admin.dashboard'));

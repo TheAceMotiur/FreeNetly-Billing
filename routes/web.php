@@ -100,11 +100,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/pay', [AdminOrderController::class, 'markPaid'])->name('orders.pay');
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
 
         Route::get('/licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
+        Route::get('/licenses/export', [AdminLicenseController::class, 'export'])->name('licenses.export');
         Route::get('/licenses/create', [AdminLicenseController::class, 'create'])->name('licenses.create');
         Route::post('/licenses', [AdminLicenseController::class, 'store'])->name('licenses.store');
         Route::get('/licenses/{license}', [AdminLicenseController::class, 'show'])->name('licenses.show');

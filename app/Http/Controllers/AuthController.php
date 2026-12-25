@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -38,6 +39,9 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        if (Schema::hasColumn('users', 'last_login_at')) {
+            $request->user()->forceFill(['last_login_at' => now()])->save();
+        }
 
         return redirect()->intended($this->homeRedirect(Auth::user())->getTargetUrl());
     }
@@ -68,6 +72,9 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        if (Schema::hasColumn('users', 'last_login_at')) {
+            $user->forceFill(['last_login_at' => now()])->save();
+        }
 
         return redirect()->route('account.index')->with('status', 'Your account is ready.');
     }

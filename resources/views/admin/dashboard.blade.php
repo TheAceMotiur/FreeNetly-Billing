@@ -17,6 +17,14 @@
         </div>
     </div>
 
+    <div class="mt-5 flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-muted">Report range:</span>
+        @foreach ($ranges as $key => $label)
+            <a href="{{ route('admin.dashboard', ['range' => $key]) }}"
+               class="rounded-lg px-3 py-1.5 {{ $range === $key ? 'bg-chip text-heading' : 'text-muted hover:text-heading' }}">{{ $label }}</a>
+        @endforeach
+    </div>
+
     @if ($stats['pending_orders'] > 0 || $stats['expiring_soon'] > 0 || $stats['open_tickets'] > 0)
         <div class="mt-6 flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
             <x-icon name="exclamation-triangle" class="mt-0.5 h-5 w-5 shrink-0 text-warning" />
@@ -40,9 +48,9 @@
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="stat-card">
             <div>
-                <p class="text-sm text-muted">Revenue (paid)</p>
+                <p class="text-sm text-muted">Revenue ({{ $rangeLabel }})</p>
                 <p class="mt-1.5 text-2xl font-bold text-heading">${{ number_format((float) $stats['revenue'], 2) }}</p>
-                <p class="mt-1 text-xs text-faint">{{ $stats['paid_orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $stats['paid_orders']) }}</p>
+                <p class="mt-1 text-xs text-faint">{{ $stats['paid_orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $stats['paid_orders']) }} in range</p>
             </div>
             <span class="icon-tile"><x-icon name="chart-bar" class="h-5 w-5" /></span>
         </div>
@@ -70,7 +78,7 @@
             <div>
                 <p class="text-sm text-muted">Customer accounts</p>
                 <p class="mt-1.5 text-2xl font-bold text-heading">{{ $stats['customers'] }}</p>
-                <p class="mt-1 text-xs text-faint">Normal users who can log in</p>
+                <p class="mt-1 text-xs text-faint">{{ $stats['new_customers'] }} new in {{ strtolower($rangeLabel) }}</p>
             </div>
             <span class="icon-tile"><x-icon name="users" class="h-5 w-5" /></span>
         </div>
@@ -104,6 +112,45 @@
                 </p>
             </div>
             <span class="icon-tile"><x-icon name="credit-card" class="h-5 w-5" /></span>
+        </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="card p-5">
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-heading"><x-icon name="chart-bar" class="h-5 w-5 text-accent" /> Revenue by month</h2>
+            <p class="mt-1 text-xs text-faint">Paid orders in the last 6 months.</p>
+            <div class="mt-4 space-y-3">
+                @foreach ($monthlyRevenue as $month)
+                    <div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-muted">{{ $month['label'] }}</span>
+                            <span class="font-medium text-body-strong">${{ number_format($month['total'], 2) }}</span>
+                        </div>
+                        <div class="mt-1 h-2 overflow-hidden rounded-full bg-chip">
+                            <div class="h-full rounded-full bg-accent" style="width: {{ $month['total'] > 0 ? max(2, round($month['total'] / $maxMonthly * 100)) : 0 }}%"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        <div class="card p-5">
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-heading"><x-icon name="tag" class="h-5 w-5 text-accent" /> Top plans by revenue</h2>
+            <p class="mt-1 text-xs text-faint">{{ $rangeLabel }}.</p>
+            @if ($topPlans->isEmpty())
+                <p class="mt-4 text-sm text-muted">No paid orders in this range.</p>
+            @else
+                <div class="mt-4 divide-y divide-line text-sm">
+                    @foreach ($topPlans as $row)
+                        <div class="flex items-center justify-between gap-3 py-2.5">
+                            <div>
+                                <p class="font-medium text-body-strong">{{ $row['name'] }}</p>
+                                <p class="text-xs text-faint">{{ $row['orders'] }} paid {{ \Illuminate\Support\Str::plural('order', $row['orders']) }}</p>
+                            </div>
+                            <span class="font-semibold text-body-strong">${{ number_format($row['total'], 2) }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 

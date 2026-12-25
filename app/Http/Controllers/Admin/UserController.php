@@ -13,11 +13,33 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::orderByDesc('is_admin')->orderBy('name')->paginate(20);
+        $search = trim((string) $request->query('q', ''));
+        $role = $request->query('role');
+        $role = in_array($role, ['admin', 'user'], true) ? $role : null;
 
-        return view('admin.users.index', compact('users'));
+        $users = User::query()
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($inner) use ($search) {
+                    $inner->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('email', 'like', '%'.$search.'%');
+                });
+            })
+            ->when($role === 'admin', fn ($q) => $q->where('is_admin', true))
+            ->when($role === 'user', fn ($q) => $q->where('is_admin', false))
+            ->orderByDesc('is_admin')
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
+        $counts = [
+            'all' => User::count(),
+            'admin' => User::where('is_admin', true)->count(),
+            'user' => User::where('is_admin', false)->count(),
+        ];
+
+        return view('admin.users.index', compact('users', 'search', 'role', 'counts'));
     }
 
     public function create(): View
