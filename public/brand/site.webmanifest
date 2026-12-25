@@ -4,8 +4,8 @@
     "description": "Web control panel for Debian and Ubuntu servers.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#f4f8ff",
-    "theme_color": "#068fff",
+    "background_color": "#050505",
+    "theme_color": "#050505",
     "icons": [
         {
             "src": "/brand/icon-192.png",

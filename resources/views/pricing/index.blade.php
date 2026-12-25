@@ -73,9 +73,9 @@
         <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             @foreach ($plans as $plan)
                 @php $isPaid = (float) $plan->price_monthly > 0 || (float) $plan->price_yearly > 0 || $plan->price_lifetime !== null; @endphp
-                <div id="plan-{{ $plan->slug }}" class="card card-hover relative flex scroll-mt-24 flex-col overflow-hidden p-6 {{ $isPaid ? 'border-accent/30' : '' }}">
+                <div id="plan-{{ $plan->slug }}" class="card card-hover relative flex scroll-mt-24 flex-col overflow-hidden p-6 {{ $isPaid ? 'border-line-strong' : '' }}">
                     @if ($isPaid)
-                        <span class="absolute right-5 top-5 rounded-full bg-accent-bg/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent">Pro plan</span>
+                        <span class="absolute right-5 top-5 rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent">Pro plan</span>
                     @endif
                     <span class="icon-tile"><x-icon :name="$isPaid ? 'bolt' : 'server-stack'" class="h-5 w-5" /></span>
                     <h2 class="mt-4 text-xl font-semibold text-heading">{{ $plan->name }}</h2>
@@ -97,7 +97,7 @@
                                     : 0;
                             @endphp
                             <a href="{{ route('checkout.create', ['plan' => $plan->slug, 'cycle' => 'yearly']) }}"
-                               class="flex items-baseline justify-between rounded-xl border border-accent/40 bg-accent-bg/5 px-4 py-3 transition hover:border-accent hover:bg-accent-bg-hover/10">
+                               class="flex items-baseline justify-between rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 transition hover:border-accent hover:bg-accent/10">
                                 <span class="inline-flex items-center gap-2 text-sm text-body-strong">Yearly @if ($yearlyDiscount > 0)<span class="rounded-full bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Save {{ $yearlyDiscount }}%</span>@endif</span>
                                 <span class="text-lg font-semibold text-heading">${{ number_format((float) $plan->price_yearly, 2) }}<span class="text-xs font-normal text-muted">/yr</span></span>
                             </a>
@@ -113,7 +113,7 @@
 
                         @if ($plan->price_lifetime !== null)
                             <a href="{{ route('checkout.create', ['plan' => $plan->slug, 'cycle' => 'lifetime']) }}"
-                               class="flex items-baseline justify-between rounded-xl border border-accent/40 bg-accent-bg/10 px-4 py-3 transition hover:border-accent">
+                               class="flex items-baseline justify-between rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 transition hover:border-accent hover:bg-accent/10">
                                 <span class="text-sm text-accent">Lifetime</span>
                                 <span class="text-lg font-semibold text-heading">${{ number_format((float) $plan->price_lifetime, 2) }}<span class="text-xs font-normal text-muted"> once</span></span>
                             </a>

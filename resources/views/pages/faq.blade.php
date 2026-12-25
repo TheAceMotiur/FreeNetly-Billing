@@ -165,7 +165,7 @@
         </div>
     </section>
 
-    <div class="card mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4 border-accent/20 bg-accent-bg/5 p-5 text-sm text-body">
+    <div class="card mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4 p-5 text-sm text-body">
         <p class="flex items-start gap-2">
             <x-icon name="lifebuoy" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <span>Need more detail? Read the <a href="{{ route('docs.show', 'activation') }}" class="link">activation guide</a>, the <a href="{{ route('docs.show', 'install') }}" class="link">install guide</a>, or <a href="{{ route('contact') }}" class="link">contact support</a>.</span>

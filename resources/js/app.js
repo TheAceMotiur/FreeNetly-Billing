@@ -7,7 +7,7 @@ function syncTheme(theme) {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-        meta.setAttribute('content', dark ? '#050b17' : '#f4f8ff');
+        meta.setAttribute('content', dark ? '#050505' : '#fcfcfc');
     }
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {

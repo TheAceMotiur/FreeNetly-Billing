@@ -58,7 +58,7 @@
             </p>
             <h1 class="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-heading sm:text-5xl lg:text-[3.4rem]">
                 A modern web control panel for your
-                <span class="bg-gradient-to-r from-[#068fff] via-[#2f9bff] to-[#9b50d7] bg-clip-text text-transparent">Debian and Ubuntu servers.</span>
+                <span class="text-heading">Debian and Ubuntu servers.</span>
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
                 FreeNetly brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one clean dashboard. Choose a plan, activate your license on your server IP, and change the IP yourself whenever you move servers.
@@ -85,7 +85,7 @@
         </div>
 
         <div class="relative min-w-0">
-            <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-accent-bg/20 via-[#9b50d7]/10 to-transparent blur-2xl"></div>
+            <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-accent/10 via-transparent to-transparent blur-2xl"></div>
             <div class="card overflow-hidden p-0">
                 <div class="flex items-center gap-2 border-b border-line bg-surface-deep/70 px-4 py-3 text-xs text-muted">
                     <span class="h-2.5 w-2.5 rounded-full bg-danger"></span>
@@ -211,22 +211,22 @@ Content-Type: application/json
         </div>
         <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <li class="card card-hover relative p-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">1</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">1</span>
                 <p class="mt-4 font-semibold text-heading">Choose a plan</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted">Start with Free for one server, or pick Pro for five server IPs and API access.</p>
             </li>
             <li class="card card-hover relative p-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">2</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">2</span>
                 <p class="mt-4 font-semibold text-heading">Complete checkout</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted">Enter your name and email, then finish payment on the secure Polar checkout page.</p>
             </li>
             <li class="card card-hover relative p-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">3</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">3</span>
                 <p class="mt-4 font-semibold text-heading">Receive your key</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted">Your license key is shown on the order page. Keep the key and your email in a safe place.</p>
             </li>
             <li class="card card-hover relative p-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">4</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">4</span>
                 <p class="mt-4 font-semibold text-heading">Activate and go live</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted">Enter the key in your FreeNetly panel. It binds to your server IP and is ready to use.</p>
             </li>
@@ -330,8 +330,8 @@ Content-Type: application/json
     </section>
 
     {{-- CTA --}}
-    <section class="relative mt-20 overflow-hidden rounded-3xl border border-accent/20 bg-gradient-to-br from-accent-bg/15 via-[#9b50d7]/10 to-transparent p-8 text-center sm:p-12">
-        <div class="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-accent-bg/20 blur-3xl"></div>
+    <section class="relative mt-20 overflow-hidden rounded-[24px] border border-line bg-surface p-8 text-center sm:p-12">
+        <div class="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-accent/10 blur-3xl"></div>
         <div class="relative">
             <span class="icon-tile mx-auto"><x-icon name="sparkles" class="h-5 w-5" /></span>
             <h2 class="mt-5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">Ready to launch FreeNetly?</h2>

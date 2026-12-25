@@ -29,7 +29,7 @@
     <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[240px_1fr]">
         <aside>
             <div class="card flex items-center gap-3 p-4">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">
                     {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                 </span>
                 <div class="min-w-0">

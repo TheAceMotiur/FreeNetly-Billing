@@ -1,27 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 44" width="208" height="44" role="img" aria-label="FreeNetly">
-  <defs>
-    <linearGradient id="g" x1="4" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#068FFF" />
-      <stop offset="1" stop-color="#8A3FE0" />
-    </linearGradient>
-    <linearGradient id="gloss" x1="22" y1="0" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff" stop-opacity=".16" />
-      <stop offset="1" stop-color="#fff" stop-opacity="0" />
-    </linearGradient>
-    <linearGradient id="bolt" x1="36" y1="15" x2="29" y2="39" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFE98A" />
-      <stop offset="1" stop-color="#FFAE1A" />
-    </linearGradient>
-  </defs>
-  <rect width="44" height="44" rx="10.5" fill="url(#g)" />
-  <rect width="44" height="44" rx="10.5" fill="url(#gloss)" />
-  <rect x=".5" y=".5" width="43" height="43" rx="10" fill="none" stroke="#fff" stroke-opacity=".28" />
+  <rect width="44" height="44" rx="11" fill="#050505" />
+  <rect x=".5" y=".5" width="43" height="43" rx="10.5" fill="none" stroke="#fff" stroke-opacity=".18" />
   <g fill="#fff">
-    <rect x="9.6" y="9" width="6.2" height="26.1" rx="2.4" />
-    <rect x="9.6" y="9" width="21.3" height="6.2" rx="3.1" />
-    <rect x="9.6" y="18.9" width="15.5" height="6.2" rx="3.1" />
+    <rect x="10.3" y="9.6" width="5.5" height="24.8" rx="1.7" />
+    <rect x="10.3" y="9.6" width="20.6" height="5.5" rx="2.75" />
+    <rect x="10.3" y="19.3" width="15.1" height="5.5" rx="2.75" />
   </g>
-  <path d="M35.8 15.5 25.8 28.5h5.8l-3.1 10.3L40 25.8h-6.2z" fill="url(#bolt)" />
-  <text x="56" y="23" fill="#002c49" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3">FreeNetly</text>
-  <text x="56.5" y="37" fill="#0575d6" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="2.2">WEB CONTROL PANEL</text>
+  <path d="M35.1 15.8 25.4 28.5h5.5l-3.1 9.6 11.3-12.6h-6.2z" fill="#FF6B35" />
+  <text x="56" y="23" fill="#050505" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3">FreeNetly</text>
+  <text x="56.5" y="37" fill="#636363" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="500" letter-spacing="2.2">WEB CONTROL PANEL</text>
 </svg>

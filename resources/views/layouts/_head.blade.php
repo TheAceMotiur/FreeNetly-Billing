@@ -25,7 +25,7 @@
 <meta name="robots" content="{{ $seoRobots }}">
 <meta name="author" content="FreeNetly">
 <meta name="application-name" content="FreeNetly">
-<meta name="theme-color" content="#f4f8ff">
+<meta name="theme-color" content="#fcfcfc">
 <link rel="canonical" href="{{ $seoCanonical }}">
 
 <meta property="og:type" content="{{ $seoType }}">
@@ -62,14 +62,14 @@
         root.style.colorScheme = dark ? 'dark' : 'light';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute('content', dark ? '#050b17' : '#f4f8ff');
+            meta.setAttribute('content', dark ? '#050505' : '#fcfcfc');
         }
     })();
 </script>
-<link rel="icon" type="image/svg+xml" href="{{ asset('brand/favicon.svg') }}?v=2">
-<link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" href="{{ asset('brand/favicon-32.png') }}?v=2" sizes="32x32">
-<link rel="icon" type="image/png" href="{{ asset('brand/favicon-16.png') }}?v=2" sizes="16x16">
-<link rel="apple-touch-icon" href="{{ asset('brand/apple-touch-icon.png') }}?v=2" sizes="180x180">
+<link rel="icon" type="image/svg+xml" href="{{ asset('brand/favicon.svg') }}?v=3">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v=3" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="{{ asset('brand/favicon-32.png') }}?v=3" sizes="32x32">
+<link rel="icon" type="image/png" href="{{ asset('brand/favicon-16.png') }}?v=3" sizes="16x16">
+<link rel="apple-touch-icon" href="{{ asset('brand/apple-touch-icon.png') }}?v=3" sizes="180x180">
 <link rel="manifest" href="{{ asset('brand/site.webmanifest') }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])

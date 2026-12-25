@@ -20,6 +20,7 @@
                     <a href="{{ route('faq') }}" class="side-link {{ request()->routeIs('faq') ? 'side-link-active' : '' }}"><x-icon name="question-mark-circle" class="h-4 w-4 shrink-0" /> Full FAQ</a>
                 </nav>
 
+                <div class="lg:hidden">
                 <p class="mt-4 flex items-center gap-2 border-t border-line pt-4 text-xs font-semibold uppercase tracking-wider text-muted">
                     <x-icon name="squares" class="h-4 w-4 text-accent" /> FreeNetly
                 </p>
@@ -34,6 +35,7 @@
                 <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-deep px-3 py-2">
                     <span class="text-xs font-medium text-muted">Appearance</span>
                     <x-theme-toggle />
+                </div>
                 </div>
             </div>
         </aside>

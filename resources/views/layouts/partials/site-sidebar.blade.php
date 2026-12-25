@@ -9,7 +9,7 @@
     ];
 @endphp
 
-<aside id="site-sidebar" data-sidebar class="site-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col border-r border-line bg-surface lg:w-64" aria-label="Site navigation">
+<aside id="site-sidebar" data-sidebar class="site-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[88vw] flex-col border-r border-line bg-surface lg:hidden" aria-label="Site navigation">
     <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
         <a href="{{ route('home') }}" class="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
             <x-logo />
@@ -74,4 +74,4 @@
     </div>
 </aside>
 
-<div data-sidebar-backdrop class="sidebar-backdrop fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm lg:hidden" aria-hidden="true"></div>
+<div data-sidebar-backdrop class="sidebar-backdrop fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" aria-hidden="true"></div>
