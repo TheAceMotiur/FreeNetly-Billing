@@ -14,6 +14,9 @@
                 <a href="{{ route('docs.index') }}" class="nav-link"><x-icon name="book-open" class="h-4 w-4" /> Docs</a>
                 <a href="{{ route('faq') }}" class="nav-link"><x-icon name="question-mark-circle" class="h-4 w-4" /> FAQ</a>
                 <a href="{{ route('licenses.index') }}" class="nav-link"><x-icon name="key" class="h-4 w-4" /> License lookup</a>
+                @if (auth()->user()->is_admin)
+                    <a href="{{ route('admin.dashboard') }}" class="nav-link"><x-icon name="shield-check" class="h-4 w-4" /> Admin</a>
+                @endif
                 <x-theme-toggle />
                 <span class="ml-1 inline-flex items-center gap-2 rounded-full border border-line bg-chip px-3 py-1.5 text-xs font-medium text-body-strong">
                     <x-icon name="user-circle" class="h-4 w-4 text-accent" />

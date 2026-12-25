@@ -19,6 +19,9 @@
                 <x-theme-toggle />
                 <span class="mx-1 hidden h-5 w-px bg-line sm:block"></span>
                 @auth
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="nav-link"><x-icon name="shield-check" class="h-4 w-4" /> Admin</a>
+                    @endif
                     <a href="{{ route('account.index') }}" class="btn btn-secondary btn-sm"><x-icon name="user-circle" class="h-4 w-4" /> My account</a>
                 @else
                     <a href="{{ route('login') }}" class="nav-link {{ request()->routeIs('login') ? 'nav-link-active' : '' }}"><x-icon name="user" class="h-4 w-4" /> Log in</a>
