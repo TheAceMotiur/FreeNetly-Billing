@@ -289,16 +289,29 @@
         transition: opacity 0.25s ease;
     }
 
-    body.sidebar-open {
-        overflow: hidden;
+    @media (min-width: 1024px) {
+        .site-sidebar {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+        }
     }
 
-    .sidebar-open .site-sidebar {
-        transform: translateX(0);
-    }
+    @media (max-width: 1023.98px) {
+        body.sidebar-open {
+            overflow: hidden;
+        }
 
-    .sidebar-open .sidebar-backdrop {
-        opacity: 1;
-        pointer-events: auto;
+        .sidebar-open .site-sidebar {
+            transform: translateX(0);
+        }
+
+        .sidebar-open .sidebar-backdrop {
+            opacity: 1;
+            pointer-events: auto;
+        }
     }
 }
