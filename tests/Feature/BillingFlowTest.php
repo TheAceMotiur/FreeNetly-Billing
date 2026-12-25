@@ -355,6 +355,172 @@ class BillingFlowTest extends TestCase
         $this->assertSame('revoked', $license->fresh()->status);
     }
 
+    public function test_customer_can_switch_between_monthly_and_yearly(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $plan->update([
+            'polar_product_monthly' => '11111111-1111-4111-8111-111111111111',
+            'polar_product_yearly' => '22222222-2222-4222-8222-222222222222',
+        ]);
+
+        $license = $this->issueLicense($plan->id, 'monthly');
+        $order = $license->order;
+        $order->update(['polar_subscription_id' => '44444444-4444-4444-8444-444444444444']);
+
+        $yearEnd = now()->addYear()->startOfSecond();
+        $monthEnd = now()->addMonth()->startOfSecond();
+
+        Http::fake([
+            'sandbox-api.polar.sh/v1/subscriptions/*' => function ($request) use ($yearEnd, $monthEnd) {
+                $yearly = $request['product_id'] === '22222222-2222-4222-8222-222222222222';
+
+                return Http::response([
+                    'id' => '44444444-4444-4444-8444-444444444444',
+                    'product_id' => $request['product_id'],
+                    'status' => 'active',
+                    'current_period_end' => ($yearly ? $yearEnd : $monthEnd)->toIso8601String(),
+                ], 200);
+            },
+        ]);
+
+        // Wrong email cannot switch the cycle.
+        $this->post(route('licenses.switch-cycle'), [
+            'license_key' => $license->license_key,
+            'customer_email' => 'someone@example.com',
+            'cycle' => 'yearly',
+        ])->assertRedirect(route('licenses.index'));
+        Http::assertNothingSent();
+        $this->assertSame('monthly', $order->fresh()->billing_cycle);
+
+        // The owner switches monthly -> yearly.
+        $this->post(route('licenses.switch-cycle'), [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+            'cycle' => 'yearly',
+        ])->assertRedirect(route('licenses.view', [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+        ]))->assertSessionHas('status', fn ($m) => str_contains($m, 'Yearly'));
+
+        $this->assertSame('yearly', $order->fresh()->billing_cycle);
+        $this->assertSame($yearEnd->toDateTimeString(), $license->fresh()->expires_at->toDateTimeString());
+
+        Http::assertSent(function ($request) {
+            return $request->method() === 'PATCH'
+                && $request->url() === 'https://sandbox-api.polar.sh/v1/subscriptions/44444444-4444-4444-8444-444444444444'
+                && $request['product_id'] === '22222222-2222-4222-8222-222222222222'
+                && $request['proration_behavior'] === 'invoice';
+        });
+
+        // The license page now offers the switch back to monthly.
+        $this->get(route('licenses.view', [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+        ]))->assertOk()->assertSee('Change billing cycle')->assertSee('Switch to Monthly');
+
+        // A renewal after the switch adds one year, not one month.
+        $renewal = json_encode([
+            'type' => 'order.paid',
+            'data' => [
+                'id' => '66666666-6666-4666-8666-666666666666',
+                'metadata' => ['order_number' => $order->order_number],
+                'subscription' => ['id' => '44444444-4444-4444-8444-444444444444'],
+            ],
+        ]);
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($renewal, 'msg_renewal_yearly'), $renewal)->assertStatus(202);
+        $this->assertSame($yearEnd->copy()->addYear()->toDateTimeString(), $license->fresh()->expires_at->toDateTimeString());
+
+        // Downgrade yearly -> monthly.
+
+        $this->post(route('licenses.switch-cycle'), [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+            'cycle' => 'monthly',
+        ])->assertRedirect(route('licenses.view', [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+        ]));
+
+        $this->assertSame('monthly', $order->fresh()->billing_cycle);
+        $this->assertSame($monthEnd->toDateTimeString(), $license->fresh()->expires_at->toDateTimeString());
+    }
+
+    public function test_cycle_switch_is_not_offered_without_a_polar_subscription(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $plan->update([
+            'polar_product_monthly' => '11111111-1111-4111-8111-111111111111',
+            'polar_product_yearly' => '22222222-2222-4222-8222-222222222222',
+        ]);
+
+        $license = $this->issueLicense($plan->id, 'monthly');
+
+        $this->assertNull($license->fresh()->switchCycleTarget());
+
+        $this->get(route('licenses.view', [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+        ]))->assertOk()->assertDontSee('Change billing cycle');
+
+        Http::fake();
+
+        $this->post(route('licenses.switch-cycle'), [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+            'cycle' => 'yearly',
+        ])->assertSessionHas('error');
+
+        Http::assertNothingSent();
+        $this->assertSame('monthly', $license->order->fresh()->billing_cycle);
+    }
+
+    public function test_subscription_updated_webhook_applies_a_cycle_change(): void
+    {
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $plan->update([
+            'polar_product_monthly' => '11111111-1111-4111-8111-111111111111',
+            'polar_product_yearly' => '22222222-2222-4222-8222-222222222222',
+        ]);
+
+        $license = $this->issueLicense($plan->id, 'monthly');
+        $order = $license->order;
+        $order->update(['polar_subscription_id' => '44444444-4444-4444-8444-444444444444']);
+
+        $periodEnd = now()->addYear()->startOfSecond();
+
+        $updated = json_encode([
+            'type' => 'subscription.updated',
+            'data' => [
+                'id' => '44444444-4444-4444-8444-444444444444',
+                'product_id' => '22222222-2222-4222-8222-222222222222',
+                'status' => 'active',
+                'current_period_end' => $periodEnd->toIso8601String(),
+            ],
+        ]);
+
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($updated, 'msg_sub_updated_1'), $updated)->assertStatus(202);
+
+        $this->assertSame('yearly', $order->fresh()->billing_cycle);
+        $this->assertSame($periodEnd->toDateTimeString(), $license->fresh()->expires_at->toDateTimeString());
+
+        // A later renewal event with the same product keeps the license valid and
+        // does not change the cycle back.
+        $renewal = json_encode([
+            'type' => 'subscription.updated',
+            'data' => [
+                'id' => '44444444-4444-4444-8444-444444444444',
+                'product_id' => '22222222-2222-4222-8222-222222222222',
+                'status' => 'active',
+                'current_period_end' => $periodEnd->copy()->addYear()->toIso8601String(),
+            ],
+        ]);
+
+        $this->call('POST', '/webhooks/polar', [], [], [], $this->polarHeaders($renewal, 'msg_sub_updated_2'), $renewal)->assertStatus(202);
+
+        $this->assertSame('yearly', $order->fresh()->billing_cycle);
+        $this->assertSame($periodEnd->toDateTimeString(), $license->fresh()->expires_at->toDateTimeString());
+    }
+
     private function polarHeaders(string $payload, string $webhookId): array
     {
         $timestamp = (string) time();

@@ -74,6 +74,26 @@ class Plan extends Model
         return $id !== null && trim($id) !== '' ? trim($id) : null;
     }
 
+    /**
+     * Find the billing cycle that uses this Polar product ID.
+     */
+    public function cycleForPolarProduct(string $productId): ?string
+    {
+        $productId = trim($productId);
+
+        if ($productId === '') {
+            return null;
+        }
+
+        foreach (self::CYCLES as $cycle) {
+            if ($this->polarProductFor($cycle) === $productId) {
+                return $cycle;
+            }
+        }
+
+        return null;
+    }
+
     public function supportsCycle(string $cycle): bool
     {
         return in_array($cycle, self::CYCLES, true) && $this->priceFor($cycle) !== null;

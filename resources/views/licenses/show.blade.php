@@ -7,6 +7,20 @@
     <div class="mx-auto max-w-2xl">
         <a href="{{ route('licenses.index') }}" class="text-sm text-muted hover:text-heading">← Look up another license</a>
 
+        @if (session('status'))
+            <div class="alert-success mt-4">
+                <x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{{ session('status') }}</span>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert-error mt-4">
+                <x-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
         <div class="mt-4 rounded-xl border border-line bg-surface p-6">
             <p class="text-sm text-muted">License key</p>
             <p class="mt-1 select-all font-mono text-2xl font-bold tracking-wider">{{ $license->license_key }}</p>
@@ -29,6 +43,32 @@
                     <dd class="font-medium">{{ $license->activations->count() }} / {{ $license->max_ips }} used</dd>
                 </div>
             </dl>
+
+            @if ($license->order && $license->isUsable())
+                @php
+                    $targetCycle = $license->switchCycleTarget();
+                    $targetPrice = $targetCycle ? $license->plan->priceFor($targetCycle) : null;
+                @endphp
+                @if ($targetCycle && $targetPrice !== null)
+                    <div class="mt-8 rounded-lg border border-line bg-surface-deep p-4">
+                        <h2 class="text-base font-semibold text-heading">Change billing cycle</h2>
+                        <p class="mt-1 text-sm text-muted">
+                            Switch from {{ \App\Models\Plan::cycleLabel($license->order->billing_cycle) }} to {{ \App\Models\Plan::cycleLabel($targetCycle) }}.
+                            Polar applies the change now, charges or credits the prorated difference, and starts a new billing period.
+                        </p>
+                        <form method="POST" action="{{ route('licenses.switch-cycle') }}" class="mt-3">
+                            @csrf
+                            <input type="hidden" name="license_key" value="{{ $license->license_key }}">
+                            <input type="hidden" name="customer_email" value="{{ $license->customer_email }}">
+                            <input type="hidden" name="cycle" value="{{ $targetCycle }}">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <x-icon name="arrows-right-left" class="h-4 w-4" />
+                                Switch to {{ \App\Models\Plan::cycleLabel($targetCycle) }} — ${{ number_format((float) $targetPrice, 2) }} per {{ $targetCycle === 'yearly' ? 'year' : 'month' }}
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            @endif
 
             <h2 class="mt-8 text-base font-semibold">Activated server IPs</h2>
             @if ($license->activations->isEmpty())

@@ -56,6 +56,7 @@ Route::get('/licenses', [LicenseLookupController::class, 'index'])->name('licens
 Route::get('/licenses/view', [LicenseLookupController::class, 'view'])->name('licenses.view');
 Route::post('/licenses', [LicenseLookupController::class, 'show'])->name('licenses.show');
 Route::post('/licenses/change-ip', [LicenseLookupController::class, 'changeIp'])->name('licenses.change-ip');
+Route::post('/licenses/switch-cycle', [LicenseLookupController::class, 'switchCycle'])->name('licenses.switch-cycle');
 
 Route::post('/webhooks/polar', [PolarWebhookController::class, 'handle'])->name('webhooks.polar');
 

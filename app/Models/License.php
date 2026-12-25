@@ -50,4 +50,42 @@ class License extends Model
     {
         return $this->status === 'active' && ! $this->isExpired();
     }
+
+    public function billingCycle(): string
+    {
+        return $this->order?->billing_cycle ?? 'monthly';
+    }
+
+    /**
+     * The cycle this license can switch to (monthly <-> yearly), or null when
+     * a switch is not possible. Switching needs a paid Polar subscription and
+     * a Polar product for both cycles.
+     */
+    public function switchCycleTarget(): ?string
+    {
+        $cycle = $this->billingCycle();
+
+        if (! in_array($cycle, ['monthly', 'yearly'], true) || ! $this->isUsable()) {
+            return null;
+        }
+
+        $order = $this->order;
+
+        if (! $order || $order->status !== 'paid' || ! is_string($order->polar_subscription_id) || trim($order->polar_subscription_id) === '') {
+            return null;
+        }
+
+        $plan = $this->plan;
+        $target = $cycle === 'monthly' ? 'yearly' : 'monthly';
+
+        if (! $plan || ! $plan->supportsCycle($target)) {
+            return null;
+        }
+
+        if ($plan->polarProductFor($cycle) === null || $plan->polarProductFor($target) === null) {
+            return null;
+        }
+
+        return $target;
+    }
 }

@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Plan;
 use App\Services\LicenseService;
+use App\Services\PolarService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use RuntimeException;
 
 class LicenseLookupController extends Controller
 {
-    public function __construct(private LicenseService $licenses) {}
+    public function __construct(
+        private LicenseService $licenses,
+        private PolarService $polar,
+    ) {}
 
     public function index(): View
     {
@@ -88,6 +95,57 @@ class LicenseLookupController extends Controller
             'license_key' => $license->license_key,
             'customer_email' => $license->customer_email,
         ])->with('status', 'Server IP changed to '.$data['new_ip'].'.');
+    }
+
+    /**
+     * Switch a license between monthly and yearly. Polar changes the
+     * subscription product and invoices the prorated difference now.
+     */
+    public function switchCycle(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'license_key' => ['required', 'string', 'max:64'],
+            'customer_email' => ['required', 'email', 'max:190'],
+            'cycle' => ['required', 'in:monthly,yearly'],
+        ]);
+
+        $license = $this->findOwnedLicense($data['license_key'], $data['customer_email']);
+
+        if (! $license) {
+            return redirect()->route('licenses.index')->with('error', 'No license matches this key and email.');
+        }
+
+        $license->load('plan', 'order');
+        $target = $data['cycle'];
+
+        if ($license->switchCycleTarget() !== $target) {
+            return back()->with('error', 'This license cannot switch to '.Plan::cycleLabel($target).' now. Only active monthly and yearly subscriptions can switch.');
+        }
+
+        if (! $this->polar->isConfigured()) {
+            return back()->with('error', 'Polar is not configured yet. Contact support.');
+        }
+
+        $order = $license->order;
+        $productId = $license->plan->polarProductFor($target);
+
+        try {
+            $subscription = $this->polar->updateSubscriptionProduct((string) $order->polar_subscription_id, (string) $productId);
+        } catch (RuntimeException $e) {
+            return back()->with('error', 'Could not change the billing cycle: '.$e->getMessage());
+        }
+
+        $end = $subscription['current_period_end'] ?? null;
+        $expiresAt = is_string($end) && trim($end) !== '' ? Carbon::parse($end) : null;
+
+        $this->licenses->applyCycleChange($license, $target, $expiresAt);
+
+        $label = Plan::cycleLabel($target);
+
+        return redirect()->route('licenses.view', [
+            'license_key' => $license->license_key,
+            'customer_email' => $license->customer_email,
+        ])->with('status', 'Billing cycle changed to '.$label.'. Polar charged or credited the prorated difference and started a new billing period.');
     }
 
     private function findOwnedLicense(string $key, string $email): ?\App\Models\License

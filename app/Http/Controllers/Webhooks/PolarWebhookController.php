@@ -60,6 +60,7 @@ class PolarWebhookController extends Controller
         try {
             match ($event['type']) {
                 'order.paid' => $this->handleOrderPaid($event['data'] ?? []),
+                'subscription.updated' => $this->handleSubscriptionUpdated($event['data'] ?? []),
                 'subscription.revoked' => $this->handleSubscriptionRevoked($event['data'] ?? []),
                 default => null,
             };
@@ -125,6 +126,42 @@ class PolarWebhookController extends Controller
 
         if ($order->isPending()) {
             $this->billing->markPaid($order, $notes);
+        }
+    }
+
+    /**
+     * Apply a subscription product change (monthly <-> yearly) to the license.
+     * Renewals repeat the same product ID, so they are skipped here and stay
+     * handled by order.paid.
+     */
+    private function handleSubscriptionUpdated(array $data): void
+    {
+        $subscriptionId = $data['id'] ?? null;
+        $productId = $data['product_id'] ?? null;
+
+        if (! is_string($subscriptionId) || $subscriptionId === '' || ! is_string($productId) || $productId === '') {
+            return;
+        }
+
+        $orders = Order::with(['plan', 'license'])->where('polar_subscription_id', $subscriptionId)->get();
+
+        foreach ($orders as $order) {
+            $license = $order->license;
+
+            if (! $license || $license->status === 'revoked') {
+                continue;
+            }
+
+            $cycle = $order->plan?->cycleForPolarProduct($productId);
+
+            if ($cycle === null || $cycle === $order->billing_cycle) {
+                continue;
+            }
+
+            $end = $data['current_period_end'] ?? null;
+            $expiresAt = is_string($end) && trim($end) !== '' ? \Carbon\Carbon::parse($end) : null;
+
+            $this->licenses->applyCycleChange($license, $cycle, $expiresAt);
         }
     }
 

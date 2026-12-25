@@ -92,6 +92,28 @@ class LicenseService
         return $license->refresh();
     }
 
+    /**
+     * Move a license (and its order) to a new billing cycle. The order cycle
+     * is updated so later renewals add the right period.
+     */
+    public function applyCycleChange(License $license, string $cycle, ?\Carbon\CarbonInterface $expiresAt = null): License
+    {
+        return DB::transaction(function () use ($license, $cycle, $expiresAt) {
+            $license = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
+            $order = $license->order;
+
+            if ($order && $order->billing_cycle !== $cycle) {
+                $order->update(['billing_cycle' => $cycle]);
+            }
+
+            if ($expiresAt !== null && $cycle !== 'lifetime' && $license->status !== 'revoked') {
+                $license->update(['expires_at' => $expiresAt]);
+            }
+
+            return $license->refresh();
+        });
+    }
+
     public function generateKey(): string
     {
         $prefix = config('billing.license_prefix', 'FNET');

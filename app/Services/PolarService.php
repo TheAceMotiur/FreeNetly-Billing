@@ -91,6 +91,49 @@ class PolarService
     }
 
     /**
+     * Move a Polar subscription to another product (for example monthly to
+     * yearly). Polar resets the billing cycle and invoices the prorated
+     * difference immediately when the interval changes.
+     *
+     * @return array<string, mixed>
+     */
+    public function updateSubscriptionProduct(string $subscriptionId, string $productId): array
+    {
+        $polar = $this->config();
+
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('Polar is not configured yet.');
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->patch(rtrim((string) ($polar['api_url'] ?? ''), '/').'/subscriptions/'.rawurlencode($subscriptionId), [
+                'product_id' => $productId,
+                'proration_behavior' => 'invoice',
+            ]);
+
+        if ($response->failed()) {
+            $message = $response->json('detail')
+                ?? $response->json('error')
+                ?? 'Polar subscription update failed (HTTP '.$response->status().').';
+
+            if (is_array($message)) {
+                $message = json_encode($message);
+            }
+
+            throw new RuntimeException((string) $message);
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new RuntimeException('Polar returned an unexpected subscription response.');
+        }
+
+        return $data;
+    }
+
+    /**
      * Verify the Polar webhook signature (Standard Webhooks, plus the older
      * Polar HMAC scheme for secrets generated before 8 September 2026).
      *
