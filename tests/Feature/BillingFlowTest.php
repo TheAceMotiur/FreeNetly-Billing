@@ -74,7 +74,7 @@ class BillingFlowTest extends TestCase
         $this->assertSame('20.00', $pro->price_monthly);
         $this->assertSame('216.00', $pro->price_yearly);
         $this->assertTrue($pro->allows_api);
-        $this->assertTrue($pro->allows_reseller);
+        $this->assertFalse($pro->allows_reseller);
 
         $this->assertSame(2, Plan::where('is_active', true)->count());
     }
@@ -108,7 +108,7 @@ class BillingFlowTest extends TestCase
         ]);
     }
 
-    public function test_pro_license_reports_api_and_reseller_access(): void
+    public function test_pro_license_reports_api_access(): void
     {
         $plan = Plan::where('slug', 'pro')->firstOrFail();
         $license = $this->issueLicense($plan->id, 'yearly');
@@ -119,7 +119,7 @@ class BillingFlowTest extends TestCase
             'valid' => true,
             'plan' => 'Pro',
             'allows_api' => true,
-            'allows_reseller' => true,
+            'allows_reseller' => false,
         ]);
     }
 

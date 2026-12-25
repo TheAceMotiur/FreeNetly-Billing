@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Licenses and Pricing — FreeNetly Web Control Panel')
-@section('description', 'Compare FreeNetly license plans. The Free plan covers one server IP for personal use. Pro adds five server IPs, API access and reseller tools for $20 per month or $216 per year.')
+@section('description', 'Compare FreeNetly license plans. The Free plan covers one server IP for personal use. Pro adds five server IPs and API access for $20 per month or $216 per year.')
 @section('schema')
 @php
     $offers = [];
@@ -75,7 +75,7 @@
                 @php $isPaid = (float) $plan->price_monthly > 0 || (float) $plan->price_yearly > 0 || $plan->price_lifetime !== null; @endphp
                 <div id="plan-{{ $plan->slug }}" class="card card-hover relative flex scroll-mt-24 flex-col overflow-hidden p-6 {{ $isPaid ? 'border-accent/30' : '' }}">
                     @if ($isPaid)
-                        <span class="absolute right-5 top-5 rounded-full bg-accent-bg/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent">API + Resellers</span>
+                        <span class="absolute right-5 top-5 rounded-full bg-accent-bg/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent">Pro plan</span>
                     @endif
                     <span class="icon-tile"><x-icon :name="$isPaid ? 'bolt' : 'server-stack'" class="h-5 w-5" /></span>
                     <h2 class="mt-4 text-xl font-semibold text-heading">{{ $plan->name }}</h2>

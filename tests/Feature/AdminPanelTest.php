@@ -111,7 +111,6 @@ class AdminPanelTest extends TestCase
             'price_lifetime' => '',
             'max_ips' => 25,
             'allows_api' => '1',
-            'allows_reseller' => '1',
             'features' => "25 server IPs\nWhite label",
             'is_active' => '1',
             'sort_order' => 4,
@@ -121,7 +120,7 @@ class AdminPanelTest extends TestCase
         $plan = Plan::where('slug', 'agency')->firstOrFail();
         $this->assertSame(25, $plan->max_ips);
         $this->assertTrue($plan->allows_api);
-        $this->assertTrue($plan->allows_reseller);
+        $this->assertFalse($plan->allows_reseller);
         $this->assertSame(['25 server IPs', 'White label'], $plan->features);
         $this->assertSame('prod-monthly', $plan->polar_product_monthly);
 
@@ -161,7 +160,6 @@ class AdminPanelTest extends TestCase
             'price_yearly' => 216,
             'max_ips' => 5,
             'allows_api' => '1',
-            'allows_reseller' => '1',
             'features' => "5 server IPs\nAPI access",
             'is_active' => '1',
             'sort_order' => 2,

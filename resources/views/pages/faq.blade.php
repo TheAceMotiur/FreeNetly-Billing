@@ -12,7 +12,7 @@
             'name' => 'What plans can I buy?',
             'acceptedAnswer' => [
                 '@type' => 'Answer',
-                'text' => 'Free is for personal servers. It covers one server IP and includes the core panel features, with no API or reseller access. Pro costs $20 a month or $216 a year (10% off). Pro covers five server IPs and adds API access and the reseller system.',
+                'text' => 'Free is for personal servers. It covers one server IP and includes the core panel features, with no API access. Pro costs $20 a month or $216 a year (10% off). Pro covers five server IPs and adds API access and priority support.',
             ],
         ],
         [
@@ -94,7 +94,7 @@
         <div class="mt-4 space-y-4">
             <div class="card p-5">
                 <h3 class="font-semibold text-heading">What plans can I buy?</h3>
-                <p class="mt-2 text-sm leading-relaxed text-muted">Free is for personal servers. It covers 1 server IP and includes the core panel features, with no API or reseller access. Pro costs $20 a month or $216 a year (10% off). Pro covers 5 server IPs and adds API access and the reseller system.</p>
+                <p class="mt-2 text-sm leading-relaxed text-muted">Free is for personal servers. It covers 1 server IP and includes the core panel features, with no API access. Pro costs $20 a month or $216 a year (10% off). Pro covers 5 server IPs and adds API access and priority support.</p>
             </div>
             <div class="card p-5">
                 <h3 class="font-semibold text-heading">How many servers can I use one license on?</h3>

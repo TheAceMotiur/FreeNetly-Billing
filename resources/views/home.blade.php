@@ -39,7 +39,7 @@
                     'name' => 'Pro',
                     'price' => '20.00',
                     'priceCurrency' => 'USD',
-                    'description' => 'For hosting businesses. Five server IPs, API access and the reseller system.',
+                    'description' => 'For larger server setups. Five server IPs, API access and priority support.',
                     'url' => route('pricing').'#plan-pro',
                 ],
             ],
@@ -76,7 +76,7 @@
             </div>
             <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
                 <li class="inline-flex items-center gap-2"><x-icon name="check-circle" class="h-4 w-4 text-success" /> Free plan for personal servers</li>
-                <li class="inline-flex items-center gap-2"><x-icon name="check-circle" class="h-4 w-4 text-success" /> Pro plan with API and reseller tools</li>
+                <li class="inline-flex items-center gap-2"><x-icon name="check-circle" class="h-4 w-4 text-success" /> Pro plan with API access and five server IPs</li>
                 <li class="inline-flex items-center gap-2"><x-icon name="check-circle" class="h-4 w-4 text-success" /> Change your server IP at any time</li>
             </ul>
             <p class="mt-6 text-sm text-faint">
@@ -142,7 +142,7 @@ Content-Type: application/json
             <span class="icon-tile"><x-icon name="bolt" class="h-5 w-5" /></span>
             <div>
                 <p class="text-lg font-bold text-heading">$20/month</p>
-                <p class="mt-1 text-sm text-muted">Pro adds five server IPs, API access and reseller tools.</p>
+                <p class="mt-1 text-sm text-muted">Pro adds five server IPs, API access and priority support.</p>
             </div>
         </div>
         <div class="card card-hover flex items-start gap-4 p-5">
@@ -166,7 +166,7 @@ Content-Type: application/json
         <div class="max-w-2xl">
             <p class="eyebrow"><x-icon name="sparkles" class="h-3.5 w-3.5" /> Features</p>
             <h2 class="section-title mt-4">Everything you need to run FreeNetly</h2>
-            <p class="mt-2 text-muted">Licensing, activation and account tools built for single servers and hosting businesses alike.</p>
+            <p class="mt-2 text-muted">Licensing, activation and account tools for your own Debian and Ubuntu servers.</p>
         </div>
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <div class="card card-hover p-6">
@@ -196,8 +196,8 @@ Content-Type: application/json
             </div>
             <div class="card card-hover p-6">
                 <span class="icon-tile"><x-icon name="users" class="h-5 w-5" /></span>
-                <h3 class="mt-4 font-semibold text-heading">Built for hosting businesses</h3>
-                <p class="mt-2 text-sm leading-relaxed text-muted">Pro includes the panel API and the reseller system, so you can sell hosting on your own terms.</p>
+                <h3 class="mt-4 font-semibold text-heading">Built for larger server setups</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">Pro includes the panel API and covers five server IPs, so you can manage more servers with one license.</p>
             </div>
         </div>
     </section>
@@ -213,7 +213,7 @@ Content-Type: application/json
             <li class="card card-hover relative p-6">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">1</span>
                 <p class="mt-4 font-semibold text-heading">Choose a plan</p>
-                <p class="mt-1.5 text-sm leading-relaxed text-muted">Start with Free for one server, or pick Pro for five server IPs, API access and reseller tools.</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">Start with Free for one server, or pick Pro for five server IPs and API access.</p>
             </li>
             <li class="card card-hover relative p-6">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#068fff] to-[#9b50d7] text-sm font-bold text-on-accent">2</span>
@@ -303,7 +303,7 @@ Content-Type: application/json
                     <x-icon name="question-mark-circle" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                     How many servers can I use one license on?
                 </h3>
-                <p class="mt-2 pl-8 text-sm leading-relaxed text-muted">The Free plan covers one server IP for personal use. Pro covers five server IPs and adds API access and the reseller system.</p>
+                <p class="mt-2 pl-8 text-sm leading-relaxed text-muted">The Free plan covers one server IP for personal use. Pro covers five server IPs and adds API access and priority support.</p>
             </div>
             <div class="card card-hover p-5">
                 <h3 class="flex items-start gap-3 font-semibold text-heading">

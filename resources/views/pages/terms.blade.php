@@ -16,7 +16,7 @@
 
             <section>
                 <h2 class="text-lg font-semibold text-heading">2. Licenses</h2>
-                <p class="mt-2">A license key lets you use the FreeNetly control panel on the number of server IPs in your plan. The Free plan is for your own server only. The Pro plan adds API access and the reseller system.</p>
+                <p class="mt-2">A license key lets you use the FreeNetly control panel on the number of server IPs in your plan. The Free plan is for your own server only. The Pro plan adds five server IPs, API access and priority support.</p>
                 <p class="mt-2">Do not share, resell or publish your license key. Do not try to bypass the license check or the IP limit. We can revoke a key that breaks these terms or is used for abuse.</p>
             </section>
 
