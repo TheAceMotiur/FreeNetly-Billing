@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -116,6 +115,10 @@
     body {
         background-color: var(--c-bg);
         color: var(--c-body);
+    }
+
+    svg {
+        max-width: 100%;
     }
 
     ::selection {

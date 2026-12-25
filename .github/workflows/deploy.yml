@@ -45,19 +45,8 @@ jobs:
           extensions: mbstring, ctype, fileinfo, openssl, tokenizer, curl, pdo_mysql, zip
           coverage: none
 
-      - name: Set up Node
-        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install npm packages and build assets
-        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
-        run: |
-          npm ci
-          npm run build
-
+      # Run Composer before the asset build: Tailwind scans the pagination
+      # views in vendor/, so vendor/ must exist at build time.
       # vendor/ is not uploaded file by file (too slow over FTP).
       # Pack it in one zip. The site unpacks it after upload.
       - name: Install or update Composer packages
@@ -71,6 +60,19 @@ jobs:
           else
             composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
           fi
+
+      - name: Set up Node
+        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install npm packages and build assets
+        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
+        run: |
+          npm ci
+          npm run build
 
       - name: Pack vendor folder
         run: zip -rq vendor.zip vendor
@@ -127,6 +129,40 @@ jobs:
             .DS_Store
             Thumbs.db
             *.log
+
+      # Fail the run if a file from the build manifest did not reach the server.
+      - name: Check that published assets load
+        env:
+          SITE_URL: ${{ secrets.SITE_URL || 'https://freenetly.com' }}
+        run: |
+          python3 - "$SITE_URL" <<'PY'
+          import json, sys, urllib.request
+
+          base = sys.argv[1].rstrip('/')
+          with urllib.request.urlopen(base + '/build/manifest.json', timeout=30) as resp:
+              manifest = json.load(resp)
+
+          broken = []
+          for entry in manifest.values():
+              files = [entry['file'], *entry.get('css', []), *entry.get('assets', [])]
+              for name in files:
+                  url = base + '/build/' + name
+                  try:
+                      request = urllib.request.Request(url, method='HEAD')
+                      with urllib.request.urlopen(request, timeout=30) as resp:
+                          if resp.status != 200:
+                              broken.append(url)
+                  except Exception as error:
+                      broken.append(f'{url} ({error})')
+
+          if broken:
+              print('These build files do not load on the site:')
+              for url in broken:
+                  print(' -', url)
+              sys.exit(1)
+
+          print('All build files load on the site.')
+          PY
 
       - name: Unpack vendor and run database migrations
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.migrate == 'true' }}

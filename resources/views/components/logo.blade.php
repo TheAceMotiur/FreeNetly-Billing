@@ -1,7 +1,7 @@
 @props(['compact' => false, 'subtitle' => 'Web Control Panel'])
 
 <span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
-    <svg class="h-9 w-9 shrink-0 drop-shadow-[0_4px_12px_rgba(6,143,255,0.35)]" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg class="h-9 w-9 shrink-0 drop-shadow-[0_4px_12px_rgba(6,143,255,0.35)]" width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <defs>
             <linearGradient id="fn-logo-gradient" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#068FFF" />

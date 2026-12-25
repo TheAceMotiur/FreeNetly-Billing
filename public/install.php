@@ -873,6 +873,10 @@ function fn_skip_update_path(string $rel): bool
         return true;
     }
 
+    if ($rel === 'public_html/storage' || str_starts_with($rel, 'public_html/storage/')) {
+        return true;
+    }
+
     return false;
 }
 
@@ -1103,6 +1107,13 @@ function fn_do_update(string $root, string $adminEmail): array
         }
 
         fn_copy_tree($srcRoot, $root, '', $stats, $copyErrors);
+
+        // The website root is public_html/. Copy the new public files there too,
+        // so the HTML and the CSS files stay in sync.
+        $publicHtml = $root . '/public_html';
+        if (is_dir($publicHtml) && is_file($publicHtml . '/index.php')) {
+            fn_copy_tree($root . '/public', $publicHtml, 'public_html', $stats, $copyErrors);
+        }
     } finally {
         fn_remove_tree($extractDir);
         if (is_file($archivePath)) {
