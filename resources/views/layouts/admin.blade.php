@@ -10,6 +10,7 @@
                 <x-logo subtitle="Admin" />
             </a>
             <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
+                <a href="{{ route('account.index') }}" class="nav-link text-xs"><x-icon name="user-circle" class="h-4 w-4" /> My dashboard</a>
                 <a href="{{ route('home') }}" target="_blank" rel="noopener" class="nav-link text-xs"><x-icon name="arrow-top-right" class="h-4 w-4" /> View site</a>
                 <x-theme-toggle />
                 <span class="inline-flex items-center gap-2 rounded-full border border-line bg-chip px-3 py-1.5 text-xs font-medium text-body-strong">
