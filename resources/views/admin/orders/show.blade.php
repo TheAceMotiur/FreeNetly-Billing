@@ -121,6 +121,10 @@
                     @csrf
                     <h2 class="font-semibold text-danger">Cancel active order</h2>
                     <p class="mt-1 text-xs text-muted">This cancels the order, revokes its license and cancels the subscription in Polar now. This does not refund the customer. Use Refund in Polar above if you want to return money.</p>
+                    <label class="mt-3 flex items-start gap-2 text-xs text-muted">
+                        <input type="checkbox" name="force" value="1" class="mt-0.5 rounded border-line-strong bg-surface-deep">
+                        Cancel locally even if Polar fails (use this if the Polar subscription is already gone or for test orders)
+                    </label>
                     <button type="submit" class="mt-3 w-full rounded-lg border border-danger/30 px-4 py-2 text-sm text-danger hover:bg-danger/10">
                         Cancel order and subscription
                     </button>

@@ -101,9 +101,14 @@ class OrderController extends Controller
         ]);
 
         try {
-            $this->billing->cancel($order, $data['notes'] ?? null);
+            $order = $this->billing->cancel($order, $data['notes'] ?? null, $request->boolean('force'));
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        if (str_contains((string) $order->notes, 'Polar cancel failed')) {
+            return redirect()->route('admin.orders.show', $order)
+                ->with('error', 'Order cancelled locally, but Polar did not cancel the subscription. See the order note, then cancel it in Polar manually.');
         }
 
         return redirect()->route('admin.orders.show', $order)->with('status', 'Order cancelled.');

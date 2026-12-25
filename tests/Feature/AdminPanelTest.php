@@ -389,8 +389,8 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_cancel_paid_order_and_polar_subscription(): void
     {
         config([
-            'billing.payment_gateway' => 'polar_sandbox',
-            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+            'billing.payment_gateway' => 'polar_live',
+            'billing.polar.live.access_token' => 'polar_oat_live',
         ]);
 
         $admin = $this->admin();
@@ -405,7 +405,7 @@ class AdminPanelTest extends TestCase
             'amount' => 20,
             'currency' => 'USD',
             'status' => 'paid',
-            'payment_method' => 'polar_sandbox',
+            'payment_method' => 'polar_live',
             'paid_at' => now(),
             'polar_subscription_id' => 'sub-1234',
         ]);
@@ -419,8 +419,8 @@ class AdminPanelTest extends TestCase
             'max_ips' => 5,
         ]);
 
-        // First Polar call fails and keeps the order active so the admin can retry.
-        Http::fakeSequence('sandbox-api.polar.sh/v1/subscriptions/*')
+        // First Polar call fails and keeps the live order active so the admin can retry.
+        Http::fakeSequence('api.polar.sh/v1/subscriptions/*')
             ->push(['detail' => 'Polar is down'], 500)
             ->push(['id' => 'sub-1234', 'status' => 'canceled'], 200);
 
@@ -433,7 +433,91 @@ class AdminPanelTest extends TestCase
         $this->assertSame('cancelled', $order->fresh()->status);
         $this->assertSame('revoked', $license->fresh()->status);
         Http::assertSent(fn ($request) => $request->method() === 'DELETE'
-            && $request->url() === 'https://sandbox-api.polar.sh/v1/subscriptions/sub-1234');
+            && $request->url() === 'https://api.polar.sh/v1/subscriptions/sub-1234');
+    }
+
+    public function test_sandbox_order_can_cancel_locally_when_polar_fails(): void
+    {
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+        ]);
+
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+
+        $order = Order::create([
+            'order_number' => 'ORD-SANDBOX-CANCEL',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Sandbox Buyer',
+            'customer_email' => 'sandbox@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'paid',
+            'payment_method' => 'polar_sandbox',
+            'paid_at' => now(),
+            'polar_subscription_id' => 'sub-sandbox-locked',
+        ]);
+        $license = License::create([
+            'order_id' => $order->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-SAND-AAAA-BBBB-CCCC',
+            'customer_email' => 'sandbox@example.com',
+            'status' => 'active',
+            'expires_at' => now()->addMonth(),
+            'max_ips' => 5,
+        ]);
+
+        Http::fake([
+            'sandbox-api.polar.sh/v1/subscriptions/*' => Http::response(['error' => 'SubscriptionLocked', 'detail' => 'Subscription is pending an update.'], 409),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $order))
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHas('error');
+
+        $order->refresh();
+        $this->assertSame('cancelled', $order->status);
+        $this->assertSame('revoked', $license->fresh()->status);
+        $this->assertStringContainsString('Polar cancel failed', (string) $order->notes);
+    }
+
+    public function test_live_order_can_force_cancel_when_polar_fails(): void
+    {
+        config([
+            'billing.payment_gateway' => 'polar_live',
+            'billing.polar.live.access_token' => 'polar_oat_live',
+        ]);
+
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $order = Order::create([
+            'order_number' => 'ORD-LIVE-FORCE',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Live Buyer',
+            'customer_email' => 'live@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'paid',
+            'payment_method' => 'polar_live',
+            'paid_at' => now(),
+            'polar_subscription_id' => 'sub-live-locked',
+        ]);
+
+        Http::fake([
+            'api.polar.sh/v1/subscriptions/*' => Http::response(['detail' => 'Polar is down'], 500),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $order))->assertSessionHas('error');
+        $this->assertSame('paid', $order->fresh()->status);
+
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $order), ['force' => '1'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHas('error');
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertStringContainsString('Polar cancel failed', (string) $order->fresh()->notes);
     }
 
     public function test_old_pending_orders_cancel_automatically_and_cancelled_orders_can_be_deleted(): void

@@ -102,13 +102,14 @@ class BillingService
      * subscription first. When Polar fails, the order stays as it is so the
      * admin can try again. Cancelling a paid order revokes its license.
      */
-    public function cancel(Order $order, ?string $notes = null): Order
+    public function cancel(Order $order, ?string $notes = null, bool $force = false): Order
     {
         if (! in_array($order->status, ['pending', 'paid', 'refunded'], true)) {
             throw new RuntimeException('This order cannot be cancelled.');
         }
 
         $subscriptionId = trim((string) $order->polar_subscription_id);
+        $polarError = null;
 
         if ($order->status !== 'pending' && $subscriptionId !== '') {
             $mode = match ($order->payment_method) {
@@ -117,15 +118,31 @@ class BillingService
                 default => null,
             };
 
-            $this->polar->revokeSubscription($subscriptionId, $mode);
+            try {
+                $this->polar->revokeSubscription($subscriptionId, $mode);
+            } catch (RuntimeException $e) {
+                // Sandbox has no real money. Allow local cancel when Polar fails,
+                // and allow live orders to force it when the admin asks.
+                if ($order->payment_method === 'polar_sandbox' || $force) {
+                    $polarError = $e->getMessage();
+                } else {
+                    throw $e;
+                }
+            }
         }
 
-        return DB::transaction(function () use ($order, $notes) {
+        return DB::transaction(function () use ($order, $notes, $polarError) {
             $order = Order::with('license')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            $orderNotes = $notes ?? $order->notes;
+
+            if ($polarError !== null) {
+                $orderNotes = trim(($orderNotes ? $orderNotes."\n" : '').'Polar cancel failed: '.$polarError);
+            }
 
             $order->update([
                 'status' => $order->status === 'refunded' ? 'refunded' : 'cancelled',
-                'notes' => $notes ?? $order->notes,
+                'notes' => $orderNotes,
             ]);
 
             if ($order->license && $order->license->status !== 'revoked') {
