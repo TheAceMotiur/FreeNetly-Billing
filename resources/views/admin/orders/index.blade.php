@@ -20,7 +20,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 text-sm">
             <a href="{{ route('admin.orders.index', array_filter(['status' => $status])) }}" class="rounded-lg px-3 py-1.5 {{ $status ? 'text-muted hover:text-heading' : 'bg-chip text-heading' }}">All</a>
-            @foreach (['pending', 'paid', 'cancelled'] as $tab)
+            @foreach (['pending', 'paid', 'cancelled', 'refunded'] as $tab)
                 <a href="{{ route('admin.orders.index', array_filter(['status' => $tab] + $query)) }}"
                    class="rounded-lg px-3 py-1.5 capitalize {{ $status === $tab ? 'bg-chip text-heading' : 'text-muted hover:text-heading' }}">{{ $tab }}</a>
             @endforeach

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
+use App\Services\PolarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class PlanController extends Controller
 {
+    public function __construct(private PolarService $polar) {}
+
     public function index(): View
     {
         $plans = Plan::whereNotIn('slug', ['starter', 'lifetime'])
@@ -33,12 +36,20 @@ class PlanController extends Controller
         $data = $this->validated($request);
         $data['slug'] = $this->uniqueSlug($data['name']);
 
-        Plan::create([
+        $plan = Plan::create([
             ...$data,
             ...$this->planSettings($request, $data),
         ]);
 
-        return redirect()->route('admin.plans.index')->with('status', 'Plan created.');
+        if ($request->boolean('sync_polar')) {
+            $error = $this->syncPlanToPolar($plan);
+
+            if ($error !== null) {
+                return redirect()->route('admin.plans.edit', $plan)->with('error', 'Plan created, but Polar sync failed: '.$error);
+            }
+        }
+
+        return redirect()->route('admin.plans.index')->with('status', 'Plan created.'.($request->boolean('sync_polar') ? ' Products synced to Polar.' : ''));
     }
 
     public function edit(Plan $plan): View
@@ -55,7 +66,15 @@ class PlanController extends Controller
             ...$this->planSettings($request, $data),
         ]);
 
-        return redirect()->route('admin.plans.index')->with('status', 'Plan updated.');
+        if ($request->boolean('sync_polar')) {
+            $error = $this->syncPlanToPolar($plan);
+
+            if ($error !== null) {
+                return redirect()->route('admin.plans.edit', $plan)->with('error', 'Plan saved, but Polar sync failed: '.$error);
+            }
+        }
+
+        return redirect()->route('admin.plans.index')->with('status', 'Plan updated.'.($request->boolean('sync_polar') ? ' Products synced to Polar.' : ''));
     }
 
     public function destroy(Plan $plan): RedirectResponse
@@ -64,9 +83,70 @@ class PlanController extends Controller
             return back()->with('error', 'This plan has orders or licenses. Set it inactive instead of deleting it.');
         }
 
+        $productIds = array_filter([
+            $plan->polar_product_monthly,
+            $plan->polar_product_yearly,
+            $plan->polar_product_lifetime,
+        ]);
+
         $plan->delete();
 
-        return redirect()->route('admin.plans.index')->with('status', 'Plan deleted.');
+        $warning = null;
+
+        foreach ($productIds as $productId) {
+            try {
+                $this->polar->deleteProduct($productId);
+            } catch (\Throwable $e) {
+                $warning = $e->getMessage();
+            }
+        }
+
+        if ($warning) {
+            return redirect()->route('admin.plans.index')->with('error', 'Plan deleted, but Polar cleanup failed: '.$warning);
+        }
+
+        return redirect()->route('admin.plans.index')->with('status', 'Plan and Polar products deleted.');
+    }
+
+    public function syncPolar(Plan $plan): RedirectResponse
+    {
+        $error = $this->syncPlanToPolar($plan);
+
+        if ($error !== null) {
+            return back()->with('error', 'Polar sync failed: '.$error);
+        }
+
+        return back()->with('status', 'Plan products synced to Polar.');
+    }
+
+    /**
+     * Create or update Polar products for every paid cycle. Return an error
+     * message on failure, or null when all cycles are synced.
+     */
+    private function syncPlanToPolar(Plan $plan): ?string
+    {
+        $fields = [
+            'monthly' => 'polar_product_monthly',
+            'yearly' => 'polar_product_yearly',
+        ];
+
+        foreach ($fields as $cycle => $field) {
+            $price = $plan->priceFor($cycle);
+
+            if ($price === null || (float) $price <= 0) {
+                continue;
+            }
+
+            try {
+                $productId = $this->polar->syncProduct($plan, $cycle);
+            } catch (\RuntimeException $e) {
+                return ucfirst($cycle).': '.$e->getMessage();
+            }
+
+            $plan->update([$field => $productId]);
+        }
+
+        return null;
     }
 
     private function validated(Request $request, ?Plan $plan = null): array

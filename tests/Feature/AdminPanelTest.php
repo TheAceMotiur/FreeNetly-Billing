@@ -513,4 +513,176 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->get(route('admin.orders.index'))->assertOk();
         $this->assertSame('pending', $anotherOld->fresh()->status);
     }
+
+    public function test_admin_can_sync_and_delete_plan_products_in_polar(): void
+    {
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+        ]);
+
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $plan->update(['polar_product_monthly' => null, 'polar_product_yearly' => null]);
+
+        $created = 0;
+        Http::fake([
+            'sandbox-api.polar.sh/v1/products/' => function ($request) use (&$created) {
+                if ($request->method() === 'POST') {
+                    $created++;
+
+                    return Http::response(['id' => $created === 1 ? 'prod-monthly-new' : 'prod-yearly-new'], 201);
+                }
+
+                return Http::response(['ok' => true], 200);
+            },
+            'sandbox-api.polar.sh/v1/products/*' => function ($request) {
+                if ($request->method() === 'DELETE') {
+                    return Http::response('', 204);
+                }
+
+                return Http::response(['id' => 'prod-monthly-new'], 200);
+            },
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.plans.sync-polar', $plan))->assertRedirect();
+
+        $plan->refresh();
+        $this->assertSame('prod-monthly-new', $plan->polar_product_monthly);
+        $this->assertSame('prod-yearly-new', $plan->polar_product_yearly);
+
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request['name'] === 'Pro — Monthly'
+            && $request['recurring_interval'] === 'month'
+            && $request['prices'][0]['price_amount'] === 2000);
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request['recurring_interval'] === 'year'
+            && $request['prices'][0]['price_amount'] === 21600);
+
+        // Saving again updates the existing products in Polar.
+        $this->actingAs($admin)->put(route('admin.plans.update', $plan), [
+            'name' => 'Pro Plus',
+            'description' => 'New description',
+            'price_monthly' => 25,
+            'price_yearly' => 250,
+            'max_ips' => 5,
+            'allows_api' => '1',
+            'features' => "5 server IPs\nAPI access",
+            'is_active' => '1',
+            'sort_order' => 2,
+            'sync_polar' => '1',
+        ])->assertRedirect(route('admin.plans.index'));
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && str_contains($request->url(), '/products/prod-monthly-new')
+            && $request['prices'][0]['price_amount'] === 2500);
+
+        // Deleting an unused plan also deletes its Polar products.
+        $unused = Plan::create([
+            'name' => 'Extra',
+            'slug' => 'extra',
+            'price_monthly' => 5,
+            'price_yearly' => 50,
+            'max_ips' => 1,
+            'is_active' => false,
+            'polar_product_monthly' => 'prod-extra',
+        ]);
+        $this->actingAs($admin)->delete(route('admin.plans.destroy', $unused))->assertRedirect(route('admin.plans.index'));
+        Http::assertSent(fn ($request) => $request->method() === 'DELETE'
+            && $request->url() === 'https://sandbox-api.polar.sh/v1/products/prod-extra');
+    }
+
+    public function test_admin_can_refund_order_and_refresh_subscription_in_polar(): void
+    {
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+        ]);
+
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+
+        $makeOrder = function (string $number) use ($plan) {
+            $order = Order::create([
+                'order_number' => $number,
+                'plan_id' => $plan->id,
+                'billing_cycle' => 'monthly',
+                'customer_name' => 'Jane Doe',
+                'customer_email' => 'jane@example.com',
+                'amount' => 20,
+                'currency' => 'USD',
+                'status' => 'paid',
+                'payment_method' => 'polar_sandbox',
+                'paid_at' => now(),
+                'polar_order_id' => 'polar-order-'.$number,
+                'polar_subscription_id' => 'polar-sub-'.$number,
+            ]);
+
+            $license = License::create([
+                'order_id' => $order->id,
+                'plan_id' => $plan->id,
+                'license_key' => 'FNET-'.substr(md5($number), 0, 4).'-AAAA-BBBB-CCCC',
+                'customer_email' => 'jane@example.com',
+                'status' => 'active',
+                'expires_at' => now()->addMonth(),
+                'max_ips' => 5,
+            ]);
+
+            return [$order, $license];
+        };
+
+        [$order, $license] = $makeOrder('REFUND-FULL');
+
+        $refunds = 0;
+        Http::fake([
+            'sandbox-api.polar.sh/v1/refunds/' => function ($request) use (&$refunds) {
+                $refunds++;
+
+                return Http::response(['id' => 'refund-'.$refunds, 'status' => 'pending'], 201);
+            },
+            'sandbox-api.polar.sh/v1/subscriptions/polar-sub-REFUND-FULL' => Http::response(['id' => 'polar-sub-REFUND-FULL', 'status' => 'canceled'], 200),
+            'sandbox-api.polar.sh/v1/subscriptions/*' => Http::response([
+                'id' => 'polar-sub-REFUND-PART',
+                'status' => 'active',
+                'current_period_end' => '2027-03-01T00:00:00Z',
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.orders.refund', $order), [
+            'amount' => '20.00',
+            'reason' => 'customer_request',
+            'comment' => 'Asked for a refund',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame('refunded', $order->status);
+        $this->assertSame('20.00', $order->refund_amount);
+        $this->assertSame('refund-1', $order->polar_refund_id);
+        $this->assertSame('revoked', $license->fresh()->status);
+
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request->url() === 'https://sandbox-api.polar.sh/v1/refunds/'
+            && $request['order_id'] === 'polar-order-REFUND-FULL'
+            && $request['amount'] === 2000
+            && $request['reason'] === 'customer_request');
+        Http::assertSent(fn ($request) => $request->method() === 'DELETE'
+            && $request->url() === 'https://sandbox-api.polar.sh/v1/subscriptions/polar-sub-REFUND-FULL');
+
+        // A partial refund keeps the order active and the license working.
+        [$partial, $partialLicense] = $makeOrder('REFUND-PART');
+
+        $this->actingAs($admin)->post(route('admin.orders.refund', $partial), [
+            'amount' => '5.00',
+            'reason' => 'service_disruption',
+        ])->assertRedirect();
+
+        $partial->refresh();
+        $this->assertSame('paid', $partial->status);
+        $this->assertSame('5.00', $partial->refund_amount);
+        $this->assertSame('active', $partialLicense->fresh()->status);
+
+        // Refreshing the subscription reads Polar and updates the license end date.
+        $this->actingAs($admin)->post(route('admin.orders.sync-polar', $partial))->assertSessionHas('status');
+        $this->assertSame('2027-03-01', $partialLicense->fresh()->expires_at->format('Y-m-d'));
+    }
 }

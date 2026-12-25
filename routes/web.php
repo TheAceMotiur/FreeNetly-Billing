@@ -104,6 +104,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/pay', [AdminOrderController::class, 'markPaid'])->name('orders.pay');
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->name('orders.refund');
+        Route::post('/orders/{order}/sync-polar', [AdminOrderController::class, 'refreshPolar'])->name('orders.sync-polar');
         Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 
         Route::get('/licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
@@ -123,6 +125,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
         Route::put('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
         Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
+        Route::post('/plans/{plan}/sync-polar', [AdminPlanController::class, 'syncPolar'])->name('plans.sync-polar');
 
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');

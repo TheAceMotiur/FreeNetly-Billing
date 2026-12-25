@@ -23,6 +23,9 @@ class Order extends Model
         'polar_checkout_id',
         'polar_order_id',
         'polar_subscription_id',
+        'polar_refund_id',
+        'refund_amount',
+        'refunded_at',
     ];
 
     protected function casts(): array
@@ -30,6 +33,8 @@ class Order extends Model
         return [
             'amount' => 'decimal:2',
             'paid_at' => 'datetime',
+            'refund_amount' => 'decimal:2',
+            'refunded_at' => 'datetime',
         ];
     }
 

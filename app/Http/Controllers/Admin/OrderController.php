@@ -24,7 +24,7 @@ class OrderController extends Controller
         $this->billing->cancelStalePendingOrders();
 
         $status = $request->query('status');
-        $status = in_array($status, ['pending', 'paid', 'cancelled'], true) ? $status : null;
+        $status = in_array($status, ['pending', 'paid', 'cancelled', 'refunded'], true) ? $status : null;
 
         $orders = $this->filteredQuery($request, $status)
             ->with(['plan', 'license'])
@@ -46,7 +46,7 @@ class OrderController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $status = $request->query('status');
-        $status = in_array($status, ['pending', 'paid', 'cancelled'], true) ? $status : null;
+        $status = in_array($status, ['pending', 'paid', 'cancelled', 'refunded'], true) ? $status : null;
         $query = $this->filteredQuery($request, $status)->with('plan')->latest();
 
         $filename = 'orders-'.now()->format('Y-m-d').'.csv';
@@ -107,6 +107,62 @@ class OrderController extends Controller
         }
 
         return redirect()->route('admin.orders.show', $order)->with('status', 'Order cancelled.');
+    }
+
+    public function refund(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:999999'],
+            'reason' => ['required', 'in:customer_request,duplicate,fraudulent,service_disruption,satisfaction_guarantee,other'],
+            'comment' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $order = $this->billing->refund(
+                $order,
+                (int) round((float) $data['amount'] * 100),
+                $data['reason'],
+                $data['comment'] ?? null,
+            );
+        } catch (RuntimeException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        $message = $order->status === 'refunded'
+            ? 'Full refund created in Polar. Order marked refunded, license revoked and subscription cancelled.'
+            : 'Partial refund created in Polar.';
+
+        if (str_contains((string) $order->notes, 'subscription cancel failed')) {
+            $message = 'Refund created in Polar, but the subscription could not be cancelled. Try the Cancel order button to retry.';
+        }
+
+        return back()->with('status', $message);
+    }
+
+    public function refreshPolar(Order $order): RedirectResponse
+    {
+        $subscriptionId = trim((string) $order->polar_subscription_id);
+
+        if ($subscriptionId === '') {
+            return back()->with('error', 'This order has no Polar subscription ID.');
+        }
+
+        $mode = match ($order->payment_method) {
+            'polar_live' => 'live',
+            'polar_sandbox' => 'sandbox',
+            default => null,
+        };
+
+        try {
+            $data = $this->billing->syncSubscription($order, $subscriptionId, $mode);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $status = (string) ($data['status'] ?? 'unknown');
+        $end = is_string($data['current_period_end'] ?? null) ? $data['current_period_end'] : null;
+
+        return back()->with('status', 'Polar subscription status: '.$status.($end ? ' · period ends '.$end : '').'.');
     }
 
     public function destroy(Order $order): RedirectResponse

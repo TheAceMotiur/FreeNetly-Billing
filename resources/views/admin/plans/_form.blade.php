@@ -59,7 +59,7 @@
 
 <fieldset class="space-y-3 rounded-lg border border-line bg-surface-deep p-4">
     <legend class="px-1 text-sm font-semibold text-body-strong">Polar product IDs</legend>
-    <p class="text-xs text-muted">Create one Polar product for each billing cycle you sell, then paste its product ID here. The price on Polar must match the price above.</p>
+    <p class="text-xs text-muted">Paste product IDs, or use the checkbox below and save to create or update the products in Polar for you. Existing product IDs are updated in Polar when you save with this box ticked.</p>
     <div class="grid gap-3 sm:grid-cols-2">
         <div>
             <label for="polar_product_monthly" class="mb-1 block text-sm text-body">Monthly product ID</label>
@@ -72,6 +72,10 @@
                    class="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 font-mono text-xs focus:border-accent focus:outline-none">
         </div>
     </div>
+    <label class="flex items-center gap-2 text-sm text-body">
+        <input type="checkbox" name="sync_polar" value="1" @checked(old('sync_polar', false)) class="rounded border-line-strong bg-surface-deep">
+        Create or update products in Polar when saving this plan
+    </label>
 </fieldset>
 
 <label class="flex items-center gap-2 text-sm text-body">

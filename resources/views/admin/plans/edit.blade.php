@@ -26,6 +26,15 @@
         </button>
     </form>
 
+    <form method="POST" action="{{ route('admin.plans.sync-polar', $plan) }}" class="mt-4 max-w-2xl rounded-xl border border-line bg-surface p-6">
+        @csrf
+        <h2 class="font-semibold">Sync to Polar</h2>
+        <p class="mt-1 text-xs text-muted">Create or update the monthly and yearly products in Polar with the name, description and prices above. Save the plan first if you changed them.</p>
+        <button type="submit" class="mt-3 rounded-lg border border-line-strong px-4 py-2 text-sm text-body hover:border-accent hover:text-heading">
+            Create or update in Polar
+        </button>
+    </form>
+
     <form method="POST" action="{{ route('admin.plans.destroy', $plan) }}" class="mt-4 max-w-2xl rounded-xl border border-danger/30 bg-surface p-6">
         @csrf
         @method('DELETE')

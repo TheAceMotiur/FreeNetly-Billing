@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Plan;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -204,6 +205,208 @@ class PolarService
         }
 
         return $data;
+    }
+
+    /**
+     * Create or update the Polar product for one plan billing cycle.
+     * Returns the Polar product ID.
+     */
+    public function syncProduct(Plan $plan, string $cycle): string
+    {
+        $polar = $this->config();
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar is not configured. Add your Polar access token in Admin -> Settings first.');
+        }
+
+        $price = $plan->priceFor($cycle);
+
+        if ($price === null || (float) $price <= 0) {
+            throw new RuntimeException('Set a price above 0 before syncing this cycle to Polar.');
+        }
+
+        $baseUrl = rtrim((string) ($polar['api_url'] ?? ''), '/');
+        $token = (string) ($polar['access_token'] ?? '');
+        $existingId = $plan->polarProductFor($cycle);
+        $interval = match ($cycle) {
+            'monthly' => 'month',
+            'yearly' => 'year',
+            default => null,
+        };
+        $name = mb_substr($plan->name.' — '.Plan::cycleLabel($cycle), 0, 64);
+        $description = $plan->displayDescription() ?: null;
+        $prices = [[
+            'amount_type' => 'fixed',
+            'price_amount' => (int) round((float) $price * 100),
+        ]];
+
+        if ($existingId !== null) {
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->patch($baseUrl.'/products/'.rawurlencode($existingId), [
+                    'name' => $name,
+                    'description' => $description,
+                    'prices' => $prices,
+                ]);
+        } else {
+            $payload = [
+                'name' => $name,
+                'description' => $description,
+                'prices' => $prices,
+            ];
+
+            if ($interval !== null) {
+                $payload['recurring_interval'] = $interval;
+                $payload['recurring_interval_count'] = 1;
+            }
+
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->post($baseUrl.'/products/', $payload);
+        }
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response, 'Polar product sync failed'));
+        }
+
+        $id = $response->json('id');
+
+        if (! is_string($id) || $id === '') {
+            throw new RuntimeException('Polar returned an unexpected product response.');
+        }
+
+        return $id;
+    }
+
+    /**
+     * Delete a Polar product. If Polar says the product is in use, archive it
+     * instead so old subscriptions keep working.
+     */
+    public function deleteProduct(string $productId): void
+    {
+        $polar = $this->config();
+
+        if (! $this->isConfiguredFor($polar)) {
+            return;
+        }
+
+        $baseUrl = rtrim((string) ($polar['api_url'] ?? ''), '/');
+        $token = (string) ($polar['access_token'] ?? '');
+        $url = $baseUrl.'/products/'.rawurlencode($productId);
+        $response = Http::withToken($token)->acceptJson()->delete($url);
+
+        if ($response->successful() || $response->status() === 404) {
+            return;
+        }
+
+        if (in_array($response->status(), [403, 409, 422], true)) {
+            $archive = Http::withToken($token)->acceptJson()->patch($url, ['is_archived' => true]);
+
+            if ($archive->successful()) {
+                return;
+            }
+
+            throw new RuntimeException($this->errorMessage($archive, 'Polar product could not be archived'));
+        }
+
+        throw new RuntimeException($this->errorMessage($response, 'Polar product could not be deleted'));
+    }
+
+    /**
+     * Create a refund for a Polar order. The amount is in cents and excludes tax.
+     *
+     * @return array<string, mixed>
+     */
+    public function refundOrder(Order $order, int $amountCents, string $reason, ?string $comment = null): array
+    {
+        $mode = $this->modeForOrder($order);
+        $polar = $this->config($mode);
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar is not configured for this order.');
+        }
+
+        if (! $order->polar_order_id) {
+            throw new RuntimeException('This order has no Polar order ID. Only orders paid through Polar can be refunded there.');
+        }
+
+        $payload = [
+            'order_id' => $order->polar_order_id,
+            'amount' => $amountCents,
+            'reason' => $reason,
+        ];
+
+        if ($comment !== null && trim($comment) !== '') {
+            $payload['comment'] = trim($comment);
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->post(rtrim((string) ($polar['api_url'] ?? ''), '/').'/refunds/', $payload);
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response, 'Polar refund failed'));
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new RuntimeException('Polar returned an unexpected refund response.');
+        }
+
+        return $data;
+    }
+
+    /**
+     * Read a subscription from Polar.
+     *
+     * @return array<string, mixed>
+     */
+    public function getSubscription(string $subscriptionId, ?string $mode = null): array
+    {
+        $polar = $this->config($mode);
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar is not configured for this order.');
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->get(rtrim((string) ($polar['api_url'] ?? ''), '/').'/subscriptions/'.rawurlencode($subscriptionId));
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response, 'Polar subscription lookup failed'));
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new RuntimeException('Polar returned an unexpected subscription response.');
+        }
+
+        return $data;
+    }
+
+    private function modeForOrder(Order $order): ?string
+    {
+        return match ($order->payment_method) {
+            'polar_live' => 'live',
+            'polar_sandbox' => 'sandbox',
+            default => null,
+        };
+    }
+
+    private function errorMessage($response, string $fallback): string
+    {
+        $message = $response->json('detail')
+            ?? $response->json('error')
+            ?? $fallback.' (HTTP '.$response->status().').';
+
+        if (is_array($message)) {
+            $message = json_encode($message);
+        }
+
+        return (string) $message;
     }
 
     /**
