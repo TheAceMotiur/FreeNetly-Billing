@@ -145,8 +145,8 @@ class BillingService
     {
         $order = $order->fresh();
 
-        if (! $order || ! $order->isPaid()) {
-            throw new RuntimeException('Only paid orders can be refunded.');
+        if (! $order || ! in_array($order->status, ['paid', 'cancelled', 'refunded'], true)) {
+            throw new RuntimeException('Only paid or cancelled orders can be refunded.');
         }
 
         $alreadyRefunded = (float) $order->refund_amount;

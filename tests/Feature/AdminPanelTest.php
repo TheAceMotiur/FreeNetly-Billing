@@ -684,5 +684,25 @@ class AdminPanelTest extends TestCase
         // Refreshing the subscription reads Polar and updates the license end date.
         $this->actingAs($admin)->post(route('admin.orders.sync-polar', $partial))->assertSessionHas('status');
         $this->assertSame('2027-03-01', $partialLicense->fresh()->expires_at->format('Y-m-d'));
+
+        // Cancel does not refund. A cancelled order still shows the refund option.
+        [$cancelled, $cancelledLicense] = $makeOrder('CANCEL-THEN-REFUND');
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $cancelled))->assertRedirect(route('admin.orders.show', $cancelled));
+        $this->assertSame('cancelled', $cancelled->fresh()->status);
+        $this->assertSame('revoked', $cancelledLicense->fresh()->status);
+        $this->assertSame(2, $refunds);
+        $this->assertSame('0.00', $cancelled->fresh()->refund_amount);
+
+        $this->actingAs($admin)->get(route('admin.orders.show', $cancelled))->assertOk()->assertSee('Refund in Polar');
+
+        $this->actingAs($admin)->post(route('admin.orders.refund', $cancelled), [
+            'amount' => '20.00',
+            'reason' => 'customer_request',
+        ])->assertRedirect();
+
+        $cancelled->refresh();
+        $this->assertSame('refunded', $cancelled->status);
+        $this->assertSame('20.00', $cancelled->refund_amount);
+        $this->assertSame('refund-3', $cancelled->polar_refund_id);
     }
 }
