@@ -98,4 +98,17 @@ return [
 
     'license_prefix' => env('BILLING_LICENSE_PREFIX', 'FNET'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Community and review links
+    |--------------------------------------------------------------------------
+    |
+    | Product Hunt and Trustpilot links shown on the website. Change them with
+    | PRODUCTHUNT_URL and TRUSTPILOT_URL when the FreeNetly pages are live.
+    |
+    */
+
+    'producthunt_url' => env('PRODUCTHUNT_URL', 'https://www.producthunt.com/products/freenetly'),
+    'trustpilot_url' => env('TRUSTPILOT_URL', 'https://www.trustpilot.com/review/freenetly.com'),
+
 ];

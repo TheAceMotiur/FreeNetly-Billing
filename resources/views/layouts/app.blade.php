@@ -55,6 +55,8 @@
                         <a href="{{ route('terms') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="document-text" class="h-4 w-4" /> Terms of Service</a>
                         <a href="{{ route('privacy') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="lock-closed" class="h-4 w-4" /> Privacy Policy</a>
                         <a href="{{ route('refund') }}" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="receipt-percent" class="h-4 w-4" /> Refund Policy</a>
+                        <a href="{{ config('billing.producthunt_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="arrow-top-right" class="h-4 w-4" /> Product Hunt</a>
+                        <a href="{{ config('billing.trustpilot_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition hover:text-accent-strong"><x-icon name="arrow-top-right" class="h-4 w-4" /> Trustpilot</a>
                     </nav>
                 </div>
             </div>

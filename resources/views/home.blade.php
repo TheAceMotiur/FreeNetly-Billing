@@ -329,6 +329,45 @@ Content-Type: application/json
         </div>
     </section>
 
+    {{-- Community and reviews --}}
+    <section class="mt-20">
+        <div class="max-w-2xl">
+            <p class="eyebrow"><x-icon name="chat" class="h-3.5 w-3.5" /> Community</p>
+            <h2 class="section-title mt-4">Find FreeNetly on Product Hunt and Trustpilot</h2>
+            <p class="mt-2 text-muted">Follow the launch, leave feedback and share your experience with other server admins.</p>
+        </div>
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+            <div class="card card-hover flex flex-col p-6">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#DA552F] text-base font-bold text-white" aria-hidden="true">P</span>
+                    <div>
+                        <p class="font-semibold text-heading">Product Hunt</p>
+                        <p class="text-xs text-muted">Launch and upvotes</p>
+                    </div>
+                </div>
+                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Follow the FreeNetly launch on Product Hunt. Leave a comment, ask a question, and upvote if FreeNetly helps you.</p>
+                <a href="{{ config('billing.producthunt_url') }}" target="_blank" rel="noopener" class="btn btn-secondary mt-5 self-start">
+                    View on Product Hunt <x-icon name="arrow-top-right" class="h-4 w-4" />
+                </a>
+            </div>
+            <div class="card card-hover flex flex-col p-6">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#00B67A] text-white" aria-hidden="true">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.25l2.95 6.36 6.8.62-5.1 4.46 1.5 6.68L12 16.94l-6.15 3.43 1.5-6.68-5.1-4.46 6.8-.62L12 2.25z" /></svg>
+                    </span>
+                    <div>
+                        <p class="font-semibold text-heading">Trustpilot</p>
+                        <p class="text-xs text-muted">Customer reviews</p>
+                    </div>
+                </div>
+                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Read what customers say about FreeNetly, or write your own review. Your feedback helps other admins choose the right panel.</p>
+                <a href="{{ config('billing.trustpilot_url') }}" target="_blank" rel="noopener" class="btn btn-secondary mt-5 self-start">
+                    Review us on Trustpilot <x-icon name="arrow-top-right" class="h-4 w-4" />
+                </a>
+            </div>
+        </div>
+    </section>
+
     {{-- CTA --}}
     <section class="relative mt-20 overflow-hidden rounded-[24px] border border-line bg-surface p-8 text-center sm:p-12">
         <div class="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-accent/10 blur-3xl"></div>
