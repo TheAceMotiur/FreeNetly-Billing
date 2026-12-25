@@ -207,6 +207,41 @@ class PolarService
     }
 
     /**
+     * Revoke (cancel immediately) a Polar subscription. A subscription that is
+     * already cancelled or missing counts as done.
+     */
+    public function revokeSubscription(string $subscriptionId, ?string $mode = null): void
+    {
+        $polar = $this->config($mode);
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar is not configured for this order.');
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->delete(rtrim((string) ($polar['api_url'] ?? ''), '/').'/subscriptions/'.rawurlencode($subscriptionId));
+
+        // Polar returns 403 when the subscription is already cancelled.
+        if ($response->failed() && ! in_array($response->status(), [403, 404], true)) {
+            $message = $response->json('detail')
+                ?? $response->json('error')
+                ?? 'Polar could not cancel the subscription (HTTP '.$response->status().').';
+
+            if (is_array($message)) {
+                $message = json_encode($message);
+            }
+
+            throw new RuntimeException((string) $message);
+        }
+    }
+
+    private function isConfiguredFor(array $polar): bool
+    {
+        return trim((string) ($polar['access_token'] ?? '')) !== '';
+    }
+
+    /**
      * Verify the Polar webhook signature (Standard Webhooks, plus the older
      * Polar HMAC scheme for secrets generated before 8 September 2026).
      *

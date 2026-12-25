@@ -8,13 +8,19 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\BillingService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(private BillingService $billing) {}
+
     public function index(Request $request): View
     {
+        // Keep old unpaid orders cleaned up even when cron is not active.
+        $this->billing->cancelStalePendingOrders();
+
         $ranges = [
             '7' => 'Last 7 days',
             '30' => 'Last 30 days',

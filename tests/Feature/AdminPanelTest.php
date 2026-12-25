@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -233,6 +234,7 @@ class AdminPanelTest extends TestCase
             'payment_gateway' => 'polar_live',
             'currency' => 'eur',
             'license_prefix' => 'fnet',
+            'pending_order_cancel_days' => 10,
             'polar_sandbox_access_token' => 'polar_oat_sandbox',
             'polar_sandbox_webhook_secret' => 'whsec_c2FuZGJveA==',
             'polar_live_access_token' => 'polar_oat_saved',
@@ -243,6 +245,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame('polar_live', Setting::getValue('payment_gateway'));
         $this->assertSame('EUR', Setting::getValue('currency'));
         $this->assertSame('FNET', Setting::getValue('license_prefix'));
+        $this->assertSame('10', (string) Setting::getValue('pending_order_cancel_days'));
         $this->assertSame('polar_oat_sandbox', Setting::getValue('polar_sandbox_access_token'));
         $this->assertSame('polar_oat_saved', Setting::getValue('polar_live_access_token'));
         $this->assertSame('github_pat_saved', Setting::getValue('update_token'));
@@ -381,5 +384,133 @@ class AdminPanelTest extends TestCase
         $this->post(route('admin.login.submit'), ['email' => 'login-admin@example.com', 'password' => 'secret1234'])
             ->assertRedirect(route('admin.dashboard'));
         $this->assertNotNull($loginAdmin->fresh()->last_login_at);
+    }
+
+    public function test_admin_can_cancel_paid_order_and_polar_subscription(): void
+    {
+        config([
+            'billing.payment_gateway' => 'polar_sandbox',
+            'billing.polar.sandbox.access_token' => 'polar_oat_sandbox',
+        ]);
+
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+
+        $order = Order::create([
+            'order_number' => 'ORD-PAID-SUB-1',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Jane Doe',
+            'customer_email' => 'jane@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'paid',
+            'payment_method' => 'polar_sandbox',
+            'paid_at' => now(),
+            'polar_subscription_id' => 'sub-1234',
+        ]);
+        $license = License::create([
+            'order_id' => $order->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-SUBC-AAAA-BBBB-CCCC',
+            'customer_email' => 'jane@example.com',
+            'status' => 'active',
+            'expires_at' => now()->addMonth(),
+            'max_ips' => 5,
+        ]);
+
+        // First Polar call fails and keeps the order active so the admin can retry.
+        Http::fakeSequence('sandbox-api.polar.sh/v1/subscriptions/*')
+            ->push(['detail' => 'Polar is down'], 500)
+            ->push(['id' => 'sub-1234', 'status' => 'canceled'], 200);
+
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $order))->assertSessionHas('error');
+        $this->assertSame('paid', $order->fresh()->status);
+        $this->assertSame('active', $license->fresh()->status);
+        $this->actingAs($admin)->post(route('admin.orders.cancel', $order), ['notes' => 'Customer request'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame('revoked', $license->fresh()->status);
+        Http::assertSent(fn ($request) => $request->method() === 'DELETE'
+            && $request->url() === 'https://sandbox-api.polar.sh/v1/subscriptions/sub-1234');
+    }
+
+    public function test_old_pending_orders_cancel_automatically_and_cancelled_orders_can_be_deleted(): void
+    {
+        $admin = $this->admin();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+
+        $old = Order::create([
+            'order_number' => 'ORD-OLD-1',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Old Buyer',
+            'customer_email' => 'old@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'pending',
+        ]);
+        $old->forceFill(['created_at' => now()->subDays(8)])->save();
+        $fresh = Order::create([
+            'order_number' => 'ORD-NEW-1',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'New Buyer',
+            'customer_email' => 'new@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.orders.index'))->assertOk();
+        $this->assertSame('cancelled', $old->fresh()->status);
+        $this->assertSame('pending', $fresh->fresh()->status);
+
+        // A pending order cannot be deleted.
+        $this->actingAs($admin)->delete(route('admin.orders.destroy', $fresh))->assertSessionHas('error');
+        $this->assertDatabaseHas('orders', ['id' => $fresh->id]);
+
+        // Deleting a cancelled paid order removes its license too.
+        $paidCancelled = Order::create([
+            'order_number' => 'ORD-CANC-2',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'yearly',
+            'customer_name' => 'Cancel Buyer',
+            'customer_email' => 'cancel@example.com',
+            'amount' => 216,
+            'currency' => 'USD',
+            'status' => 'cancelled',
+        ]);
+        $license = License::create([
+            'order_id' => $paidCancelled->id,
+            'plan_id' => $plan->id,
+            'license_key' => 'FNET-DELE-AAAA-BBBB-CCCC',
+            'customer_email' => 'cancel@example.com',
+            'status' => 'revoked',
+            'expires_at' => now()->addYear(),
+            'max_ips' => 5,
+        ]);
+
+        $this->actingAs($admin)->delete(route('admin.orders.destroy', $paidCancelled))
+            ->assertRedirect(route('admin.orders.index'));
+        $this->assertDatabaseMissing('orders', ['id' => $paidCancelled->id]);
+        $this->assertDatabaseMissing('licenses', ['id' => $license->id]);
+
+        // Setting 0 turns automatic cancel off.
+        Setting::setValue('pending_order_cancel_days', '0');
+        $anotherOld = Order::create([
+            'order_number' => 'ORD-OLD-2',
+            'plan_id' => $plan->id,
+            'billing_cycle' => 'monthly',
+            'customer_name' => 'Old Buyer 2',
+            'customer_email' => 'old2@example.com',
+            'amount' => 20,
+            'currency' => 'USD',
+            'status' => 'pending',
+        ]);
+        $anotherOld->forceFill(['created_at' => now()->subDays(30)])->save();
+        $this->actingAs($admin)->get(route('admin.orders.index'))->assertOk();
+        $this->assertSame('pending', $anotherOld->fresh()->status);
     }
 }

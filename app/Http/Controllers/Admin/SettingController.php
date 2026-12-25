@@ -21,6 +21,7 @@ class SettingController extends Controller
                 'payment_gateway' => $values['payment_gateway'] ?? config('billing.payment_gateway'),
                 'currency' => $values['currency'] ?? config('billing.currency'),
                 'license_prefix' => $values['license_prefix'] ?? config('billing.license_prefix'),
+                'pending_order_cancel_days' => $values['pending_order_cancel_days'] ?? 7,
                 'polar_sandbox_access_token' => $values['polar_sandbox_access_token'] ?? config('billing.polar.sandbox.access_token'),
                 'polar_sandbox_webhook_secret' => $values['polar_sandbox_webhook_secret'] ?? config('billing.polar.sandbox.webhook_secret'),
                 'polar_live_access_token' => $values['polar_live_access_token'] ?? config('billing.polar.live.access_token'),
@@ -53,6 +54,7 @@ class SettingController extends Controller
             'payment_gateway' => ['required', 'in:polar_sandbox,polar_live'],
             'currency' => ['required', 'string', 'size:3', 'alpha'],
             'license_prefix' => ['required', 'string', 'min:2', 'max:8', 'alpha_num'],
+            'pending_order_cancel_days' => ['nullable', 'integer', 'between:0,365'],
             'polar_sandbox_access_token' => ['nullable', 'string', 'max:500'],
             'polar_sandbox_webhook_secret' => ['nullable', 'string', 'max:500'],
             'polar_live_access_token' => ['nullable', 'string', 'max:500'],
@@ -83,7 +85,7 @@ class SettingController extends Controller
 
         // Ordinary fields are only changed when the form sends them.
         $optional = [
-            'notification_email', 'mail_mailer', 'mail_host', 'mail_port',
+            'pending_order_cancel_days', 'notification_email', 'mail_mailer', 'mail_host', 'mail_port',
             'mail_scheme', 'mail_username', 'mail_from_address', 'mail_from_name',
         ];
 

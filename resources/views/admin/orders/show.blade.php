@@ -91,6 +91,25 @@
                         Cancel order
                     </button>
                 </form>
+            @elseif ($order->isPaid())
+                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="rounded-xl border border-danger/30 bg-surface p-5" onsubmit="return confirm('Cancel this paid order? This also cancels the subscription in Polar and revokes the license.');">
+                    @csrf
+                    <h2 class="font-semibold text-danger">Cancel active order</h2>
+                    <p class="mt-1 text-xs text-muted">This cancels the order, revokes its license and cancels the subscription in Polar now. Polar does not refund automatically.</p>
+                    <button type="submit" class="mt-3 w-full rounded-lg border border-danger/30 px-4 py-2 text-sm text-danger hover:bg-danger/10">
+                        Cancel order and subscription
+                    </button>
+                </form>
+            @elseif ($order->status === 'cancelled')
+                <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" class="rounded-xl border border-danger/30 bg-surface p-5" onsubmit="return confirm('Delete this cancelled order? This cannot be undone.');">
+                    @csrf
+                    @method('DELETE')
+                    <h2 class="font-semibold text-danger">Delete cancelled order</h2>
+                    <p class="mt-1 text-xs text-muted">This removes the order and its license record from the database. This cannot be undone.</p>
+                    <button type="submit" class="mt-3 w-full rounded-lg border border-danger/30 px-4 py-2 text-sm text-danger hover:bg-danger/10">
+                        Delete order
+                    </button>
+                </form>
             @else
                 <div class="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
                     This order is {{ $order->status }}. No action is needed.

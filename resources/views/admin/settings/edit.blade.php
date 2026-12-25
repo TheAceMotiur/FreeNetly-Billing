@@ -42,6 +42,12 @@
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 uppercase focus:border-accent focus:outline-none">
                 </div>
             </div>
+            <div class="mt-4 max-w-xs">
+                <label for="pending_order_cancel_days" class="mb-1 block text-sm text-body">Cancel unpaid pending orders after (days)</label>
+                <input id="pending_order_cancel_days" name="pending_order_cancel_days" type="number" min="0" max="365" value="{{ old('pending_order_cancel_days', $current['pending_order_cancel_days']) }}"
+                       class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
+                <p class="mt-1 text-xs text-muted">Pending orders with no payment are cancelled after this many days. Use 0 to turn this off. The cleanup runs every hour with cron, and also when you open the admin dashboard or orders page.</p>
+            </div>
         </section>
 
         <section class="rounded-xl border border-line bg-surface p-6">

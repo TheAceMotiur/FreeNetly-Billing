@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Plan;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -13,6 +14,7 @@ class BillingService
     public function __construct(
         private LicenseService $licenses,
         private NotificationService $notifications,
+        private PolarService $polar,
     ) {}
 
     public function createOrder(Plan $plan, string $cycle, string $name, string $email, string $paymentMethod = 'polar_sandbox'): Order
@@ -95,18 +97,76 @@ class BillingService
         });
     }
 
+    /**
+     * Cancel a pending or paid order. A paid order also cancels its Polar
+     * subscription first. When Polar fails, the order stays as it is so the
+     * admin can try again. Cancelling a paid order revokes its license.
+     */
     public function cancel(Order $order, ?string $notes = null): Order
     {
-        if (! $order->isPending()) {
-            throw new RuntimeException('Only pending orders can be cancelled.');
+        if (! in_array($order->status, ['pending', 'paid'], true)) {
+            throw new RuntimeException('This order cannot be cancelled.');
         }
 
-        $order->update([
-            'status' => 'cancelled',
-            'notes' => $notes ?? $order->notes,
-        ]);
+        $subscriptionId = trim((string) $order->polar_subscription_id);
 
-        return $order->refresh();
+        if ($order->isPaid() && $subscriptionId !== '') {
+            $mode = match ($order->payment_method) {
+                'polar_live' => 'live',
+                'polar_sandbox' => 'sandbox',
+                default => null,
+            };
+
+            $this->polar->revokeSubscription($subscriptionId, $mode);
+        }
+
+        return DB::transaction(function () use ($order, $notes) {
+            $order = Order::with('license')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            $order->update([
+                'status' => 'cancelled',
+                'notes' => $notes ?? $order->notes,
+            ]);
+
+            if ($order->license && $order->license->status !== 'revoked') {
+                $this->licenses->revoke($order->license);
+            }
+
+            return $order->refresh();
+        });
+    }
+
+    /**
+     * Cancel pending unpaid orders older than the configured number of days.
+     * A setting of 0 turns this off.
+     */
+    public function cancelStalePendingOrders(?int $days = null): int
+    {
+        if ($days === null) {
+            $value = Setting::getValue('pending_order_cancel_days');
+            $days = ($value === null || $value === '') ? 7 : (int) $value;
+        }
+
+        if ($days <= 0) {
+            return 0;
+        }
+
+        $orders = Order::where('status', 'pending')
+            ->where('created_at', '<=', now()->subDays($days))
+            ->get();
+
+        $count = 0;
+
+        foreach ($orders as $order) {
+            try {
+                $this->cancel($order, 'Cancelled automatically after '.$days.' days without payment.');
+                $count++;
+            } catch (RuntimeException) {
+                // Keep this order pending so the next run can try again.
+            }
+        }
+
+        return $count;
     }
 
     private function newOrderNumber(): string

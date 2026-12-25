@@ -90,7 +90,16 @@
                         <td class="px-4 py-3 capitalize">{{ $order->status }}</td>
                         <td class="px-4 py-3 text-muted">{{ $order->created_at->format('Y-m-d H:i') }}</td>
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="text-accent hover:underline">View</a>
+                            <div class="flex items-center justify-end gap-3">
+                                <a href="{{ route('admin.orders.show', $order) }}" class="text-accent hover:underline">View</a>
+                                @if ($order->status === 'cancelled')
+                                    <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" onsubmit="return confirm('Delete this cancelled order? This cannot be undone.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-danger hover:underline">Delete</button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

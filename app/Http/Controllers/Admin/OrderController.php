@@ -9,6 +9,7 @@ use App\Services\BillingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,6 +20,9 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
+        // Also clean up old unpaid orders when the admin opens the list.
+        $this->billing->cancelStalePendingOrders();
+
         $status = $request->query('status');
         $status = in_array($status, ['pending', 'paid', 'cancelled'], true) ? $status : null;
 
@@ -103,6 +107,26 @@ class OrderController extends Controller
         }
 
         return redirect()->route('admin.orders.show', $order)->with('status', 'Order cancelled.');
+    }
+
+    public function destroy(Order $order): RedirectResponse
+    {
+        if ($order->status !== 'cancelled') {
+            return back()->with('error', 'Only cancelled orders can be deleted.');
+        }
+
+        DB::transaction(function () use ($order) {
+            $order->load('license.activations');
+
+            if ($order->license) {
+                $order->license->activations()->delete();
+                $order->license->delete();
+            }
+
+            $order->delete();
+        });
+
+        return redirect()->route('admin.orders.index')->with('status', 'Cancelled order deleted.');
     }
 
     private function filteredQuery(Request $request, ?string $status): Builder
