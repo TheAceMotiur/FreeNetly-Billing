@@ -992,6 +992,9 @@ $PHPMYADMIN_INCLUDE
 </VirtualHost>
 EOF
 a2ensite freenetly-panel >/dev/null
+if [ -e /etc/apache2/sites-enabled/000-default.conf ]; then
+a2dissite 000-default >/dev/null 2>&1 || true
+fi
 if ! apache2ctl configtest >/dev/null 2>&1; then
 apache2ctl configtest || true
 die "Apache rejected the panel configuration."
