@@ -1,6 +1,6 @@
 @extends('layouts.account')
 
-@section('title', 'Support Tickets — FreeNetly')
+@section('title', 'Support Tickets — OneNetly')
 
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">

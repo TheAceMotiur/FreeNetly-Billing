@@ -1,20 +1,20 @@
 @php
-    $seoTitle = trim($__env->yieldContent('title', 'FreeNetly — Web Control Panel for Debian and Ubuntu Servers'));
-    $seoDescription = trim($__env->yieldContent('description', 'FreeNetly is a web control panel for Debian and Ubuntu servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and backups from one dashboard.'));
+    $seoTitle = trim($__env->yieldContent('title', 'OneNetly — Web Control Panel for Debian and Ubuntu Servers'));
+    $seoDescription = trim($__env->yieldContent('description', 'OneNetly is a web control panel for Debian and Ubuntu servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and backups from one dashboard.'));
     $seoRobots = trim($__env->yieldContent('robots', $robots ?? 'index, follow'));
     $seoType = trim($__env->yieldContent('og_type', 'website'));
     $seoCanonical = url()->current();
     $seoImage = asset('brand/icon-512.png');
-    $seoImageAlt = 'FreeNetly logo';
+    $seoImageAlt = 'OneNetly logo';
     $seoSchema = trim($__env->yieldContent('schema'));
     if ($seoSchema === '') {
         $seoSchema = json_encode([
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
-            'name' => 'FreeNetly',
+            'name' => 'OneNetly',
             'url' => url('/'),
             'logo' => $seoImage,
-            'description' => 'FreeNetly is a web control panel for Debian and Ubuntu servers.',
+            'description' => 'OneNetly is a web control panel for Debian and Ubuntu servers.',
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 @endphp
@@ -23,13 +23,13 @@
 <title>{{ $seoTitle }}</title>
 <meta name="description" content="{{ $seoDescription }}">
 <meta name="robots" content="{{ $seoRobots }}">
-<meta name="author" content="FreeNetly">
-<meta name="application-name" content="FreeNetly">
+<meta name="author" content="OneNetly">
+<meta name="application-name" content="OneNetly">
 <meta name="theme-color" content="#fcfcfc">
 <link rel="canonical" href="{{ $seoCanonical }}">
 
 <meta property="og:type" content="{{ $seoType }}">
-<meta property="og:site_name" content="FreeNetly">
+<meta property="og:site_name" content="OneNetly">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="{{ $seoTitle }}">
 <meta property="og:description" content="{{ $seoDescription }}">
@@ -49,7 +49,7 @@
 
 <script>
     (function () {
-        var key = 'freenetly-theme';
+        var key = 'onenetly-theme';
         var saved = null;
         try {
             saved = localStorage.getItem(key);

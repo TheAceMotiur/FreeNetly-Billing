@@ -1,6 +1,6 @@
 {
-    "name": "FreeNetly",
-    "short_name": "FreeNetly",
+    "name": "OneNetly",
+    "short_name": "OneNetly",
     "description": "Web control panel for Debian and Ubuntu servers.",
     "start_url": "/",
     "display": "standalone",

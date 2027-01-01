@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Order '.$order->order_number.' — FreeNetly')
+@section('title', 'Order '.$order->order_number.' — OneNetly')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

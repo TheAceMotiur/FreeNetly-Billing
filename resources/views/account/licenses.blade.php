@@ -1,6 +1,6 @@
 @extends('layouts.account')
 
-@section('title', 'My Licenses — FreeNetly')
+@section('title', 'My Licenses — OneNetly')
 
 @section('content')
     <div>

@@ -140,9 +140,9 @@
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="notification_email" class="mb-1 block text-sm text-body">Admin notification email</label>
-                    <input id="notification_email" name="notification_email" type="email" maxlength="190" value="{{ old('notification_email', $current['notification_email']) }}" placeholder="support@freenetly.com"
+                    <input id="notification_email" name="notification_email" type="email" maxlength="190" value="{{ old('notification_email', $current['notification_email']) }}" placeholder="support@onenetly.com"
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
-                    <p class="mt-1 text-xs text-muted">New tickets and customer replies go to this address. Empty uses support@freenetly.com.</p>
+                    <p class="mt-1 text-xs text-muted">New tickets and customer replies go to this address. Empty uses support@onenetly.com.</p>
                 </div>
                 <div>
                     <label for="mail_mailer" class="mb-1 block text-sm text-body">Mailer</label>
@@ -194,12 +194,12 @@
                 </div>
                 <div>
                     <label for="mail_from_address" class="mb-1 block text-sm text-body">From address</label>
-                    <input id="mail_from_address" name="mail_from_address" type="email" maxlength="190" value="{{ old('mail_from_address', $current['mail_from_address']) }}" placeholder="support@freenetly.com"
+                    <input id="mail_from_address" name="mail_from_address" type="email" maxlength="190" value="{{ old('mail_from_address', $current['mail_from_address']) }}" placeholder="support@onenetly.com"
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
                 </div>
                 <div>
                     <label for="mail_from_name" class="mb-1 block text-sm text-body">From name</label>
-                    <input id="mail_from_name" name="mail_from_name" type="text" maxlength="120" value="{{ old('mail_from_name', $current['mail_from_name']) }}" placeholder="FreeNetly"
+                    <input id="mail_from_name" name="mail_from_name" type="text" maxlength="120" value="{{ old('mail_from_name', $current['mail_from_name']) }}" placeholder="OneNetly"
                            class="w-full rounded-lg border border-line-strong bg-surface-deep px-3 py-2 focus:border-accent focus:outline-none">
                 </div>
             </div>

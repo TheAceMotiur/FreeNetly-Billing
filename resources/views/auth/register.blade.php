@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Create an Account — FreeNetly')
-@section('description', 'Create a free FreeNetly account to keep all your licenses, server IP activations and orders in one place.')
+@section('title', 'Create an Account — OneNetly')
+@section('description', 'Create a free OneNetly account to keep all your licenses, server IP activations and orders in one place.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

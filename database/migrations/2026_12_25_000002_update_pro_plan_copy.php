@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /**
-     * FreeNetly is a web control panel license, not a hosting sales tool.
+     * OneNetly is a web control panel license, not a hosting sales tool.
      * Remove the old reseller wording and flag from the Pro plan.
      */
     public function up(): void

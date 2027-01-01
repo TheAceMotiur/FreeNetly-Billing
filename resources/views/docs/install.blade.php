@@ -1,17 +1,17 @@
 @extends('layouts.docs')
 
-@section('title', 'Install the Panel — FreeNetly Docs')
-@section('description', 'Install the FreeNetly web control panel on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server with one command.')
+@section('title', 'Install the Panel — OneNetly Docs')
+@section('description', 'Install the OneNetly web control panel on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server with one command.')
 
 @section('content')
     <h1 class="text-3xl font-bold">Install the panel</h1>
     <p class="mt-3 text-muted">
-        FreeNetly runs on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server. The installer needs a root shell.
+        OneNetly runs on a fresh Debian, Ubuntu, Linux Mint or Pop!_OS server. The installer needs a root shell.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">Install the panel</h2>
     <p class="mt-2 text-sm text-muted">Run this command on the server:</p>
-    <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>curl -fsSL https://freenetly.com/install.sh | sudo bash</code></pre>
+    <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>curl -fsSL https://onenetly.com/install.sh | sudo bash</code></pre>
 
     <h2 class="mt-8 text-xl font-semibold">Or from a local copy</h2>
     <pre class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface p-4 text-xs text-body-strong"><code>sudo ./install.sh</code></pre>
@@ -20,7 +20,7 @@
     <ul class="mt-3 list-inside list-disc space-y-1 text-sm text-body">
         <li>Installs Apache, MariaDB, PHP with PHP-FPM, Certbot, phpMyAdmin, Roundcube, vsftpd and WP-CLI.</li>
         <li>Creates the panel database in MariaDB.</li>
-        <li>Installs the panel in <code class="font-mono text-body-strong">/var/www/freenetly-panel</code>.</li>
+        <li>Installs the panel in <code class="font-mono text-body-strong">/var/www/onenetly-panel</code>.</li>
         <li>Serves the user panel on HTTPS port 2083 and the admin panel on HTTPS port 2087.</li>
         <li>Adds a daily backup job at 02:30.</li>
     </ul>

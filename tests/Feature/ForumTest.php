@@ -134,7 +134,7 @@ class ForumTest extends TestCase
             'user_id' => $user->id,
             'category' => 'general',
             'title' => 'Welcome to the forum',
-            'body' => 'Ask your FreeNetly questions here.',
+            'body' => 'Ask your OneNetly questions here.',
             'last_reply_at' => now(),
         ], $overrides));
 

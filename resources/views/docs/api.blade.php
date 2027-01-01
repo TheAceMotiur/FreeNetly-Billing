@@ -1,12 +1,12 @@
 @extends('layouts.docs')
 
-@section('title', 'License API — FreeNetly Docs')
-@section('description', 'Reference for the FreeNetly License API: activate, validate and deactivate a server IP with JSON requests.')
+@section('title', 'License API — OneNetly Docs')
+@section('description', 'Reference for the OneNetly License API: activate, validate and deactivate a server IP with JSON requests.')
 
 @section('content')
     <h1 class="text-3xl font-bold">License API</h1>
     <p class="mt-3 text-muted">
-        The FreeNetly panel calls these JSON endpoints. Base path: <code class="font-mono text-body-strong">/api/v1</code>.
+        The OneNetly panel calls these JSON endpoints. Base path: <code class="font-mono text-body-strong">/api/v1</code>.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">Activate a server IP</h2>

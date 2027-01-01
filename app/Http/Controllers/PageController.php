@@ -6,7 +6,7 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
-    public const SUPPORT_EMAIL = 'support@freenetly.com';
+    public const SUPPORT_EMAIL = 'support@onenetly.com';
 
     public function faq(): View
     {

@@ -84,7 +84,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Admin inbox for new support tickets and customer replies. Empty uses
-    | support@freenetly.com.
+    | support@onenetly.com.
     |
     */
 
@@ -104,11 +104,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Product Hunt and Trustpilot links shown on the website. Change them with
-    | PRODUCTHUNT_URL and TRUSTPILOT_URL when the FreeNetly pages are live.
+    | PRODUCTHUNT_URL and TRUSTPILOT_URL when the OneNetly pages are live.
     |
     */
 
-    'producthunt_url' => env('PRODUCTHUNT_URL', 'https://www.producthunt.com/products/freenetly'),
-    'trustpilot_url' => env('TRUSTPILOT_URL', 'https://www.trustpilot.com/review/freenetly.com'),
+    'producthunt_url' => env('PRODUCTHUNT_URL', 'https://www.producthunt.com/products/onenetly'),
+    'trustpilot_url' => env('TRUSTPILOT_URL', 'https://www.trustpilot.com/review/onenetly.com'),
 
 ];

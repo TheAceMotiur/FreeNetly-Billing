@@ -20,7 +20,7 @@ class OrderPaidNotification extends Notification
         $this->order->loadMissing('plan', 'license');
 
         return (new MailMessage)
-            ->subject('Your FreeNetly license is ready ('.$this->order->order_number.')')
+            ->subject('Your OneNetly license is ready ('.$this->order->order_number.')')
             ->view('emails.order-paid', [
                 'order' => $this->order,
                 'plan' => $this->order->plan,

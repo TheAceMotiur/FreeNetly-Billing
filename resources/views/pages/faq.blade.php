@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'FAQ — FreeNetly Licenses, Servers and Payments')
-@section('description', 'Find answers about FreeNetly plans, license keys, server IP activation, billing cycles, payments through Polar and your customer account.')
+@section('title', 'FAQ — OneNetly Licenses, Servers and Payments')
+@section('description', 'Find answers about OneNetly plans, license keys, server IP activation, billing cycles, payments through Polar and your customer account.')
 @section('schema')
 {!! json_encode([
     '@'.'context' => 'https://schema.org',
@@ -60,7 +60,7 @@
             'name' => 'Can I use a license without internet?',
             'acceptedAnswer' => [
                 '@type' => 'Answer',
-                'text' => 'No. The FreeNetly panel must reach this website to validate its license.',
+                'text' => 'No. The OneNetly panel must reach this website to validate its license.',
             ],
         ],
         [
@@ -124,7 +124,7 @@
             </div>
             <div class="card p-5">
                 <h3 class="font-semibold text-heading">Can I use a license without internet?</h3>
-                <p class="mt-2 text-sm leading-relaxed text-muted">No. The FreeNetly panel must reach this website to validate its license.</p>
+                <p class="mt-2 text-sm leading-relaxed text-muted">No. The OneNetly panel must reach this website to validate its license.</p>
             </div>
             <div class="card p-5">
                 <h3 class="font-semibold text-heading">Is my license key secret?</h3>

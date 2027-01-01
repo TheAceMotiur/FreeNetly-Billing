@@ -1,6 +1,6 @@
 @extends('layouts.account')
 
-@section('title', 'Ticket #'.$ticket->id.' — FreeNetly')
+@section('title', 'Ticket #'.$ticket->id.' — OneNetly')
 
 @section('content')
     <a href="{{ route('account.tickets.index') }}" class="text-sm text-muted hover:text-heading">← Back to support tickets</a>
@@ -28,7 +28,7 @@
             <article class="card p-5 {{ $message->isFromAdmin() ? 'border-accent/30' : '' }}">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                     <span class="font-semibold text-body-strong">
-                        {{ $message->isFromAdmin() ? 'FreeNetly support' : ($message->user?->name ?? 'You') }}
+                        {{ $message->isFromAdmin() ? 'OneNetly support' : ($message->user?->name ?? 'You') }}
                     </span>
                     <span>{{ $message->created_at?->format('Y-m-d H:i') }}</span>
                 </div>

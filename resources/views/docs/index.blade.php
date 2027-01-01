@@ -1,18 +1,18 @@
 @extends('layouts.docs')
 
-@section('title', 'FreeNetly Docs — Installation, Activation and License API')
-@section('description', 'Read the FreeNetly documentation. Learn how to install the web control panel on Debian or Ubuntu, activate a license key on your server IP and use the License API.')
+@section('title', 'OneNetly Docs — Installation, Activation and License API')
+@section('description', 'Read the OneNetly documentation. Learn how to install the web control panel on Debian or Ubuntu, activate a license key on your server IP and use the License API.')
 
 @section('content')
-    <h1 class="text-3xl font-bold">FreeNetly docs</h1>
+    <h1 class="text-3xl font-bold">OneNetly docs</h1>
     <p class="mt-3 text-muted">
-        FreeNetly is a web control panel for Debian and Ubuntu servers. It brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one dashboard. This website is the home of FreeNetly licenses: compare plans, activate a key on your server and manage everything from your account.
+        OneNetly is a web control panel for Debian and Ubuntu servers. It brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one dashboard. This website is the home of OneNetly licenses: compare plans, activate a key on your server and manage everything from your account.
     </p>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2">
         <a href="{{ route('docs.show', 'install') }}" class="rounded-xl border border-line bg-surface p-5 hover:border-accent">
             <h2 class="font-semibold">Install the panel</h2>
-            <p class="mt-1 text-sm text-muted">Install FreeNetly on a fresh Debian or Ubuntu server and open the panel.</p>
+            <p class="mt-1 text-sm text-muted">Install OneNetly on a fresh Debian or Ubuntu server and open the panel.</p>
         </a>
         <a href="{{ route('docs.show', 'activation') }}" class="rounded-xl border border-line bg-surface p-5 hover:border-accent">
             <h2 class="font-semibold">Activate a license</h2>

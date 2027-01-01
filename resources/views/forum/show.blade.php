@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $thread->title.' — FreeNetly Forum')
+@section('title', $thread->title.' — OneNetly Forum')
 
 @section('content')
     <div class="max-w-3xl">
@@ -43,7 +43,7 @@
                         <span class="font-semibold text-body-strong">
                             {{ $reply->user?->name ?? 'Former member' }}
                             @if ($reply->isFromAdmin())
-                                <span class="ml-1 badge border-accent/30 bg-accent/10 text-accent">FreeNetly team</span>
+                                <span class="ml-1 badge border-accent/30 bg-accent/10 text-accent">OneNetly team</span>
                             @endif
                         </span>
                         <span>{{ $reply->created_at?->format('Y-m-d H:i') }}</span>

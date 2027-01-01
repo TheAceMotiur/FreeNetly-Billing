@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'New Forum Thread — FreeNetly')
+@section('title', 'New Forum Thread — OneNetly')
 
 @section('content')
     <div class="max-w-3xl">

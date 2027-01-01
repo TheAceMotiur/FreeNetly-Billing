@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'freenetly-theme';
+const STORAGE_KEY = 'onenetly-theme';
 
 function syncTheme(theme) {
     const dark = theme === 'dark';

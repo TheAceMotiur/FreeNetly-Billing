@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Support — FreeNetly')
-@section('description', 'Contact FreeNetly support for help with a license, an order, server IP activation or your customer account.')
+@section('title', 'Contact Support — OneNetly')
+@section('description', 'Contact OneNetly support for help with a license, an order, server IP activation or your customer account.')
 
 @section('content')
     <div class="max-w-3xl">

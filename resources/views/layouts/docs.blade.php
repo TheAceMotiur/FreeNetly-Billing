@@ -22,7 +22,7 @@
 
                 <div class="lg:hidden">
                 <p class="mt-4 flex items-center gap-2 border-t border-line pt-4 text-xs font-semibold uppercase tracking-wider text-muted">
-                    <x-icon name="squares" class="h-4 w-4 text-accent" /> FreeNetly
+                    <x-icon name="squares" class="h-4 w-4 text-accent" /> OneNetly
                 </p>
                 <nav class="mt-3 space-y-0.5 text-sm">
                     <a href="{{ route('home') }}" class="side-link"><x-icon name="home" class="h-4 w-4 shrink-0" /> Home</a>
@@ -47,7 +47,7 @@
 
     <footer class="mt-10 border-t border-line bg-surface-deep/70 py-8">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-faint sm:px-6 lg:px-8">
-            <p>FreeNetly — Web control panel for Debian and Ubuntu servers</p>
+            <p>OneNetly — Web control panel for Debian and Ubuntu servers</p>
             <nav class="flex flex-wrap gap-5">
                 <a href="{{ route('pricing') }}" class="transition hover:text-body-strong">Pricing</a>
                 <a href="{{ route('faq') }}" class="transition hover:text-body-strong">FAQ</a>

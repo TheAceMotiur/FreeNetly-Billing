@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Licenses and Pricing — FreeNetly Web Control Panel')
-@section('description', 'Compare FreeNetly license plans. The Free plan covers one server IP for personal use. Pro adds five server IPs and API access for $20 per month or $216 per year.')
+@section('title', 'Licenses and Pricing — OneNetly Web Control Panel')
+@section('description', 'Compare OneNetly license plans. The Free plan covers one server IP for personal use. Pro adds five server IPs and API access for $20 per month or $216 per year.')
 @section('schema')
 @php
     $offers = [];
@@ -52,9 +52,9 @@
 {!! json_encode([
     '@'.'context' => 'https://schema.org',
     '@type' => 'Product',
-    'name' => 'FreeNetly Web Control Panel License',
-    'description' => 'License for the FreeNetly web control panel for Debian and Ubuntu servers.',
-    'brand' => ['@type' => 'Brand', 'name' => 'FreeNetly'],
+    'name' => 'OneNetly Web Control Panel License',
+    'description' => 'License for the OneNetly web control panel for Debian and Ubuntu servers.',
+    'brand' => ['@type' => 'Brand', 'name' => 'OneNetly'],
     'url' => route('pricing'),
     'offers' => $offers,
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
@@ -63,7 +63,7 @@
 @section('content')
     <div class="mx-auto mb-12 max-w-2xl text-center">
         <p class="eyebrow"><x-icon name="tag" class="h-3.5 w-3.5" /> Pricing</p>
-        <h1 class="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-4xl">FreeNetly licenses and pricing</h1>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-4xl">OneNetly licenses and pricing</h1>
         <p class="mt-3 text-muted">Choose the plan that fits your servers. Your license key activates on your server IP as soon as checkout completes.</p>
     </div>
 
@@ -137,7 +137,7 @@
             <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">1</span> Choose a plan and a billing cycle.</li>
             <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">2</span> Enter your name and email to create your order.</li>
             <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">3</span> Complete payment on Polar. Your license key appears on the order page.</li>
-            <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">4</span> Enter the license key in your FreeNetly panel. It activates on your server IP.</li>
+            <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">4</span> Enter the license key in your OneNetly panel. It activates on your server IP.</li>
             <li class="flex gap-3"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-accent">5</span> Moved to a new server? <a href="{{ route('licenses.index') }}" class="link">Open My License</a> and change the IP yourself.</li>
         </ol>
     </div>

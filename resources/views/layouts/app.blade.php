@@ -33,7 +33,7 @@
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4 sm:px-6 lg:px-8">
                 <div class="lg:col-span-2">
                     <x-logo />
-                    <p class="mt-4 max-w-sm text-sm text-muted">FreeNetly is a web control panel for Debian and Ubuntu servers. Buy a license, activate it on your server IP and manage it from your account.</p>
+                    <p class="mt-4 max-w-sm text-sm text-muted">OneNetly is a web control panel for Debian and Ubuntu servers. Buy a license, activate it on your server IP and manage it from your account.</p>
                     <p class="mt-4 inline-flex items-center gap-2 rounded-full border border-success/25 bg-success/10 px-3 py-1 text-xs font-medium text-success">
                         <x-icon name="shield-check" class="h-4 w-4" /> Payments handled by Polar
                     </p>
@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div class="border-t border-line">
-                <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-faint sm:px-6 lg:px-8">© {{ date('Y') }} FreeNetly. All rights reserved.</p>
+                <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-faint sm:px-6 lg:px-8">© {{ date('Y') }} OneNetly. All rights reserved.</p>
             </div>
         </footer>
     </div>

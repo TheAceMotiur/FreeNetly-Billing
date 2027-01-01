@@ -1,4 +1,4 @@
-# FreeNetly launch kit: Product Hunt and Trustpilot
+# OneNetly launch kit: Product Hunt and Trustpilot
 
 This file has the text and the steps for both platforms. The website badges
 link to `PRODUCTHUNT_URL` and `TRUSTPILOT_URL` in `config/billing.php`.
@@ -10,27 +10,27 @@ The default values are placeholders until the pages are live.
 
 ### Listing details
 
-- **Name:** FreeNetly
+- **Name:** OneNetly
 - **Tagline (47 chars, limit 60):** Web control panel for Debian and Ubuntu servers
 - **Alternate tagline (56 chars):** Run websites, email, DNS and backups from one dashboard
-- **Website:** https://freenetly.com
+- **Website:** https://onenetly.com
 - **Pricing:** Free plan with an optional paid Pro plan
 - **Categories / topics:** Developer Tools, Web Hosting, Linux, SaaS, Tech
 - **Logo:** use `public/brand/icon-512.png` (square, 240x240 or larger)
 
 ### Short description (about 235 chars)
 
-FreeNetly is a web control panel for Debian and Ubuntu servers. Manage Apache
+OneNetly is a web control panel for Debian and Ubuntu servers. Manage Apache
 websites, MariaDB databases, email, DNS, FTP and backups in one clean dashboard.
 Free plan for one server; Pro adds five server IPs, API access and priority support.
 
 ### Maker's first comment (post this right after launch)
 
-> Hi Product Hunt! I'm the maker of FreeNetly.
+> Hi Product Hunt! I'm the maker of OneNetly.
 >
 > Setting up a fresh Debian or Ubuntu server usually means editing Apache
 > configs, MariaDB users, DNS zones, FTP accounts and backup scripts by hand.
-> FreeNetly puts all of that in one clean web dashboard so you can get a server
+> OneNetly puts all of that in one clean web dashboard so you can get a server
 > online in minutes.
 >
 > What it does today:
@@ -43,29 +43,29 @@ Free plan for one server; Pro adds five server IPs, API access and priority supp
 > $20 per month (or $216 per year) and covers five server IPs, API access and
 > priority support. Payments and invoices are handled by Polar.
 >
-> I'd love your feedback: which feature would make FreeNetly useful for your
+> I'd love your feedback: which feature would make OneNetly useful for your
 > servers, and what is missing for your first install?
 >
 > Thanks for checking it out!
 
 ### Screenshots to upload (1270x760 or wider, PNG)
 
-1. Home page hero: https://freenetly.com
-2. Pricing page with Free and Pro cards: https://freenetly.com/pricing
+1. Home page hero: https://onenetly.com
+2. Pricing page with Free and Pro cards: https://onenetly.com/pricing
 3. A control panel dashboard screenshot from your own server
 4. My Account page with an active license and order
-5. Docs page: https://freenetly.com/docs
+5. Docs page: https://onenetly.com/docs
 
 ### Steps
 
 1. Sign in at https://www.producthunt.com with your personal account.
-2. Open https://www.producthunt.com/posts/new and connect the FreeNetly website.
+2. Open https://www.producthunt.com/posts/new and connect the OneNetly website.
 3. Fill in the name, tagline, short description, topics and pricing from above.
 4. Upload the logo and screenshots. Add the maker comment in the "Maker comment" box.
 5. Schedule the launch for 12:01 AM Pacific Time, on a Tuesday, Wednesday or Thursday.
 6. On launch day, share the post link, reply to every comment and thank voters.
 7. Copy the public post URL (for example
-   `https://www.producthunt.com/posts/freenetly`). Put it in `PRODUCTHUNT_URL`,
+   `https://www.producthunt.com/posts/onenetly`). Put it in `PRODUCTHUNT_URL`,
    or tell me the link and I will update the website.
 8. Optional: replace the home page link with the official Product Hunt "Upvote"
    badge when the post is live.
@@ -77,16 +77,16 @@ Free plan for one server; Pro adds five server IPs, API access and priority supp
 ### Steps
 
 1. Go to https://business.trustpilot.com and create a free business account for
-   FreeNetly.
-2. Add the company domain: `freenetly.com`.
+   OneNetly.
+2. Add the company domain: `onenetly.com`.
 3. Verify the domain. Trustpilot sends a verification email to an address on the
    domain, or gives you a DNS TXT record. Add it to your DNS panel.
 4. Set the company details:
-   - **Company name:** FreeNetly
-   - **Website:** https://freenetly.com
+   - **Company name:** OneNetly
+   - **Website:** https://onenetly.com
    - **Category:** Web hosting company (or Software company)
-   - **Support email:** support@freenetly.com
-   - **Description:** FreeNetly is a web control panel for Debian and Ubuntu
+   - **Support email:** support@onenetly.com
+   - **Description:** OneNetly is a web control panel for Debian and Ubuntu
      servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and
      backups from one dashboard. Licenses activate on your server IP and can be
      moved to a new IP from your account.
@@ -96,13 +96,13 @@ Free plan for one server; Pro adds five server IPs, API access and priority supp
 
 ### Review invite email template
 
-**Subject:** How is FreeNetly working for you?
+**Subject:** How is OneNetly working for you?
 
 **Body:**
 
 > Hi {{customer_name}},
 >
-> Thanks for using FreeNetly on your server. We would like to know how it is
+> Thanks for using OneNetly on your server. We would like to know how it is
 > going for you.
 >
 > Could you take one minute to write a review? Your honest feedback helps us
@@ -114,7 +114,7 @@ Free plan for one server; Pro adds five server IPs, API access and priority supp
 > your account and we will help you first.
 >
 > Thanks,
-> The FreeNetly team
+> The OneNetly team
 
 ### Trustpilot rules and tips
 
@@ -134,8 +134,8 @@ Free plan for one server; Pro adds five server IPs, API access and priority supp
 Both links are set in `config/billing.php`:
 
 ```php
-'producthunt_url' => env('PRODUCTHUNT_URL', 'https://www.producthunt.com/products/freenetly'),
-'trustpilot_url' => env('TRUSTPILOT_URL', 'https://www.trustpilot.com/review/freenetly.com'),
+'producthunt_url' => env('PRODUCTHUNT_URL', 'https://www.producthunt.com/products/onenetly'),
+'trustpilot_url' => env('TRUSTPILOT_URL', 'https://www.trustpilot.com/review/onenetly.com'),
 ```
 
 On the live server, set `PRODUCTHUNT_URL` and `TRUSTPILOT_URL` in `.env`, or

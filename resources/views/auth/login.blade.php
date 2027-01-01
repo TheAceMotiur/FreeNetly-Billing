@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Log In — FreeNetly Account')
-@section('description', 'Log in to your FreeNetly account to view your licenses, activations and orders.')
+@section('title', 'Log In — OneNetly Account')
+@section('description', 'Log in to your OneNetly account to view your licenses, activations and orders.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

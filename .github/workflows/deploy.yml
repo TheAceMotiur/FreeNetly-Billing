@@ -133,7 +133,7 @@ jobs:
       # Fail the run if a file from the build manifest did not reach the server.
       - name: Check that published assets load
         env:
-          SITE_URL: ${{ secrets.SITE_URL || 'https://freenetly.com' }}
+          SITE_URL: ${{ secrets.SITE_URL || 'https://onenetly.com' }}
         run: |
           python3 - "$SITE_URL" <<'PY'
           import json, sys, urllib.request
@@ -167,7 +167,7 @@ jobs:
       - name: Unpack vendor and run database migrations
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.migrate == 'true' }}
         env:
-          SITE_URL: ${{ secrets.SITE_URL || 'https://freenetly.com' }}
+          SITE_URL: ${{ secrets.SITE_URL || 'https://onenetly.com' }}
           DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
           if [ -z "$DEPLOY_TOKEN" ]; then

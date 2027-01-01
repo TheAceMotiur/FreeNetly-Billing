@@ -12,10 +12,10 @@
                 <button type="button" data-sidebar-open class="theme-toggle lg:hidden" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open admin menu">
                     <x-icon name="menu" class="h-[18px] w-[18px]" />
                 </button>
-                <a href="{{ route('admin.dashboard') }}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:hidden" aria-label="FreeNetly Admin">
+                <a href="{{ route('admin.dashboard') }}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:hidden" aria-label="OneNetly Admin">
                     <x-logo :compact="true" />
                 </a>
-                <a href="{{ route('admin.dashboard') }}" class="hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:inline-flex" aria-label="FreeNetly Admin">
+                <a href="{{ route('admin.dashboard') }}" class="hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:inline-flex" aria-label="OneNetly Admin">
                     <x-logo subtitle="Admin" />
                 </a>
             </div>

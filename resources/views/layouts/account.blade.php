@@ -12,10 +12,10 @@
                 <button type="button" data-sidebar-open class="theme-toggle lg:hidden" aria-controls="account-sidebar" aria-expanded="false" aria-label="Open account menu">
                     <x-icon name="menu" class="h-[18px] w-[18px]" />
                 </button>
-                <a href="{{ route('home') }}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:hidden" aria-label="FreeNetly home">
+                <a href="{{ route('home') }}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:hidden" aria-label="OneNetly home">
                     <x-logo :compact="true" />
                 </a>
-                <a href="{{ route('home') }}" class="hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:inline-flex" aria-label="FreeNetly home">
+                <a href="{{ route('home') }}" class="hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:inline-flex" aria-label="OneNetly home">
                     <x-logo subtitle="My Account" />
                 </a>
             </div>
