@@ -111,7 +111,7 @@ jobs:
             Thumbs.db
             *.log
 
-      # The website domain points to the public_html folder.
+      # The onenetly.com domain document root is the onenetly.com folder.
       # Put the files from public/ there (index.php, install.php, .htaccess, build/).
       - name: Put public files in public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
@@ -122,7 +122,7 @@ jobs:
           port: 21
           protocol: ftp
           local-dir: ./public/
-          server-dir: ./public_html/
+          server-dir: ./onenetly.com/
           log-level: standard
           exclude: |
             storage/**

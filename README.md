@@ -111,7 +111,7 @@ Deploy token setup:
 All app files are uploaded except the excludes below. Server layout (relative to the FTP login folder):
 
 - App root is the FTP login folder: `app/`, `config/`, `routes/`, `resources/`, `database/` (with migrations), `bootstrap/`, `public/`, `composer.json`, `composer.lock`, `.env.example`, `vendor.zip`, `.env`, `vendor/`, `storage/`.
-- Website root is `public_html/`. The workflow copies the contents of `public/` there (`index.php`, `install.php`, `.htaccess`, `build/`, `robots.txt`, `favicon.ico`). The domain must point to `public_html`.
+- Website root is `onenetly.com/` (the document root for the `onenetly.com` domain on Spaceship Hosting). The workflow copies the contents of `public/` there (`index.php`, `install.php`, `.htaccess`, `build/`, `robots.txt`, `favicon.ico`).
 - Not uploaded: `.git`, `.github/`, `node_modules/`, `vendor/` (sent as `vendor.zip`), `tests/`, `storage/`, `bootstrap/cache/`, `public/storage/`, `.env` and log files. Create `.env` with the installer. This keeps production keys, storage and the database safe.
 - The workflow packs `vendor/` into `vendor.zip`. After upload, `POST /deploy/run` unpacks it into `vendor/`, runs `php artisan migrate --force` and clears caches. `/install.php` also unpacks a newer `vendor.zip` when you open it.
 - After the first deploy, open `https://your-domain/install.php` to finish the setup.
