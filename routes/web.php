@@ -1,14 +1,16 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FleetController as AdminFleetController;
 use App\Http\Controllers\Admin\ForumController as AdminForumController;
 use App\Http\Controllers\Admin\LicenseController as AdminLicenseController;
+use App\Http\Controllers\Admin\NoticeController as AdminNoticeController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
-use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WebhookController as AdminWebhookController;
 use App\Http\Controllers\AuthController;
@@ -83,6 +85,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/', [AccountController::class, 'index'])->name('index');
     Route::get('/licenses', [AccountController::class, 'licenses'])->name('licenses');
     Route::get('/orders', [AccountController::class, 'orders'])->name('orders');
+    Route::get('/billing', [AccountController::class, 'billing'])->name('billing');
+    Route::post('/billing/portal', [AccountController::class, 'billingPortal'])->name('billing.portal');
     Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
     Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
     Route::put('/password', [AccountController::class, 'updatePassword'])->name('password.update');
@@ -111,6 +115,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->name('orders.refund');
         Route::post('/orders/{order}/sync-polar', [AdminOrderController::class, 'refreshPolar'])->name('orders.sync-polar');
         Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
+
+        Route::get('/fleet', [AdminFleetController::class, 'index'])->name('fleet.index');
+
+        Route::get('/notices', [AdminNoticeController::class, 'index'])->name('notices.index');
+        Route::post('/notices', [AdminNoticeController::class, 'store'])->name('notices.store');
+        Route::post('/notices/{notice}/toggle', [AdminNoticeController::class, 'toggle'])->name('notices.toggle');
+        Route::delete('/notices/{notice}', [AdminNoticeController::class, 'destroy'])->name('notices.destroy');
 
         Route::get('/licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
         Route::get('/licenses/export', [AdminLicenseController::class, 'export'])->name('licenses.export');

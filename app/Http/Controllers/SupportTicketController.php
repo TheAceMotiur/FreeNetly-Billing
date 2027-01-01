@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SupportBundle;
 use App\Models\SupportTicket;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SupportTicketController extends Controller
@@ -37,9 +39,28 @@ class SupportTicketController extends Controller
             'category' => ['required', 'in:'.implode(',', array_keys(SupportTicket::CATEGORIES))],
             'priority' => ['required', 'in:'.implode(',', array_keys(SupportTicket::PRIORITIES))],
             'body' => ['required', 'string', 'max:5000'],
+            'diagnostic_code' => ['nullable', 'string', 'max:32'],
         ]);
 
-        [$ticket, $message] = DB::transaction(function () use ($request, $data) {
+        $diagnosticCode = null;
+
+        if (filled($data['diagnostic_code'] ?? null)) {
+            $diagnosticCode = strtoupper(trim((string) $data['diagnostic_code']));
+
+            if (preg_match('/^[A-Z0-9]{6,32}$/', $diagnosticCode) !== 1) {
+                throw ValidationException::withMessages([
+                    'diagnostic_code' => 'The panel support code is not valid. Use the code from the panel Support bundle page.',
+                ]);
+            }
+
+            if (SupportBundle::findUsable($diagnosticCode) === null) {
+                throw ValidationException::withMessages([
+                    'diagnostic_code' => 'The panel support code was not found or has expired. Create a new code on the panel Support bundle page.',
+                ]);
+            }
+        }
+
+        [$ticket, $message] = DB::transaction(function () use ($request, $data, $diagnosticCode) {
             $ticket = SupportTicket::create([
                 'user_id' => $request->user()->id,
                 'subject' => $data['subject'],
@@ -47,6 +68,7 @@ class SupportTicketController extends Controller
                 'priority' => $data['priority'],
                 'status' => 'open',
                 'last_reply_at' => now(),
+                'diagnostic_code' => $diagnosticCode,
             ]);
 
             $message = $ticket->messages()->create([

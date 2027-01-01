@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\License;
+use App\Models\LicenseActivationEvent;
 use App\Models\Plan;
 use App\Services\BillingService;
 use App\Services\LicenseService;
@@ -117,8 +118,9 @@ class LicenseController extends Controller
     public function show(License $license): View
     {
         $license->load('plan', 'order', 'activations');
+        $events = LicenseActivationEvent::where('license_id', $license->id)->latest()->limit(40)->get();
 
-        return view('admin.licenses.show', compact('license'));
+        return view('admin.licenses.show', compact('license', 'events'));
     }
 
     public function revoke(License $license): RedirectResponse

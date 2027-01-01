@@ -13,3 +13,6 @@ Schedule::command('orders:cancel-stale')->hourly();
 
 // Read active subscriptions from Polar and fix license end dates.
 Schedule::command('subscriptions:sync')->hourly();
+
+// Send expiry reminders, expired notices and failed payment emails.
+Schedule::command('licenses:lifecycle-emails')->dailyAt('08:00')->withoutOverlapping();

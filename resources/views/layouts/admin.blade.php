@@ -57,7 +57,9 @@
                         ['admin.orders.index', 'Orders', 'admin.orders.*', 'shopping-bag'],
                         ['admin.tickets.index', 'Tickets', 'admin.tickets.*', 'lifebuoy'],
                         ['admin.forum.index', 'Forum', 'admin.forum.*', 'chat'],
+                        ['admin.fleet.index', 'Installed servers', 'admin.fleet.*', 'server'],
                         ['admin.licenses.index', 'Licenses', 'admin.licenses.*', 'key'],
+                        ['admin.notices.index', 'Panel notices', 'admin.notices.*', 'chat'],
                         ['admin.plans.index', 'Plans', 'admin.plans.*', 'tag'],
                     ];
                 @endphp

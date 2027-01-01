@@ -47,6 +47,11 @@
             </div>
         </div>
         <div>
+            <label for="diagnostic_code" class="label">Panel support code (optional)</label>
+            <input id="diagnostic_code" name="diagnostic_code" type="text" maxlength="32" value="{{ old('diagnostic_code', request('diagnostic_code')) }}" placeholder="For example A7K3M9P2QX" class="input font-mono uppercase">
+            <p class="mt-1.5 text-xs text-faint">Open Support bundle in your OneNetly panel, click Send to support, then paste the code here. The report hides secrets.</p>
+        </div>
+        <div>
             <label for="body" class="label">Message</label>
             <textarea id="body" name="body" rows="7" maxlength="5000" required class="input">{{ old('body') }}</textarea>
             <p class="mt-1.5 text-xs text-faint">Do not send your password or full payment card details.</p>

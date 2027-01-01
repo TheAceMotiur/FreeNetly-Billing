@@ -68,6 +68,7 @@
                         ['account.index', 'Overview', 'account.index', 'squares'],
                         ['account.licenses', 'My licenses', 'account.licenses', 'key'],
                         ['account.orders', 'My orders', 'account.orders', 'receipt-percent'],
+                        ['account.billing', 'Billing', 'account.billing', 'credit-card'],
                         ['account.profile', 'Profile and password', 'account.profile', 'user-circle'],
                     ];
                 @endphp

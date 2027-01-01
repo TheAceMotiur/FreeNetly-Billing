@@ -4,14 +4,19 @@ namespace App\Services;
 
 use App\Models\License;
 use App\Models\LicenseActivation;
+use App\Models\LicenseActivationEvent;
 use App\Models\Order;
+use App\Models\PanelNotice;
 use App\Models\Plan;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class LicenseService
 {
     private const KEY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    public function __construct(private NotificationService $notifications) {}
 
     public function issueForOrder(Order $order): License
     {
@@ -96,7 +101,7 @@ class LicenseService
      * Move a license (and its order) to a new billing cycle. The order cycle
      * is updated so later renewals add the right period.
      */
-    public function applyCycleChange(License $license, string $cycle, ?\Carbon\CarbonInterface $expiresAt = null): License
+    public function applyCycleChange(License $license, string $cycle, ?CarbonInterface $expiresAt = null): License
     {
         return DB::transaction(function () use ($license, $cycle, $expiresAt) {
             $license = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
@@ -145,14 +150,14 @@ class LicenseService
     /**
      * Check a license. Optionally check that the server IP is activated on it.
      *
-     * @return array{valid: bool, reason: ?string, license: ?License}
+     * @return array{valid: bool, reason: ?string, license: ?License, activation: ?LicenseActivation}
      */
-    public function validate(string $key, ?string $ip = null): array
+    public function validate(string $key, ?string $ip = null, ?string $instanceId = null, ?string $version = null, array $info = []): array
     {
         $license = $this->find($key);
 
         if (! $license) {
-            return ['valid' => false, 'reason' => 'not_found', 'license' => null];
+            return ['valid' => false, 'reason' => 'not_found', 'license' => null, 'activation' => null];
         }
 
         $check = ['last_checked_at' => now()];
@@ -164,7 +169,7 @@ class LicenseService
         $license->update($check);
 
         if ($license->status === 'revoked') {
-            return ['valid' => false, 'reason' => 'revoked', 'license' => $license];
+            return ['valid' => false, 'reason' => 'revoked', 'license' => $license, 'activation' => null];
         }
 
         if ($license->isExpired()) {
@@ -172,12 +177,14 @@ class LicenseService
                 $license->update(['status' => 'expired']);
             }
 
-            return ['valid' => false, 'reason' => 'expired', 'license' => $license];
+            return ['valid' => false, 'reason' => 'expired', 'license' => $license, 'activation' => null];
         }
 
         if ($license->status !== 'active') {
-            return ['valid' => false, 'reason' => 'inactive', 'license' => $license];
+            return ['valid' => false, 'reason' => 'inactive', 'license' => $license, 'activation' => null];
         }
+
+        $activation = null;
 
         if ($ip !== null && trim($ip) !== '') {
             $ip = $this->normalizeIp($ip);
@@ -185,15 +192,47 @@ class LicenseService
             $activation = $license->activations()->where('ip_address', $ip)->first();
 
             if ($hasActivations && ! $activation) {
-                return ['valid' => false, 'reason' => 'ip_not_activated', 'license' => $license];
+                return ['valid' => false, 'reason' => 'ip_not_activated', 'license' => $license, 'activation' => null];
             }
 
             if ($activation) {
-                $activation->update(['last_seen_at' => now()]);
+                if ($instanceId !== null && $instanceId !== '' && $activation->instance_id !== null && $activation->instance_id !== '' && $activation->instance_id !== $instanceId) {
+                    $this->recordEvent($license, $activation, 'instance_mismatch', [
+                        'expected' => $activation->instance_id,
+                        'seen' => $instanceId,
+                    ]);
+
+                    return ['valid' => false, 'reason' => 'instance_mismatch', 'license' => $license, 'activation' => $activation];
+                }
+
+                $wasUnbound = ($activation->instance_id === null || $activation->instance_id === '') && $instanceId !== null && $instanceId !== '';
+
+                if ($wasUnbound) {
+                    $activation->instance_id = $instanceId;
+                }
+
+                if ($activation->instance_secret === null || $activation->instance_secret === '') {
+                    $activation->instance_secret = bin2hex(random_bytes(32));
+                }
+
+                if ($version !== null && trim($version) !== '') {
+                    $activation->panel_version = mb_substr(trim($version), 0, 40);
+                }
+
+                if ($info !== []) {
+                    $activation->panel_info = $info;
+                }
+
+                $activation->last_seen_at = now();
+                $activation->save();
+
+                if ($wasUnbound) {
+                    $this->recordEvent($license, $activation, 'instance_bound', ['instance_id' => $instanceId]);
+                }
             }
         }
 
-        return ['valid' => true, 'reason' => null, 'license' => $license];
+        return ['valid' => true, 'reason' => null, 'license' => $license, 'activation' => $activation];
     }
 
     /**
@@ -201,7 +240,7 @@ class LicenseService
      *
      * @return array{ok: bool, reason: ?string, license: ?License, activation: ?LicenseActivation}
      */
-    public function activate(string $key, string $ip, ?string $domain = null, ?string $instanceId = null): array
+    public function activate(string $key, string $ip, ?string $domain = null, ?string $instanceId = null, ?string $version = null, array $info = []): array
     {
         $ip = $this->normalizeIp($ip);
 
@@ -209,7 +248,7 @@ class LicenseService
             return ['ok' => false, 'reason' => 'invalid_ip', 'license' => $this->find($key), 'activation' => null];
         }
 
-        return DB::transaction(function () use ($key, $ip, $domain, $instanceId) {
+        return DB::transaction(function () use ($key, $ip, $domain, $instanceId, $version, $info) {
             $check = $this->validate($key);
 
             if (! $check['valid']) {
@@ -221,11 +260,29 @@ class LicenseService
             $existing = $license->activations()->where('ip_address', $ip)->first();
 
             if ($existing) {
+                if ($instanceId !== null && $instanceId !== '' && $existing->instance_id !== null && $existing->instance_id !== '' && $existing->instance_id !== $instanceId) {
+                    $this->recordEvent($license, $existing, 'instance_mismatch', [
+                        'expected' => $existing->instance_id,
+                        'seen' => $instanceId,
+                    ]);
+
+                    return ['ok' => false, 'reason' => 'instance_mismatch', 'license' => $license, 'activation' => $existing];
+                }
+
+                $wasUnbound = ($existing->instance_id === null || $existing->instance_id === '') && $instanceId !== null && $instanceId !== '';
+
                 $existing->update([
                     'domain' => $domain ?? $existing->domain,
-                    'instance_id' => $instanceId ?? $existing->instance_id,
+                    'instance_id' => $existing->instance_id ?: $instanceId,
+                    'instance_secret' => $existing->instance_secret ?: bin2hex(random_bytes(32)),
+                    'panel_version' => $version !== null && trim($version) !== '' ? mb_substr(trim($version), 0, 40) : $existing->panel_version,
+                    'panel_info' => $info !== [] ? $info : $existing->panel_info,
                     'last_seen_at' => now(),
                 ]);
+
+                if ($wasUnbound) {
+                    $this->recordEvent($license, $existing, 'instance_bound', ['instance_id' => $instanceId]);
+                }
 
                 return ['ok' => true, 'reason' => null, 'license' => $license, 'activation' => $existing];
             }
@@ -238,8 +295,22 @@ class LicenseService
                 'ip_address' => $ip,
                 'domain' => $domain,
                 'instance_id' => $instanceId,
+                'instance_secret' => bin2hex(random_bytes(32)),
+                'panel_version' => $version !== null && trim($version) !== '' ? mb_substr(trim($version), 0, 40) : null,
+                'panel_info' => $info !== [] ? $info : null,
                 'activated_at' => now(),
                 'last_seen_at' => now(),
+            ]);
+
+            $this->recordEvent($license, $activation, 'activated', [
+                'domain' => $domain,
+                'instance_id' => $instanceId,
+            ]);
+
+            $this->notifications->licenseActivity($license, 'activated', [
+                'ip' => $ip,
+                'domain' => (string) $domain,
+                'instance' => (string) $instanceId,
             ]);
 
             return ['ok' => true, 'reason' => null, 'license' => $license, 'activation' => $activation];
@@ -255,11 +326,21 @@ class LicenseService
             return ['ok' => false, 'reason' => 'not_found', 'license' => null];
         }
 
-        $deleted = $license->activations()->where('ip_address', $ip)->delete();
+        $activation = $license->activations()->where('ip_address', $ip)->first();
 
-        if (! $deleted) {
+        if (! $activation) {
             return ['ok' => false, 'reason' => 'activation_not_found', 'license' => $license];
         }
+
+        $this->recordEvent($license, $activation, 'deactivated', [
+            'instance_id' => $activation->instance_id,
+        ]);
+
+        $activation->delete();
+
+        $this->notifications->licenseActivity($license, 'deactivated', [
+            'ip' => $ip,
+        ]);
 
         return ['ok' => true, 'reason' => null, 'license' => $license];
     }
@@ -298,6 +379,16 @@ class LicenseService
             'last_seen_at' => now(),
         ]);
 
+        $this->recordEvent($license, $activation, 'ip_changed', [
+            'old_ip' => $oldIp,
+            'new_ip' => $newIp,
+        ]);
+
+        $this->notifications->licenseActivity($license, 'ip_changed', [
+            'old_ip' => $oldIp,
+            'new_ip' => $newIp,
+        ]);
+
         return ['ok' => true, 'reason' => null];
     }
 
@@ -324,13 +415,45 @@ class LicenseService
     }
 
     /**
+     * The text that is signed for a license answer. The panel builds the same
+     * text from the answer and checks the signature.
+     */
+    public function signatureData(License $license): string
+    {
+        $license->loadMissing('plan');
+
+        $status = $license->isExpired() && $license->status === 'active' ? 'expired' : $license->status;
+
+        return implode('|', [
+            $license->license_key,
+            (string) $status,
+            (string) ($license->plan?->slug ?? ''),
+            (string) ($license->expires_at?->toIso8601String() ?? ''),
+            (string) $license->max_ips,
+            $license->plan && $license->plan->allows_api ? '1' : '0',
+            $license->plan && $license->plan->allows_reseller ? '1' : '0',
+        ]);
+    }
+
+    public function signature(License $license, LicenseActivation $activation): ?string
+    {
+        $secret = (string) ($activation->instance_secret ?? '');
+
+        if ($secret === '') {
+            return null;
+        }
+
+        return hash_hmac('sha256', $this->signatureData($license), $secret);
+    }
+
+    /**
      * Payload returned by the license API and license pages.
      */
-    public function payload(License $license): array
+    public function payload(License $license, ?LicenseActivation $activation = null, bool $includeSecret = false): array
     {
         $license->loadMissing('plan', 'activations');
 
-        return [
+        $payload = [
             'license_key' => $license->license_key,
             'status' => $license->isExpired() && $license->status === 'active' ? 'expired' : $license->status,
             'plan' => $license->plan->name,
@@ -344,10 +467,40 @@ class LicenseService
                 'ip_address' => $a->ip_address,
                 'domain' => $a->domain,
                 'instance_id' => $a->instance_id,
+                'panel_version' => $a->panel_version,
                 'activated_at' => $a->activated_at?->toIso8601String(),
                 'last_seen_at' => $a->last_seen_at?->toIso8601String(),
             ])->values()->all(),
             'features' => $license->plan->features ?? [],
+            'notices' => PanelNotice::activePayload(),
         ];
+
+        if ($activation !== null) {
+            $payload['instance_id'] = $activation->instance_id;
+
+            if ($includeSecret && $activation->instance_secret) {
+                $payload['instance_secret'] = $activation->instance_secret;
+            }
+
+            $signature = $this->signature($license, $activation);
+
+            if ($signature !== null) {
+                $payload['signature'] = $signature;
+            }
+        }
+
+        return $payload;
+    }
+
+    private function recordEvent(License $license, ?LicenseActivation $activation, string $event, array $details = []): void
+    {
+        LicenseActivationEvent::create([
+            'license_id' => $license->id,
+            'activation_id' => $activation?->id,
+            'event' => $event,
+            'ip_address' => $activation?->ip_address,
+            'instance_id' => $activation?->instance_id,
+            'details' => $details !== [] ? $details : null,
+        ]);
     }
 }

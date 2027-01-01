@@ -77,6 +77,34 @@
                     @endforeach
                 </ul>
             @endif
+
+            <h2 class="mt-8 text-base font-semibold">Recent license activity</h2>
+            @if (($events ?? collect())->isEmpty())
+                <p class="mt-2 text-sm text-muted">No activation activity is recorded yet.</p>
+            @else
+                <div class="mt-3 overflow-x-auto rounded-lg border border-line">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-surface-deep text-xs uppercase text-muted">
+                        <tr>
+                            <th class="px-3 py-2">When</th>
+                            <th class="px-3 py-2">Event</th>
+                            <th class="px-3 py-2">IP</th>
+                            <th class="px-3 py-2">Instance</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($events as $event)
+                            <tr class="border-t border-line">
+                                <td class="whitespace-nowrap px-3 py-2 text-xs text-muted">{{ $event->created_at?->format('Y-m-d H:i') }}</td>
+                                <td class="px-3 py-2">{{ str_replace('_', ' ', $event->event) }}</td>
+                                <td class="px-3 py-2 font-mono text-xs">{{ $event->ip_address ?: '—' }}</td>
+                                <td class="break-all px-3 py-2 font-mono text-[11px] text-muted">{{ $event->instance_id ?: '—' }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
 
         <div class="space-y-4">
