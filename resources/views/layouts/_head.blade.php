@@ -66,10 +66,10 @@
         }
     })();
 </script>
-<link rel="icon" type="image/svg+xml" href="{{ asset('brand/favicon.svg') }}?v=4">
-<link rel="icon" href="{{ asset('favicon.ico') }}?v=4" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" href="{{ asset('brand/favicon-32.png') }}?v=4" sizes="32x32">
-<link rel="icon" type="image/png" href="{{ asset('brand/favicon-16.png') }}?v=4" sizes="16x16">
-<link rel="apple-touch-icon" href="{{ asset('brand/apple-touch-icon.png') }}?v=4" sizes="180x180">
+<link rel="icon" type="image/svg+xml" href="{{ asset('brand/favicon.svg') }}?v=5">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v=5" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="{{ asset('brand/favicon-32.png') }}?v=5" sizes="32x32">
+<link rel="icon" type="image/png" href="{{ asset('brand/favicon-16.png') }}?v=5" sizes="16x16">
+<link rel="apple-touch-icon" href="{{ asset('brand/apple-touch-icon.png') }}?v=5" sizes="180x180">
 <link rel="manifest" href="{{ asset('brand/site.webmanifest') }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
