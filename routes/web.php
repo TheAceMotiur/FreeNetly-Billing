@@ -17,6 +17,7 @@ use App\Http\Controllers\DeployController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InstallScriptController;
 use App\Http\Controllers\LicenseLookupController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PanelSourceController;
@@ -31,6 +32,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::get('/panel.tar.gz', PanelSourceController::class)->name('panel.source');
+
+Route::get('/install.sh', InstallScriptController::class)->name('install.script');
 
 Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
 

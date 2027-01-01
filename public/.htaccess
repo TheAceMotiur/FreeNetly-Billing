@@ -21,6 +21,9 @@
     # Installer short path: /install and /install/ go to install.php
     RewriteRule ^install/?$ install.php [L]
 
+    # The installer script comes from the panel repository, not a local file.
+    RewriteRule ^install\.sh$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
