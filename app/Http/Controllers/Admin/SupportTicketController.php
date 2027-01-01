@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SupportBundle;
 use App\Models\SupportTicket;
 use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
@@ -36,9 +37,11 @@ class SupportTicketController extends Controller
     public function show(SupportTicket $ticket): View
     {
         $ticket->load(['user', 'messages.user']);
+        $bundle = $ticket->diagnostic_code ? SupportBundle::findUsable($ticket->diagnostic_code) : null;
 
         return view('admin.tickets.show', [
             'ticket' => $ticket,
+            'diagnosticBundle' => $bundle,
         ]);
     }
 

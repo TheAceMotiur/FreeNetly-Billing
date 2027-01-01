@@ -16,9 +16,18 @@ class LicenseApiController extends Controller
         $data = $request->validate([
             'license_key' => ['required', 'string', 'max:64'],
             'ip' => ['nullable', 'ip', 'max:45'],
+            'instance_id' => ['nullable', 'string', 'max:255'],
+            'version' => ['nullable', 'string', 'max:40'],
+            'info' => ['nullable', 'array'],
         ]);
 
-        $result = $this->licenses->validate($data['license_key'], $data['ip'] ?? null);
+        $result = $this->licenses->validate(
+            $data['license_key'],
+            $data['ip'] ?? null,
+            $data['instance_id'] ?? null,
+            $data['version'] ?? null,
+            is_array($data['info'] ?? null) ? $data['info'] : [],
+        );
 
         if (! $result['valid']) {
             return response()->json([
@@ -30,7 +39,11 @@ class LicenseApiController extends Controller
         return response()->json([
             'valid' => true,
             'reason' => null,
-            ...$this->licenses->payload($result['license']),
+            ...$this->licenses->payload(
+                $result['license'],
+                $result['activation'] ?? null,
+                ! empty($data['instance_id']),
+            ),
         ]);
     }
 
@@ -41,6 +54,8 @@ class LicenseApiController extends Controller
             'ip' => ['required', 'ip', 'max:45'],
             'domain' => ['nullable', 'string', 'max:255'],
             'instance_id' => ['nullable', 'string', 'max:255'],
+            'version' => ['nullable', 'string', 'max:40'],
+            'info' => ['nullable', 'array'],
         ]);
 
         $result = $this->licenses->activate(
@@ -48,6 +63,8 @@ class LicenseApiController extends Controller
             $data['ip'],
             $data['domain'] ?? null,
             $data['instance_id'] ?? null,
+            $data['version'] ?? null,
+            is_array($data['info'] ?? null) ? $data['info'] : [],
         );
 
         if (! $result['ok']) {
@@ -60,7 +77,7 @@ class LicenseApiController extends Controller
         return response()->json([
             'activated' => true,
             'reason' => null,
-            ...$this->licenses->payload($result['license']),
+            ...$this->licenses->payload($result['license'], $result['activation'] ?? null, true),
         ]);
     }
 

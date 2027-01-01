@@ -23,6 +23,12 @@
         <span class="badge {{ $statusClass }}">{{ $ticket->statusLabel() }}</span>
     </div>
 
+    @if ($ticket->diagnostic_code)
+        <div class="card mt-4 p-4 text-sm text-muted">
+            Panel support code: <span class="font-mono font-semibold text-body-strong">{{ $ticket->diagnostic_code }}</span>
+        </div>
+    @endif
+
     <div class="mt-6 space-y-4">
         @foreach ($ticket->messages as $message)
             <article class="card p-5 {{ $message->isFromAdmin() ? 'border-accent/30' : '' }}">

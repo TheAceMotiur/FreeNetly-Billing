@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Webhooks;
 
 use App\Http\Controllers\Controller;
+use App\Models\LicenseNotification;
 use App\Models\Order;
 use App\Models\WebhookEvent;
 use App\Services\BillingService;
 use App\Services\LicenseService;
+use App\Services\NotificationService;
 use App\Services\PolarService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -19,6 +22,7 @@ class PolarWebhookController extends Controller
         private PolarService $polar,
         private BillingService $billing,
         private LicenseService $licenses,
+        private NotificationService $notifications,
     ) {}
 
     public function handle(Request $request): Response
@@ -336,9 +340,25 @@ class PolarWebhookController extends Controller
 
         $orders = Order::with(['plan', 'license'])->where('polar_subscription_id', $subscriptionId)->get();
 
+        $status = strtolower((string) ($data['status'] ?? ''));
+
+        if (in_array($status, ['past_due', 'unpaid', 'incomplete'], true)) {
+            foreach ($orders as $order) {
+                $license = $order->license;
+
+                if (! $license || $license->status === 'revoked') {
+                    continue;
+                }
+
+                if (LicenseNotification::claim($license, 'payment_failed', now()->toDateString())) {
+                    $this->notifications->licensePaymentFailed($license, $status);
+                }
+            }
+        }
+
         if ($eventType === 'subscription.canceled') {
             $end = $data['current_period_end'] ?? null;
-            $expiresAt = is_string($end) && trim($end) !== '' ? \Carbon\Carbon::parse($end) : null;
+            $expiresAt = is_string($end) && trim($end) !== '' ? Carbon::parse($end) : null;
             $message = 'Polar subscription is set to cancel at period end.';
 
             foreach ($orders as $order) {
@@ -380,7 +400,7 @@ class PolarWebhookController extends Controller
             }
 
             $end = $data['current_period_end'] ?? null;
-            $expiresAt = is_string($end) && trim($end) !== '' ? \Carbon\Carbon::parse($end) : null;
+            $expiresAt = is_string($end) && trim($end) !== '' ? Carbon::parse($end) : null;
 
             $this->licenses->applyCycleChange($license, $cycle, $expiresAt);
         }

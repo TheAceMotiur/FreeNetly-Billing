@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\License;
 use App\Models\Order;
+use App\Services\PolarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -65,6 +66,48 @@ class AccountController extends Controller
             'user' => $request->user(),
             'orders' => $orders,
         ]);
+    }
+
+    public function billing(Request $request): View
+    {
+        $email = $this->email($request);
+
+        $licenses = License::with(['plan', 'order', 'activations'])
+            ->whereRaw('LOWER(customer_email) = ?', [$email])
+            ->latest()
+            ->get();
+
+        $orders = Order::with('plan')
+            ->whereRaw('LOWER(customer_email) = ?', [$email])
+            ->latest()
+            ->get();
+
+        $nextRenewal = $licenses
+            ->filter(fn (License $license) => $license->isUsable() && $license->expires_at !== null)
+            ->sortBy('expires_at')
+            ->first();
+
+        return view('account.billing', [
+            'user' => $request->user(),
+            'licenses' => $licenses,
+            'orders' => $orders,
+            'nextRenewal' => $nextRenewal,
+        ]);
+    }
+
+    public function billingPortal(Request $request, PolarService $polar): RedirectResponse
+    {
+        try {
+            $url = $polar->customerPortalUrl(
+                $this->email($request),
+                (string) $request->user()->name,
+                route('account.billing'),
+            );
+        } catch (\Throwable $e) {
+            return back()->with('error', 'The billing portal could not be opened: '.$e->getMessage());
+        }
+
+        return redirect()->away($url);
     }
 
     public function profile(Request $request): View

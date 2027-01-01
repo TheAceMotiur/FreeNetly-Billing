@@ -5,10 +5,13 @@ namespace App\Services;
 use App\Http\Controllers\PageController;
 use App\Models\ForumReply;
 use App\Models\ForumThread;
+use App\Models\License;
 use App\Models\Order;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
 use App\Notifications\ForumReplyNotification;
+use App\Notifications\LicenseActivityNotification;
+use App\Notifications\LicenseLifecycleNotification;
 use App\Notifications\OrderPaidNotification;
 use App\Notifications\TestEmailNotification;
 use App\Notifications\TicketCreatedNotification;
@@ -87,12 +90,67 @@ class NotificationService
             ->notify(new ForumReplyNotification($thread, $reply)));
     }
 
+    public function licenseExpiring(License $license, int $days): void
+    {
+        $email = $this->customerEmail($license);
+
+        if ($email === '') {
+            return;
+        }
+
+        $type = match (true) {
+            $days <= 1 => 'expiry_1',
+            $days <= 3 => 'expiry_3',
+            default => 'expiry_7',
+        };
+
+        $this->safe(fn () => Notification::route('mail', $email)
+            ->notify(new LicenseLifecycleNotification($license, $type, ['days' => $days])));
+    }
+
+    public function licenseExpired(License $license): void
+    {
+        $email = $this->customerEmail($license);
+
+        if ($email === '') {
+            return;
+        }
+
+        $this->safe(fn () => Notification::route('mail', $email)
+            ->notify(new LicenseLifecycleNotification($license, 'expired')));
+    }
+
+    public function licensePaymentFailed(License $license, string $status): void
+    {
+        $email = $this->customerEmail($license);
+
+        if ($email === '') {
+            return;
+        }
+
+        $this->safe(fn () => Notification::route('mail', $email)
+            ->notify(new LicenseLifecycleNotification($license, 'payment_failed', ['status' => $status])));
+    }
+
+    public function licenseActivity(License $license, string $event, array $details = []): void
+    {
+        $this->safe(fn () => Notification::route('mail', $this->adminAddress())
+            ->notify(new LicenseActivityNotification($license, $event, $details)));
+    }
+
+    private function customerEmail(License $license): string
+    {
+        $email = strtolower(trim((string) $license->customer_email));
+
+        return $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
+    }
+
     /**
      * Throws when the mail transport fails, so the settings page can show it.
      */
     public function sendTestEmail(string $email): void
     {
-        Notification::route('mail', $email)->notify(new TestEmailNotification());
+        Notification::route('mail', $email)->notify(new TestEmailNotification);
     }
 
     /**

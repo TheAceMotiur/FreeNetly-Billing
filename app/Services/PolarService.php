@@ -165,6 +165,45 @@ class PolarService
     }
 
     /**
+     * Create a Polar customer session and return the customer portal URL.
+     * The portal lets the customer update the card, see invoices, cancel or
+     * resume a subscription.
+     */
+    public function customerPortalUrl(string $email, string $name, string $returnUrl): string
+    {
+        $polar = $this->config();
+
+        if (! $this->isConfiguredFor($polar)) {
+            throw new RuntimeException('Polar is not configured yet.');
+        }
+
+        $customerId = $this->findOrCreateCustomerId($email, $name, $polar);
+
+        if ($customerId === null) {
+            throw new RuntimeException('The Polar customer could not be found or created.');
+        }
+
+        $response = Http::withToken((string) ($polar['access_token'] ?? ''))
+            ->acceptJson()
+            ->post(rtrim((string) ($polar['api_url'] ?? ''), '/').'/customer-sessions/', [
+                'customer_id' => $customerId,
+                'return_url' => $returnUrl,
+            ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException($this->errorMessage($response, 'Polar customer portal request failed'));
+        }
+
+        $url = $response->json('customer_portal_url');
+
+        if (! is_string($url) || $url === '') {
+            throw new RuntimeException('Polar returned an unexpected customer portal response.');
+        }
+
+        return $url;
+    }
+
+    /**
      * Move a Polar subscription to another product (for example monthly to
      * yearly). Polar resets the billing cycle and invoices the prorated
      * difference immediately when the interval changes.

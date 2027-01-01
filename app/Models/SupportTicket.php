@@ -16,6 +16,7 @@ class SupportTicket extends Model
         'status',
         'last_reply_at',
         'closed_at',
+        'diagnostic_code',
     ];
 
     public const CATEGORIES = [

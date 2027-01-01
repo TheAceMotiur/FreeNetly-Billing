@@ -54,6 +54,18 @@
         </div>
 
         <div class="space-y-4">
+            @if ($ticket->diagnostic_code)
+                <div class="rounded-xl border border-line bg-surface p-5 text-sm">
+                    <h2 class="font-semibold">Panel diagnostic report</h2>
+                    <p class="mt-1 text-xs text-muted">Code: <span class="font-mono">{{ $ticket->diagnostic_code }}</span></p>
+                    @if ($diagnosticBundle)
+                        <pre class="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-surface-deep p-3 font-mono text-xs text-body">{{ json_encode($diagnosticBundle->payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
+                    @else
+                        <p class="mt-3 text-sm text-muted">The report is not found or it has expired.</p>
+                    @endif
+                </div>
+            @endif
+
             <div class="rounded-xl border border-line bg-surface p-5 text-sm">
                 <h2 class="font-semibold">Customer</h2>
                 <dl class="mt-3 space-y-2">
