@@ -1,12 +1,14 @@
 <?php
 if (($_GET['k'] ?? '') !== 'diag-9f3a2b') { http_response_code(404); exit; }
 header('Content-Type: text/plain; charset=utf-8');
-foreach ([__DIR__.'/../storage/logs/laravel.log', __DIR__.'/storage/logs/laravel.log'] as $f) {
-    if (is_file($f)) {
-        $size = filesize($f);
-        echo "=== $f ===\n";
-        echo file_get_contents($f, false, null, max(0, $size - 9000));
+$f = __DIR__.'/../storage/logs/laravel.log';
+if (!is_file($f)) { echo 'no log'; exit; }
+$lines = file($f);
+$n = count($lines);
+for ($i = $n - 1; $i >= 0; $i--) {
+    if (preg_match('/^\[\d{4}-/', $lines[$i])) {
+        echo implode('', array_slice($lines, $i, min(30, $n - $i)));
         exit;
     }
 }
-echo 'no log';
+echo 'no entries';
