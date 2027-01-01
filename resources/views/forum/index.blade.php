@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Community Forum — FreeNetly')
-@section('description', 'Ask questions, share tips and discuss FreeNetly installation, licenses, billing and features with the community.')
+@section('title', 'Community Forum — OneNetly')
+@section('description', 'Ask questions, share tips and discuss OneNetly installation, licenses, billing and features with the community.')
 
 @section('content')
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
             <p class="eyebrow"><x-icon name="chat" class="h-3.5 w-3.5" /> Community</p>
             <h1 class="mt-3 text-3xl font-bold tracking-tight text-heading">Forum</h1>
-            <p class="mt-2 max-w-2xl text-muted">Ask questions, share tips and talk about FreeNetly. Log in to open a thread or reply.</p>
+            <p class="mt-2 max-w-2xl text-muted">Ask questions, share tips and talk about OneNetly. Log in to open a thread or reply.</p>
         </div>
         @auth
             <a href="{{ route('forum.create') }}" class="btn btn-primary">

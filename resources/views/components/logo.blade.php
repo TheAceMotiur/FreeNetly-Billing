@@ -13,7 +13,7 @@
     </svg>
     @unless ($compact)
         <span class="logo-text flex flex-col leading-none">
-            <span class="text-[17px] font-bold tracking-tight text-heading">FreeNetly</span>
+            <span class="text-[17px] font-bold tracking-tight text-heading">OneNetly</span>
             <span class="mt-1 text-[9.5px] font-medium uppercase tracking-[0.22em] text-muted">{{ $subtitle }}</span>
         </span>
     @endunless

@@ -14,23 +14,23 @@ PANEL_HTTP_PORT="${PANEL_HTTP_PORT:-2082}"
 PANEL_ADMIN_HTTP_PORT="${PANEL_ADMIN_HTTP_PORT:-2086}"
 CONTACT_EMAIL_WAS_SET=0
 { [ -z "${PANEL_CONTACT_EMAIL:-}" ] && [ -z "${ADMIN_EMAIL:-}" ]; } || CONTACT_EMAIL_WAS_SET=1
-CONTACT_EMAIL="${PANEL_CONTACT_EMAIL:-${ADMIN_EMAIL:-admin@freenetly.local}}"
+CONTACT_EMAIL="${PANEL_CONTACT_EMAIL:-${ADMIN_EMAIL:-admin@onenetly.local}}"
 UPDATE_REPO_WAS_SET=0
 [ -z "${PANEL_REPO:-}" ] || UPDATE_REPO_WAS_SET=1
 UPDATE_REF_WAS_SET=0
 [ -z "${PANEL_REF:-}" ] || UPDATE_REF_WAS_SET=1
-UPDATE_REPO="${PANEL_REPO:-TheAceMotiur/FreeNetly}"
+UPDATE_REPO="${PANEL_REPO:-TheAceMotiur/OneNetly}"
 UPDATE_REF="${PANEL_REF:-main}"
 UPDATE_TOKEN="${PANEL_TOKEN:-}"
 SERVER_IP_OPTION="${PANEL_SERVER_IP:-}"
 PANEL_SSL_HOST_CHOSEN="${PANEL_SSL_HOST:-}"
 CHECK_ONLY=0
-PANEL_DIR="/var/www/freenetly-panel"
-PANEL_DB="freenetly_panel"
-PANEL_DB_USER="freenetly_panel"
-HELPER="/usr/local/sbin/freenetly-helper"
-VHOST_TEMPLATE="/usr/local/share/freenetly/vhost.stub"
-CREDENTIALS_FILE="/root/freenetly-panel-credentials.txt"
+PANEL_DIR="/var/www/onenetly-panel"
+PANEL_DB="onenetly_panel"
+PANEL_DB_USER="onenetly_panel"
+HELPER="/usr/local/sbin/onenetly-helper"
+VHOST_TEMPLATE="/usr/local/share/onenetly/vhost.stub"
+CREDENTIALS_FILE="/root/onenetly-panel-credentials.txt"
 SOURCE_DIR=""
 SOURCE_FROM_REMOTE=0
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
@@ -70,13 +70,13 @@ case "$argument" in
 --check) CHECK_ONLY=1 ;;
 -h|--help)
 printf '%s\n' \
-'FreeNetly control panel installer.' \
+'OneNetly control panel installer.' \
 '' \
 'Options (or environment variables):' \
 '  --port=2083                 HTTPS port for the user panel' \
 '  --admin-port=2087           HTTPS port for the admin panel' \
 '  --email=you@example.com     Contact email for alerts and Let'\''s Encrypt' \
-'  --repo=owner/repo           Source for updates (default: TheAceMotiur/FreeNetly)' \
+'  --repo=owner/repo           Source for updates (default: TheAceMotiur/OneNetly)' \
 '  --ref=main                  Branch of that source' \
 '  --token=TOKEN               Token for a private source (or PANEL_TOKEN)' \
 '  --ip=203.0.113.10           Address for the panel URL and its certificate' \
@@ -84,7 +84,7 @@ printf '%s\n' \
 '  --check                     Test the server and stop. Change nothing.' \
 '' \
 'To install without a local copy:' \
-'  curl -fsSL https://freenetly.com/install.sh | sudo bash'
+'  curl -fsSL https://onenetly.com/install.sh | sudo bash'
 exit 0
 ;;
 *) die "Unknown option: $argument" ;;
@@ -197,7 +197,7 @@ missing=1
 done
 if [ "$missing" = "1" ]; then
 ensure_sury_php_repo || return 1
-apt_log=$(mktemp /tmp/freenetly-php-apt-XXXXXX) || return 1
+apt_log=$(mktemp /tmp/onenetly-php-apt-XXXXXX) || return 1
 if ! DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 update -q >>"$apt_log" 2>&1; then
 reason=$(grep -E '^(E:|Err:|.*Unable to locate|.*[Dd]ependency|dpkg: error)' "$apt_log" | tail -n 2 | tr '\n' ' ' || true)
 info "The PHP package list could not be updated.${reason:+ apt said: $reason}"
@@ -248,7 +248,7 @@ aarch64|arm64) arch="aarch64" ;;
 armv7l|armv7*) arch="armv7l" ;;
 *) info "The ionCube Loader has no package for this machine type ($(uname -m))."; return 1 ;;
 esac
-work=$(mktemp -d /tmp/freenetly-ioncube-XXXXXX) || return 1
+work=$(mktemp -d /tmp/onenetly-ioncube-XXXXXX) || return 1
 if ! curl -fsSL --proto '=https' --max-time 180 -o "$work/ioncube.tar.gz" \
 "https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_$arch.tar.gz"; then
 rm -rf "$work"
@@ -309,7 +309,7 @@ done
 fi
 return 0
 }
-if [ ! -f "$SOURCE_DIR/deploy/freenetly-helper" ]; then
+if [ ! -f "$SOURCE_DIR/deploy/onenetly-helper" ]; then
 [[ "$UPDATE_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "PANEL_REPO must look like owner/repo."
 [[ "$UPDATE_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || die "PANEL_REF has an unsupported name."
 command -v curl >/dev/null 2>&1 || die "This installer needs curl to download the panel."
@@ -323,10 +323,10 @@ curl --fail --silent --show-error --location --proto '=https' --max-filesize 268
 --output "$WORK_DIR/source.tar.gz" \
 "https://api.github.com/repos/$UPDATE_REPO/tarball/$UPDATE_REF" \
 || die "The download failed. Check the network, the repository name and the token."
-elif [ "$UPDATE_REPO" = "TheAceMotiur/FreeNetly" ] && [ "$UPDATE_REF" = "main" ]; then
+elif [ "$UPDATE_REPO" = "TheAceMotiur/OneNetly" ] && [ "$UPDATE_REF" = "main" ]; then
 curl --fail --silent --show-error --location --proto '=https' --max-filesize 268435456 \
 --output "$WORK_DIR/source.tar.gz" \
-"https://freenetly.com/panel.tar.gz" \
+"https://onenetly.com/panel.tar.gz" \
 || die "The panel download failed. Check the network and try again."
 else
 curl --fail --silent --show-error --location --proto '=https' --max-filesize 268435456 \
@@ -341,7 +341,7 @@ SOURCE_FROM_REMOTE=1
 fi
 UPDATE_SOURCE_VALUE="$SOURCE_DIR"
 [ "$SOURCE_FROM_REMOTE" = "0" ] || UPDATE_SOURCE_VALUE=""
-[ -f "$SOURCE_DIR/deploy/freenetly-helper" ] || die "Missing deploy/freenetly-helper."
+[ -f "$SOURCE_DIR/deploy/onenetly-helper" ] || die "Missing deploy/onenetly-helper."
 [ -f "$SOURCE_DIR/deploy/vhost.stub" ] || die "Missing deploy/vhost.stub."
 if [ "$CHECK_ONLY" = "1" ]; then
 log "Preflight check only. Nothing is changed."
@@ -466,7 +466,7 @@ printf '%s\n' \
 'roundcube-core roundcube/database-type select sqlite3' \
 | debconf-set-selections
 if ! dpkg -s roundcube >/dev/null 2>&1; then
-ROUNDCUBE_LOG="$(mktemp /tmp/freenetly-roundcube-XXXXXX)"
+ROUNDCUBE_LOG="$(mktemp /tmp/onenetly-roundcube-XXXXXX)"
 if ! apt-cache show roundcube >/dev/null 2>&1 && ! apt-cache show roundcube-core >/dev/null 2>&1; then
 DEBIAN_FRONTEND=noninteractive apt-get update -q >>"$ROUNDCUBE_LOG" 2>&1 || true
 fi
@@ -530,7 +530,7 @@ fi
 log "Step 5 of 8: copy the panel files"
 mkdir -p "$PANEL_DIR"
 if [ -f "$PANEL_DIR/.env" ]; then
-cp "$PANEL_DIR/.env" "/root/freenetly-panel.env.bak.$(date +%s)"
+cp "$PANEL_DIR/.env" "/root/onenetly-panel.env.bak.$(date +%s)"
 fi
 command -v rsync >/dev/null 2>&1 || die "rsync is missing. Run: apt-get install -y rsync"
 info "Copying from $SOURCE_DIR to $PANEL_DIR..."
@@ -605,7 +605,7 @@ fi
 PANEL_URL_BASE="${PUBLIC_URL_PREV%/}"
 [ -n "$PANEL_URL_BASE" ] || PANEL_URL_BASE="https://$SERVER_IP:$PANEL_PORT"
 cat > "$PANEL_DIR/.env" <<EOF
-APP_NAME="FreeNetly Panel"
+APP_NAME="OneNetly Panel"
 APP_ENV=production
 APP_KEY=$APP_KEY_PREV
 APP_DEBUG=false
@@ -644,11 +644,11 @@ CACHE_STORE=file
 MAIL_MAILER=$MAIL_MAILER_PREV
 MAIL_SENDMAIL_PATH="/usr/sbin/sendmail -bs -i"
 MAIL_FROM_ADDRESS="$MAIL_FROM_PREV"
-MAIL_FROM_NAME="FreeNetly Panel"
+MAIL_FROM_NAME="OneNetly Panel"
 
 PANEL_HELPER=$HELPER
 PANEL_ACME_EMAIL=$ACME_EMAIL_PREV
-PANEL_BACKUP_DIR=/var/backups/freenetly
+PANEL_BACKUP_DIR=/var/backups/onenetly
 PANEL_UPDATE_SOURCE=$UPDATE_SOURCE_VALUE
 PANEL_REPO=$UPDATE_REPO_PREV
 PANEL_REF=$UPDATE_REF_PREV
@@ -673,7 +673,7 @@ PANEL_FORCE_HTTPS=$FORCE_HTTPS_PREV
 # The public address when a tunnel or a proxy rewrites the Host header, for
 # example https://panel.example.com. Empty uses the request address.
 PANEL_PUBLIC_URL="$PUBLIC_URL_PREV"
-PANEL_AUTH_LOG=/var/log/freenetly-auth.log
+PANEL_AUTH_LOG=/var/log/onenetly-auth.log
 PANEL_DNS_IP=$SERVER_IP
 
 PANEL_PORT=$PANEL_PORT
@@ -703,47 +703,47 @@ runuser -u www-data -- php "$PANEL_DIR/artisan" migrate --force --no-interaction
 runuser -u www-data -- php "$PANEL_DIR/artisan" panel:trial-start >/dev/null 2>&1 || true
 info "Panel login: server user $INSTALL_USER (or root) with the server password. No panel password is generated."
 log "Step 7 of 8: install the privileged helper"
-install -d -m 0755 /usr/local/share/freenetly
+install -d -m 0755 /usr/local/share/onenetly
 install -m 0644 "$SOURCE_DIR/deploy/vhost.stub" "$VHOST_TEMPLATE"
-install -m 0644 "$SOURCE_DIR/deploy/vhost-ssl.stub" /usr/local/share/freenetly/vhost-ssl.stub
-install -m 0755 "$SOURCE_DIR/deploy/server-smoke-test.sh" /usr/local/share/freenetly/server-smoke-test.sh
-install -m 0644 "$SOURCE_DIR/deploy/packages.conf" /usr/local/share/freenetly/packages.conf
-install -d -m 0755 /usr/local/share/freenetly/pages
-install -m 0644 "$SOURCE_DIR/deploy/pages/welcome.html" /usr/local/share/freenetly/pages/welcome.html
-install -m 0644 "$SOURCE_DIR/deploy/pages/suspended.html" /usr/local/share/freenetly/pages/suspended.html
-install -m 0644 "$SOURCE_DIR/deploy/pages/error.html" /usr/local/share/freenetly/pages/error.html
-install -m 0750 -o root -g root "$SOURCE_DIR/deploy/freenetly-helper" "$HELPER"
+install -m 0644 "$SOURCE_DIR/deploy/vhost-ssl.stub" /usr/local/share/onenetly/vhost-ssl.stub
+install -m 0755 "$SOURCE_DIR/deploy/server-smoke-test.sh" /usr/local/share/onenetly/server-smoke-test.sh
+install -m 0644 "$SOURCE_DIR/deploy/packages.conf" /usr/local/share/onenetly/packages.conf
+install -d -m 0755 /usr/local/share/onenetly/pages
+install -m 0644 "$SOURCE_DIR/deploy/pages/welcome.html" /usr/local/share/onenetly/pages/welcome.html
+install -m 0644 "$SOURCE_DIR/deploy/pages/suspended.html" /usr/local/share/onenetly/pages/suspended.html
+install -m 0644 "$SOURCE_DIR/deploy/pages/error.html" /usr/local/share/onenetly/pages/error.html
+install -m 0750 -o root -g root "$SOURCE_DIR/deploy/onenetly-helper" "$HELPER"
 "$HELPER" pages:refresh >/dev/null
-cat > /etc/sudoers.d/freenetly-panel <<EOF
+cat > /etc/sudoers.d/onenetly-panel <<EOF
 www-data ALL=(root) NOPASSWD: $HELPER
 EOF
-chmod 0440 /etc/sudoers.d/freenetly-panel
-visudo -cf /etc/sudoers.d/freenetly-panel >/dev/null || die "The sudoers file is not valid."
+chmod 0440 /etc/sudoers.d/onenetly-panel
+visudo -cf /etc/sudoers.d/onenetly-panel >/dev/null || die "The sudoers file is not valid."
 log "Step 7b of 8: prepare BIND for DNS zones"
 if command -v named >/dev/null 2>&1; then
-install -d -o root -g bind -m 0755 /etc/bind/freenetly/zones
-if [ ! -f /etc/bind/freenetly-zones.conf ]; then
-: > /etc/bind/freenetly-zones.conf
+install -d -o root -g bind -m 0755 /etc/bind/onenetly/zones
+if [ ! -f /etc/bind/onenetly-zones.conf ]; then
+: > /etc/bind/onenetly-zones.conf
 fi
-chown root:bind /etc/bind/freenetly-zones.conf
-chmod 0644 /etc/bind/freenetly-zones.conf
-if ! grep -qF '/etc/bind/freenetly-zones.conf' /etc/bind/named.conf.local; then
-printf '\ninclude "/etc/bind/freenetly-zones.conf";\n' >> /etc/bind/named.conf.local
+chown root:bind /etc/bind/onenetly-zones.conf
+chmod 0644 /etc/bind/onenetly-zones.conf
+if ! grep -qF '/etc/bind/onenetly-zones.conf' /etc/bind/named.conf.local; then
+printf '\ninclude "/etc/bind/onenetly-zones.conf";\n' >> /etc/bind/named.conf.local
 fi
-if grep -qF 'FreeNetly installer. The server answers' /etc/bind/named.conf.local; then
+if grep -qF 'OneNetly installer. The server answers' /etc/bind/named.conf.local; then
 awk '
-            /FreeNetly installer\. The server answers/ { skip = 1 }
+            /OneNetly installer\. The server answers/ { skip = 1 }
             skip && /^};$/ { skip = 0; next }
             ! skip { print }
         ' /etc/bind/named.conf.local > /etc/bind/named.conf.local.tmp
 mv /etc/bind/named.conf.local.tmp /etc/bind/named.conf.local
 fi
-if ! grep -qF 'FreeNetly: no open resolver' /etc/bind/named.conf.options; then
+if ! grep -qF 'OneNetly: no open resolver' /etc/bind/named.conf.options; then
 cp /etc/bind/named.conf.options /etc/bind/named.conf.options.bak
 awk '
             /^options \{/ && ! added {
                 print
-                print "\t// FreeNetly: no open resolver."
+                print "\t// OneNetly: no open resolver."
                 print "\tallow-recursion { localhost; };"
                 print "\tallow-transfer { none; };"
                 added = 1
@@ -760,7 +760,7 @@ fi
 if named-checkconf >/dev/null 2>&1; then
 systemctl enable bind9 >/dev/null 2>&1 || true
 systemctl restart bind9 >/dev/null 2>&1 || true
-info "BIND runs on port 53. Zone files are in /etc/bind/freenetly/zones."
+info "BIND runs on port 53. Zone files are in /etc/bind/onenetly/zones."
 else
 info "BIND configuration is not valid. DNS zones stay off."
 fi
@@ -778,7 +778,7 @@ fi
 if command -v postconf >/dev/null 2>&1 && command -v opendkim >/dev/null 2>&1 && command -v opendkim-genkey >/dev/null 2>&1; then
 install -d -o opendkim -g opendkim -m 0750 /etc/opendkim/keys
 cat > /etc/opendkim.conf <<'EOF'
-# Added by the FreeNetly installer.
+# Added by the OneNetly installer.
 Syslog yes
 UMask 002
 Mode sv
@@ -833,9 +833,9 @@ a2disconf phpmyadmin >/dev/null 2>&1 || true
 install -d -m 0755 /etc/phpmyadmin/conf.d
 install -d -o www-data -g www-data -m 0700 /var/lib/phpmyadmin/tmp
 BROWSER_SECRET="$(random_string 32)"
-cat > /etc/phpmyadmin/conf.d/90-freenetly.php <<EOF
+cat > /etc/phpmyadmin/conf.d/90-onenetly.php <<EOF
 <?php
-// Added by the FreeNetly installer.
+// Added by the OneNetly installer.
 \$cfg['blowfish_secret'] = '$BROWSER_SECRET';
 \$cfg['TempDir'] = '/var/lib/phpmyadmin/tmp';
 \$cfg['Servers'][1]['auth_type'] = 'cookie';
@@ -851,11 +851,11 @@ cat > /etc/phpmyadmin/conf.d/90-freenetly.php <<EOF
 \$cfg['Servers'][2]['verbose'] = 'Panel databases';
 \$cfg['Servers'][2]['AllowNoPassword'] = false;
 EOF
-chown root:www-data /etc/phpmyadmin/conf.d/90-freenetly.php
-chmod 640 /etc/phpmyadmin/conf.d/90-freenetly.php
+chown root:www-data /etc/phpmyadmin/conf.d/90-onenetly.php
+chmod 640 /etc/phpmyadmin/conf.d/90-onenetly.php
 for conf_dir in /etc/php/*/apache2/conf.d; do
 if [ -d "$conf_dir" ]; then
-cat > "$conf_dir/99-freenetly.ini" <<EOF
+cat > "$conf_dir/99-onenetly.ini" <<EOF
 upload_max_filesize = 64M
 post_max_size = 64M
 memory_limit = 256M
@@ -873,12 +873,12 @@ if ! grep -qE "^Listen[[:space:]]+$port$" /etc/apache2/ports.conf; then
 printf '\nListen %s\n' "$port" >> /etc/apache2/ports.conf
 fi
 done
-PANEL_POOL="/etc/php/$PHP_VER/fpm/pool.d/freenetly-panel.conf"
+PANEL_POOL="/etc/php/$PHP_VER/fpm/pool.d/onenetly-panel.conf"
 cat > "$PANEL_POOL" <<EOF
-[freenetly-panel]
+[onenetly-panel]
 user = www-data
 group = www-data
-listen = /run/php/freenetly-panel.sock
+listen = /run/php/onenetly-panel.sock
 listen.owner = www-data
 listen.group = www-data
 listen.mode = 0660
@@ -892,17 +892,17 @@ EOF
 chmod 0644 "$PANEL_POOL"
 systemctl enable "php$PHP_VER-fpm" >/dev/null 2>&1 || true
 systemctl restart "php$PHP_VER-fpm"
-install -d -m 0750 /etc/ssl/freenetly
-if [ ! -f /etc/ssl/freenetly/panel.crt ] || [ ! -f /etc/ssl/freenetly/panel.key ]; then
+install -d -m 0750 /etc/ssl/onenetly
+if [ ! -f /etc/ssl/onenetly/panel.crt ] || [ ! -f /etc/ssl/onenetly/panel.key ]; then
 openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 825 \
--keyout /etc/ssl/freenetly/panel.key \
--out /etc/ssl/freenetly/panel.crt \
+-keyout /etc/ssl/onenetly/panel.key \
+-out /etc/ssl/onenetly/panel.crt \
 -subj "/CN=$SERVER_IP" \
 -addext "subjectAltName=DNS:localhost,IP:$SERVER_IP" >/dev/null 2>&1
-chmod 0600 /etc/ssl/freenetly/panel.key
+chmod 0600 /etc/ssl/onenetly/panel.key
 fi
 "$HELPER" mail:repair >/dev/null 2>&1 || true
-cat > /etc/apache2/sites-available/freenetly-panel.conf <<EOF
+cat > /etc/apache2/sites-available/onenetly-panel.conf <<EOF
 <VirtualHost *:$PANEL_HTTP_PORT>
     ServerName $SERVER_IP
     RewriteEngine On
@@ -916,8 +916,8 @@ cat > /etc/apache2/sites-available/freenetly-panel.conf <<EOF
     DocumentRoot $PANEL_DIR/public
 
     SSLEngine on
-    SSLCertificateFile /etc/ssl/freenetly/panel.crt
-    SSLCertificateKeyFile /etc/ssl/freenetly/panel.key
+    SSLCertificateFile /etc/ssl/onenetly/panel.crt
+    SSLCertificateKeyFile /etc/ssl/onenetly/panel.key
 
     <Directory $PANEL_DIR/public>
         Options -Indexes +FollowSymLinks
@@ -926,7 +926,7 @@ cat > /etc/apache2/sites-available/freenetly-panel.conf <<EOF
     </Directory>
 
     <FilesMatch \.php\$>
-        SetHandler "proxy:unix:/run/php/freenetly-panel.sock|fcgi://localhost"
+        SetHandler "proxy:unix:/run/php/onenetly-panel.sock|fcgi://localhost"
     </FilesMatch>
 
 $PHPMYADMIN_INCLUDE
@@ -940,12 +940,12 @@ $PHPMYADMIN_INCLUDE
         DirectoryIndex index.php
 
         <FilesMatch \.php\$>
-            SetHandler "proxy:unix:/run/php/freenetly-panel.sock|fcgi://localhost"
+            SetHandler "proxy:unix:/run/php/onenetly-panel.sock|fcgi://localhost"
         </FilesMatch>
     </Directory>
 
-    ErrorLog \${APACHE_LOG_DIR}/freenetly-panel-error.log
-    CustomLog \${APACHE_LOG_DIR}/freenetly-panel-access.log combined
+    ErrorLog \${APACHE_LOG_DIR}/onenetly-panel-error.log
+    CustomLog \${APACHE_LOG_DIR}/onenetly-panel-access.log combined
 </VirtualHost>
 
 <VirtualHost *:$PANEL_ADMIN_HTTP_PORT>
@@ -961,8 +961,8 @@ $PHPMYADMIN_INCLUDE
     DocumentRoot $PANEL_DIR/public
 
     SSLEngine on
-    SSLCertificateFile /etc/ssl/freenetly/panel.crt
-    SSLCertificateKeyFile /etc/ssl/freenetly/panel.key
+    SSLCertificateFile /etc/ssl/onenetly/panel.crt
+    SSLCertificateKeyFile /etc/ssl/onenetly/panel.key
 
     <Directory $PANEL_DIR/public>
         Options -Indexes +FollowSymLinks
@@ -971,7 +971,7 @@ $PHPMYADMIN_INCLUDE
     </Directory>
 
     <FilesMatch \.php\$>
-        SetHandler "proxy:unix:/run/php/freenetly-panel.sock|fcgi://localhost"
+        SetHandler "proxy:unix:/run/php/onenetly-panel.sock|fcgi://localhost"
     </FilesMatch>
 
 $PHPMYADMIN_INCLUDE
@@ -983,15 +983,15 @@ $PHPMYADMIN_INCLUDE
         DirectoryIndex index.php
 
         <FilesMatch \.php\$>
-            SetHandler "proxy:unix:/run/php/freenetly-panel.sock|fcgi://localhost"
+            SetHandler "proxy:unix:/run/php/onenetly-panel.sock|fcgi://localhost"
         </FilesMatch>
     </Directory>
 
-    ErrorLog \${APACHE_LOG_DIR}/freenetly-panel-admin-error.log
-    CustomLog \${APACHE_LOG_DIR}/freenetly-panel-admin-access.log combined
+    ErrorLog \${APACHE_LOG_DIR}/onenetly-panel-admin-error.log
+    CustomLog \${APACHE_LOG_DIR}/onenetly-panel-admin-access.log combined
 </VirtualHost>
 EOF
-a2ensite freenetly-panel >/dev/null
+a2ensite onenetly-panel >/dev/null
 if [ -e /etc/apache2/sites-enabled/000-default.conf ]; then
 a2dissite 000-default >/dev/null 2>&1 || true
 fi
@@ -1026,8 +1026,8 @@ force_local_data_ssl=NO
 ssl_tlsv12=YES
 require_ssl_reuse=NO
 ssl_ciphers=HIGH
-rsa_cert_file=/etc/ssl/freenetly/panel.crt
-rsa_private_key_file=/etc/ssl/freenetly/panel.key
+rsa_cert_file=/etc/ssl/onenetly/panel.crt
+rsa_private_key_file=/etc/ssl/onenetly/panel.key
 seccomp_sandbox=NO
 EOF
 if [ -f /etc/pam.d/vsftpd ] && [ ! -f /etc/pam.d/vsftpd.panel-backup ]; then
@@ -1046,13 +1046,13 @@ else
 info "WP-CLI could not be downloaded. The WordPress button will not work."
 fi
 fi
-install -d -o www-data -g www-data -m 0750 /var/backups/freenetly
-touch /var/log/freenetly-backup.log
-chown www-data:www-data /var/log/freenetly-backup.log
-rm -f /etc/cron.d/freenetly-backup
-cat > /etc/systemd/system/freenetly-queue.service <<EOF
+install -d -o www-data -g www-data -m 0750 /var/backups/onenetly
+touch /var/log/onenetly-backup.log
+chown www-data:www-data /var/log/onenetly-backup.log
+rm -f /etc/cron.d/onenetly-backup
+cat > /etc/systemd/system/onenetly-queue.service <<EOF
 [Unit]
-Description=FreeNetly queue worker
+Description=OneNetly queue worker
 After=network.target mariadb.service php$PHP_VER-fpm.service
 
 [Service]
@@ -1067,13 +1067,13 @@ ExecStart=/usr/bin/php $PANEL_DIR/artisan queue:work --sleep=3 --tries=1 --timeo
 WantedBy=multi-user.target
 EOF
 systemctl daemon-reload >/dev/null 2>&1 || true
-systemctl enable --now freenetly-queue >/dev/null 2>&1 || info "The queue worker did not start. Check: systemctl status freenetly-queue"
-cat > /etc/cron.d/freenetly-schedule <<EOF
-* * * * * www-data php $PANEL_DIR/artisan schedule:run >> /var/log/freenetly-backup.log 2>&1
+systemctl enable --now onenetly-queue >/dev/null 2>&1 || info "The queue worker did not start. Check: systemctl status onenetly-queue"
+cat > /etc/cron.d/onenetly-schedule <<EOF
+* * * * * www-data php $PANEL_DIR/artisan schedule:run >> /var/log/onenetly-backup.log 2>&1
 EOF
-chmod 0644 /etc/cron.d/freenetly-schedule
-cat > /etc/logrotate.d/freenetly-panel <<EOF
-$PANEL_DIR/storage/logs/*.log /var/log/freenetly-auth.log /var/log/freenetly-backup.log {
+chmod 0644 /etc/cron.d/onenetly-schedule
+cat > /etc/logrotate.d/onenetly-panel <<EOF
+$PANEL_DIR/storage/logs/*.log /var/log/onenetly-auth.log /var/log/onenetly-backup.log {
     daily
     rotate 14
     compress
@@ -1083,8 +1083,8 @@ $PANEL_DIR/storage/logs/*.log /var/log/freenetly-auth.log /var/log/freenetly-bac
     su www-data www-data
 }
 EOF
-cat >> /etc/logrotate.d/freenetly-panel <<EOF
-/var/log/freenetly/cron-*.log {
+cat >> /etc/logrotate.d/onenetly-panel <<EOF
+/var/log/onenetly/cron-*.log {
     weekly
     rotate 8
     compress
@@ -1094,15 +1094,15 @@ cat >> /etc/logrotate.d/freenetly-panel <<EOF
     su root root
 }
 EOF
-chmod 0644 /etc/logrotate.d/freenetly-panel
+chmod 0644 /etc/logrotate.d/onenetly-panel
 install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
 cat > /etc/letsencrypt/renewal-hooks/deploy/reload-apache.sh <<'EOF'
 #!/bin/sh
-if [ -r /etc/freenetly/panel-letsencrypt ]; then
-    live="$(cat /etc/freenetly/panel-letsencrypt)"
+if [ -r /etc/onenetly/panel-letsencrypt ]; then
+    live="$(cat /etc/onenetly/panel-letsencrypt)"
     if [ -r "$live/fullchain.pem" ] && [ -r "$live/privkey.pem" ]; then
-        install -m 0644 "$live/fullchain.pem" /etc/ssl/freenetly/panel.crt
-        install -m 0600 "$live/privkey.pem" /etc/ssl/freenetly/panel.key
+        install -m 0644 "$live/fullchain.pem" /etc/ssl/onenetly/panel.crt
+        install -m 0600 "$live/privkey.pem" /etc/ssl/onenetly/panel.key
     fi
 fi
 systemctl reload apache2
@@ -1142,9 +1142,9 @@ fi
 else
 info "No panel host name points to this server. The panel keeps its self-signed certificate. Use the Panel certificate page in WHM to add a trusted one."
 fi
-install -d -o www-data -g www-data -m 0755 /var/www/freenetly-bandwidth
-if [ ! -f /var/www/freenetly-bandwidth/index.html ]; then
-cat > /var/www/freenetly-bandwidth/index.html <<'EOF'
+install -d -o www-data -g www-data -m 0755 /var/www/onenetly-bandwidth
+if [ ! -f /var/www/onenetly-bandwidth/index.html ]; then
+cat > /var/www/onenetly-bandwidth/index.html <<'EOF'
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Bandwidth limit</title>
@@ -1159,19 +1159,19 @@ h1{font-size:1.5rem}
 </body>
 </html>
 EOF
-chmod 0644 /var/www/freenetly-bandwidth/index.html
+chmod 0644 /var/www/onenetly-bandwidth/index.html
 fi
-install -d -o root -g root -m 0755 /etc/freenetly/php-settings
-install -d -o root -g root -m 0755 /etc/freenetly/php
-install -d -o root -g root -m 0755 /var/log/freenetly
-install -d -o root -g root -m 0755 /etc/freenetly/site-extra
-install -d -o root -g root -m 0755 /etc/freenetly/site-waf
-install -d -o root -g root -m 0755 /etc/freenetly/mail-protection
-install -d -o root -g root -m 0755 /etc/freenetly/autoresponders
-install -d -o www-data -g www-data -m 0755 /var/www/freenetly-acme
-touch /var/log/freenetly-auth.log
-chown www-data:www-data /var/log/freenetly-auth.log
-chmod 0640 /var/log/freenetly-auth.log
+install -d -o root -g root -m 0755 /etc/onenetly/php-settings
+install -d -o root -g root -m 0755 /etc/onenetly/php
+install -d -o root -g root -m 0755 /var/log/onenetly
+install -d -o root -g root -m 0755 /etc/onenetly/site-extra
+install -d -o root -g root -m 0755 /etc/onenetly/site-waf
+install -d -o root -g root -m 0755 /etc/onenetly/mail-protection
+install -d -o root -g root -m 0755 /etc/onenetly/autoresponders
+install -d -o www-data -g www-data -m 0755 /var/www/onenetly-acme
+touch /var/log/onenetly-auth.log
+chown www-data:www-data /var/log/onenetly-auth.log
+chmod 0640 /var/log/onenetly-auth.log
 if ! command -v ufw >/dev/null 2>&1; then
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q ufw >/dev/null 2>&1 \
 || info "ufw is not installed. The firewall page shows a message."
@@ -1181,28 +1181,28 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q fail2ban >/dev/null 2>&1 \
 || info "fail2ban is not installed. The ban page shows a message."
 fi
 if command -v fail2ban-client >/dev/null 2>&1; then
-cat > /etc/fail2ban/filter.d/freenetly-panel.conf <<'EOF'
-# Failed logins of the FreeNetly panel. The panel writes the file.
+cat > /etc/fail2ban/filter.d/onenetly-panel.conf <<'EOF'
+# Failed logins of the OneNetly panel. The panel writes the file.
 [Definition]
 datepattern = ^%%Y-%%m-%%d %%H:%%M:%%S
 failregex = Failed panel login from <HOST>
 ignoreregex =
 EOF
-chmod 0644 /etc/fail2ban/filter.d/freenetly-panel.conf
+chmod 0644 /etc/fail2ban/filter.d/onenetly-panel.conf
 install -d -m 0755 /etc/fail2ban/jail.d
-cat > /etc/fail2ban/jail.d/freenetly.local <<'EOF'
+cat > /etc/fail2ban/jail.d/onenetly.local <<'EOF'
 [sshd]
 enabled = true
 
-[freenetly-panel]
+[onenetly-panel]
 enabled = true
-filter = freenetly-panel
-logpath = /var/log/freenetly-auth.log
+filter = onenetly-panel
+logpath = /var/log/onenetly-auth.log
 maxretry = 5
 findtime = 10m
 bantime = 1h
 EOF
-chmod 0644 /etc/fail2ban/jail.d/freenetly.local
+chmod 0644 /etc/fail2ban/jail.d/onenetly.local
 systemctl enable fail2ban >/dev/null 2>&1 || true
 systemctl restart fail2ban >/dev/null 2>&1 || info "fail2ban did not start. Check: systemctl status fail2ban"
 fi
@@ -1220,16 +1220,16 @@ ufw allow 993/tcp >/dev/null
 ufw allow 995/tcp >/dev/null
 fi
 runuser -u www-data -- php "$PANEL_DIR/artisan" optimize >/dev/null
-systemctl restart freenetly-queue >/dev/null 2>&1 || true
+systemctl restart onenetly-queue >/dev/null 2>&1 || true
 runuser -u www-data -- php "$PANEL_DIR/artisan" queue:restart >/dev/null 2>&1 || true
 WEBMAIL_SHOWN="${WEBMAIL_URL:-$WEBMAIL_PREV}"
 PANEL_CERT_HOST=""
-if [ -r /etc/freenetly/panel-letsencrypt ]; then
-PANEL_CERT_HOST="$(basename "$(cat /etc/freenetly/panel-letsencrypt)")"
+if [ -r /etc/onenetly/panel-letsencrypt ]; then
+PANEL_CERT_HOST="$(basename "$(cat /etc/onenetly/panel-letsencrypt)")"
 fi
 umask 077
 cat > "$CREDENTIALS_FILE" <<EOF
-FreeNetly control panel
+OneNetly control panel
 User panel:       https://$SERVER_IP:$PANEL_PORT
 Admin panel:      https://$SERVER_IP:$PANEL_ADMIN_PORT
 phpMyAdmin:       https://$SERVER_IP:$PANEL_PORT/phpmyadmin
@@ -1250,7 +1250,7 @@ fi
 log "Done"
 cat <<EOF
 
-  FreeNetly control panel is installed.
+  OneNetly control panel is installed.
 
   User panel:  https://$SERVER_IP:$PANEL_PORT
   Admin panel: https://$SERVER_IP:$PANEL_ADMIN_PORT

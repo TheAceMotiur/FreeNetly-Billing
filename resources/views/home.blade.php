@@ -1,27 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'FreeNetly — Web Control Panel for Debian and Ubuntu Servers')
-@section('description', 'FreeNetly is a web control panel for Debian and Ubuntu servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and backups from one dashboard. Free and Pro licenses available.')
+@section('title', 'OneNetly — Web Control Panel for Debian and Ubuntu Servers')
+@section('description', 'OneNetly is a web control panel for Debian and Ubuntu servers. Manage Apache websites, MariaDB databases, email, DNS, FTP and backups from one dashboard. Free and Pro licenses available.')
 @section('schema')
 {!! json_encode([
     '@'.'context' => 'https://schema.org',
     '@graph' => [
         [
             '@type' => 'Organization',
-            'name' => 'FreeNetly',
+            'name' => 'OneNetly',
             'url' => route('home'),
             'logo' => asset('brand/icon-512.png'),
-            'description' => 'FreeNetly builds a web control panel for Debian and Ubuntu servers.',
+            'description' => 'OneNetly builds a web control panel for Debian and Ubuntu servers.',
         ],
         [
             '@type' => 'WebSite',
-            'name' => 'FreeNetly',
+            'name' => 'OneNetly',
             'url' => route('home'),
-            'description' => 'Official website for the FreeNetly web control panel, licenses and documentation.',
+            'description' => 'Official website for the OneNetly web control panel, licenses and documentation.',
         ],
         [
             '@type' => 'SoftwareApplication',
-            'name' => 'FreeNetly',
+            'name' => 'OneNetly',
             'applicationCategory' => 'WebApplication',
             'operatingSystem' => 'Debian, Ubuntu, Linux Mint, Pop!_OS',
             'description' => 'Web control panel for Debian and Ubuntu servers. Manage websites, databases, email, DNS, FTP and backups from one dashboard.',
@@ -61,7 +61,7 @@
                 <span class="text-heading">Debian and Ubuntu servers.</span>
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-                FreeNetly brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one clean dashboard. Choose a plan, activate your license on your server IP, and change the IP yourself whenever you move servers.
+                OneNetly brings Apache websites, MariaDB databases, email, DNS, FTP and backups into one clean dashboard. Choose a plan, activate your license on your server IP, and change the IP yourself whenever you move servers.
             </p>
             <div class="mt-9 flex flex-wrap items-center gap-3">
                 <a href="{{ route('pricing') }}" class="btn btn-primary btn-lg">
@@ -165,7 +165,7 @@ Content-Type: application/json
     <section class="mt-20">
         <div class="max-w-2xl">
             <p class="eyebrow"><x-icon name="sparkles" class="h-3.5 w-3.5" /> Features</p>
-            <h2 class="section-title mt-4">Everything you need to run FreeNetly</h2>
+            <h2 class="section-title mt-4">Everything you need to run OneNetly</h2>
             <p class="mt-2 text-muted">Licensing, activation and account tools for your own Debian and Ubuntu servers.</p>
         </div>
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -228,7 +228,7 @@ Content-Type: application/json
             <li class="card card-hover relative p-6">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-bg text-sm font-bold text-on-accent">4</span>
                 <p class="mt-4 font-semibold text-heading">Activate and go live</p>
-                <p class="mt-1.5 text-sm leading-relaxed text-muted">Enter the key in your FreeNetly panel. It binds to your server IP and is ready to use.</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">Enter the key in your OneNetly panel. It binds to your server IP and is ready to use.</p>
             </li>
         </ol>
     </section>
@@ -333,7 +333,7 @@ Content-Type: application/json
     <section class="mt-20">
         <div class="max-w-2xl">
             <p class="eyebrow"><x-icon name="chat" class="h-3.5 w-3.5" /> Community</p>
-            <h2 class="section-title mt-4">Find FreeNetly on Product Hunt and Trustpilot</h2>
+            <h2 class="section-title mt-4">Find OneNetly on Product Hunt and Trustpilot</h2>
             <p class="mt-2 text-muted">Follow the launch, leave feedback and share your experience with other server admins.</p>
         </div>
         <div class="mt-8 grid gap-5 md:grid-cols-2">
@@ -345,7 +345,7 @@ Content-Type: application/json
                         <p class="text-xs text-muted">Launch and upvotes</p>
                     </div>
                 </div>
-                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Follow the FreeNetly launch on Product Hunt. Leave a comment, ask a question, and upvote if FreeNetly helps you.</p>
+                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Follow the OneNetly launch on Product Hunt. Leave a comment, ask a question, and upvote if OneNetly helps you.</p>
                 <a href="{{ config('billing.producthunt_url') }}" target="_blank" rel="noopener" class="btn btn-secondary mt-5 self-start">
                     View on Product Hunt <x-icon name="arrow-top-right" class="h-4 w-4" />
                 </a>
@@ -360,7 +360,7 @@ Content-Type: application/json
                         <p class="text-xs text-muted">Customer reviews</p>
                     </div>
                 </div>
-                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Read what customers say about FreeNetly, or write your own review. Your feedback helps other admins choose the right panel.</p>
+                <p class="mt-4 flex-1 text-sm leading-relaxed text-muted">Read what customers say about OneNetly, or write your own review. Your feedback helps other admins choose the right panel.</p>
                 <a href="{{ config('billing.trustpilot_url') }}" target="_blank" rel="noopener" class="btn btn-secondary mt-5 self-start">
                     Review us on Trustpilot <x-icon name="arrow-top-right" class="h-4 w-4" />
                 </a>
@@ -373,7 +373,7 @@ Content-Type: application/json
         <div class="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-accent/10 blur-3xl"></div>
         <div class="relative">
             <span class="icon-tile mx-auto"><x-icon name="sparkles" class="h-5 w-5" /></span>
-            <h2 class="mt-5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">Ready to launch FreeNetly?</h2>
+            <h2 class="mt-5 text-2xl font-bold tracking-tight text-heading sm:text-3xl">Ready to launch OneNetly?</h2>
             <p class="mx-auto mt-3 max-w-xl text-body">Install the panel on a fresh Debian or Ubuntu server, then activate your license key. It takes only a few minutes.</p>
             <div class="mt-7 flex flex-wrap justify-center gap-3">
                 <a href="{{ route('docs.show', 'install') }}" class="btn btn-primary btn-lg"><x-icon name="book-open" class="h-5 w-5" /> Install guide</a>

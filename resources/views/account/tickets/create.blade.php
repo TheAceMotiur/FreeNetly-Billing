@@ -1,6 +1,6 @@
 @extends('layouts.account')
 
-@section('title', 'New Support Ticket — FreeNetly')
+@section('title', 'New Support Ticket — OneNetly')
 
 @section('content')
     <a href="{{ route('account.tickets.index') }}" class="text-sm text-muted hover:text-heading">← Back to support tickets</a>

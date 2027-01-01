@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'License '.$license->license_key.' — FreeNetly')
+@section('title', 'License '.$license->license_key.' — OneNetly')
 @section('robots', 'noindex, nofollow')
 
 @section('content')
@@ -72,7 +72,7 @@
 
             <h2 class="mt-8 text-base font-semibold">Activated server IPs</h2>
             @if ($license->activations->isEmpty())
-                <p class="mt-2 text-sm text-muted">No server IP is activated yet. Enter this key in your FreeNetly Web Control Panel to activate your server IP.</p>
+                <p class="mt-2 text-sm text-muted">No server IP is activated yet. Enter this key in your OneNetly Web Control Panel to activate your server IP.</p>
             @else
                 <ul class="mt-3 space-y-3 text-sm">
                     @foreach ($license->activations as $activation)

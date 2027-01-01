@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Sends the FreeNetly panel source archive to the installer.
+ * Sends the OneNetly panel source archive to the installer.
  *
  * The panel code is in a private repository. The server downloads it with the
  * saved update token (Admin -> Settings, or UPDATE_TOKEN in .env), so the
@@ -15,7 +15,7 @@ use Throwable;
  */
 class PanelSourceController extends Controller
 {
-    private const REPO = 'TheAceMotiur/FreeNetly';
+    private const REPO = 'TheAceMotiur/OneNetly';
 
     private const REF = 'main';
 
@@ -33,7 +33,7 @@ class PanelSourceController extends Controller
             $response = Http::withToken($token)
                 ->withHeaders([
                     'Accept' => 'application/vnd.github+json',
-                    'User-Agent' => 'FreeNetly',
+                    'User-Agent' => 'OneNetly',
                 ])
                 ->timeout(120)
                 ->get($url);
@@ -47,7 +47,7 @@ class PanelSourceController extends Controller
 
         return response($response->body(), 200, [
             'Content-Type' => 'application/gzip',
-            'Content-Disposition' => 'attachment; filename="freenetly-panel.tar.gz"',
+            'Content-Disposition' => 'attachment; filename="onenetly-panel.tar.gz"',
             'Cache-Control' => 'no-store',
         ]);
     }

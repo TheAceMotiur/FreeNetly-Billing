@@ -30,11 +30,11 @@ class BillingFlowTest extends TestCase
 
     public function test_homepage_and_docs_pages_load(): void
     {
-        $this->get('/')->assertOk()->assertSee('FreeNetly')->assertSee('Buy a license');
+        $this->get('/')->assertOk()->assertSee('OneNetly')->assertSee('Buy a license');
 
         $this->get('/pricing')->assertOk()->assertSee('Free')->assertSee('Pro')->assertSee('20.00')->assertSee('216.00')->assertSee('Save 10%')->assertDontSee('Starter')->assertDontSee('Lifetime');
 
-        $this->get('/docs')->assertOk()->assertSee('FreeNetly docs');
+        $this->get('/docs')->assertOk()->assertSee('OneNetly docs');
 
         foreach (['install', 'activation', 'api', 'billing', 'faq'] as $page) {
             $this->get('/docs/'.$page)->assertOk();

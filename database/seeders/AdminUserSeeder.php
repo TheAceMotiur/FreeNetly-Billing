@@ -11,9 +11,9 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@freenetly.test')],
+            ['email' => env('ADMIN_EMAIL', 'admin@onenetly.test')],
             [
-                'name' => 'FreeNetly Admin',
+                'name' => 'OneNetly Admin',
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
                 'is_admin' => true,
             ],

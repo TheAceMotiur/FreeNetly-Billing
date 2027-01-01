@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Terms of Service — FreeNetly')
-@section('description', 'Terms of Service for FreeNetly licenses, payments, server use and account management.')
+@section('title', 'Terms of Service — OneNetly')
+@section('description', 'Terms of Service for OneNetly licenses, payments, server use and account management.')
 
 @section('content')
     <div class="max-w-3xl">
@@ -11,12 +11,12 @@
         <div class="mt-8 space-y-8 text-sm leading-relaxed text-body">
             <section>
                 <h2 class="text-lg font-semibold text-heading">1. These terms</h2>
-                <p class="mt-2">These terms cover your use of this website and the FreeNetly license keys you buy here. When you buy a license, you agree to these terms.</p>
+                <p class="mt-2">These terms cover your use of this website and the OneNetly license keys you buy here. When you buy a license, you agree to these terms.</p>
             </section>
 
             <section>
                 <h2 class="text-lg font-semibold text-heading">2. Licenses</h2>
-                <p class="mt-2">A license key lets you use the FreeNetly control panel on the number of server IPs in your plan. The Free plan is for your own server only. The Pro plan adds five server IPs, API access and priority support.</p>
+                <p class="mt-2">A license key lets you use the OneNetly control panel on the number of server IPs in your plan. The Free plan is for your own server only. The Pro plan adds five server IPs, API access and priority support.</p>
                 <p class="mt-2">Do not share, resell or publish your license key. Do not try to bypass the license check or the IP limit. We can revoke a key that breaks these terms or is used for abuse.</p>
             </section>
 

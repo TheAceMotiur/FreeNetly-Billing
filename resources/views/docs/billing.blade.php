@@ -1,12 +1,12 @@
 @extends('layouts.docs')
 
-@section('title', 'Payments and Polar — FreeNetly Docs')
-@section('description', 'How FreeNetly processes orders and payments through Polar, and how to configure Polar for your store.')
+@section('title', 'Payments and Polar — OneNetly Docs')
+@section('description', 'How OneNetly processes orders and payments through Polar, and how to configure Polar for your store.')
 
 @section('content')
     <h1 class="text-3xl font-bold">Payments and Polar</h1>
     <p class="mt-3 text-muted">
-        This website runs on Laravel and MySQL. Customers purchase FreeNetly licenses here, and Polar (polar.sh) processes every payment.
+        This website runs on Laravel and MySQL. Customers purchase OneNetly licenses here, and Polar (polar.sh) processes every payment.
     </p>
 
     <h2 class="mt-8 text-xl font-semibold">How a purchase works</h2>

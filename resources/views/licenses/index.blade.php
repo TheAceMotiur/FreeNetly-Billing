@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'License Lookup — FreeNetly')
-@section('description', 'Look up a FreeNetly license with your license key and email. View status, server IPs and change the IP when you move servers.')
+@section('title', 'License Lookup — OneNetly')
+@section('description', 'Look up a OneNetly license with your license key and email. View status, server IPs and change the IP when you move servers.')
 @section('robots', 'noindex, follow')
 
 @section('content')

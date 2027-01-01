@@ -15,7 +15,7 @@ class TestEmailNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('FreeNetly test email')
+            ->subject('OneNetly test email')
             ->view('emails.test', [
                 'url' => route('home'),
             ]);

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout — FreeNetly')
+@section('title', 'Checkout — OneNetly')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

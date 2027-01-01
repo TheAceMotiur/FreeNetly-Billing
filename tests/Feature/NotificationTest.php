@@ -84,7 +84,7 @@ class NotificationTest extends TestCase
             'mail_username' => 'mailer@example.com',
             'mail_password' => 'smtp-secret',
             'mail_from_address' => 'hello@example.com',
-            'mail_from_name' => 'FreeNetly',
+            'mail_from_name' => 'OneNetly',
             'deploy_token' => 'deploy-secret',
         ])->assertRedirect(route('admin.settings.edit'));
 
@@ -104,7 +104,7 @@ class NotificationTest extends TestCase
         $this->assertSame('mailer@example.com', config('mail.mailers.smtp.username'));
         $this->assertSame('smtp-secret', config('mail.mailers.smtp.password'));
         $this->assertSame('hello@example.com', config('mail.from.address'));
-        $this->assertSame('FreeNetly', config('mail.from.name'));
+        $this->assertSame('OneNetly', config('mail.from.name'));
         $this->assertSame('inbox@example.com', config('billing.notification_email'));
         $this->assertSame('deploy-secret', config('billing.deploy_token'));
     }

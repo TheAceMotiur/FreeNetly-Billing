@@ -1,6 +1,6 @@
-# FreeNetly
+# OneNetly
 
-Laravel app to sell licenses for the **FreeNetly Web Control Panel**. It uses MySQL and **Polar (polar.sh)** for payments.
+Laravel app to sell licenses for the **OneNetly Web Control Panel**. It uses MySQL and **Polar (polar.sh)** for payments.
 
 ## What it does
 
@@ -27,7 +27,7 @@ npm install && npm run build
 php artisan serve
 ```
 
-Seeded admin account: `admin@freenetly.test` / `password` (change with `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding).
+Seeded admin account: `admin@onenetly.test` / `password` (change with `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding).
 
 ## Web installer and updater (`/install.php`)
 
@@ -42,7 +42,7 @@ The app includes a browser installer at `public/install.php`. Open `https://your
 **Later (site is already installed):**
 
 - Opening `/install.php` again shows an admin login. Only users with `is_admin = true` can continue.
-- After login, click **Update code now**. The updater downloads the latest code from `TheAceMotiur/FreeNetly-Billing` (branch `main`), copies it over the app, runs database migrations with the new code and clears caches.
+- After login, click **Update code now**. The updater downloads the latest code from `TheAceMotiur/OneNetly-Billing` (branch `main`), copies it over the app, runs database migrations with the new code and clears caches.
 - `.env`, `storage/`, `vendor/` and the database are kept. Install state is stored in `storage/app/install.json`.
 
 Notes:
@@ -51,8 +51,8 @@ Notes:
 - Built CSS and JS files are included in the repository (`public/build`), so the updater brings them too. If you change styles or scripts, run `npm install && npm run build` and commit `public/build`.
 - PHP needs `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `fileinfo`, `tokenizer`, `curl`, and `zip` or `phar` (to unpack updates).
 - The project folder, `storage/`, `storage/app/` and `bootstrap/cache/` must be writable by the web server.
-- The repository is private. The updater needs a read-only token to download the code. Create a fine-grained token for `TheAceMotiur/FreeNetly-Billing` with **Contents: Read-only**, then save it in **Admin → Settings → Code updates** (`/admin/settings`). You can also put `UPDATE_TOKEN=...` in `.env`. A value saved in Settings overrides `.env`.
-- `https://freenetly.com/install.sh` serves the FreeNetly panel installer. It is a minified copy of the panel `install.sh`: `curl -fsSL https://freenetly.com/install.sh | sudo bash`. The script downloads the panel from `/panel.tar.gz` on this site. That route uses the update token (Admin → Settings → Code updates, or `UPDATE_TOKEN` in `.env`) to fetch the private panel repository. The token must have **Contents: Read-only** access to both `TheAceMotiur/FreeNetly-Billing` and `TheAceMotiur/FreeNetly`.
+- The repository is private. The updater needs a read-only token to download the code. Create a fine-grained token for `TheAceMotiur/OneNetly-Billing` with **Contents: Read-only**, then save it in **Admin → Settings → Code updates** (`/admin/settings`). You can also put `UPDATE_TOKEN=...` in `.env`. A value saved in Settings overrides `.env`.
+- `https://onenetly.com/install.sh` serves the OneNetly panel installer. It is a minified copy of the panel `install.sh`: `curl -fsSL https://onenetly.com/install.sh | sudo bash`. The script downloads the panel from `/panel.tar.gz` on this site. That route uses the update token (Admin → Settings → Code updates, or `UPDATE_TOKEN` in `.env`) to fetch the private panel repository. The token must have **Contents: Read-only** access to both `TheAceMotiur/OneNetly-Billing` and `TheAceMotiur/OneNetly`.
 - Admin login on the update screen is limited to 5 failed tries per 10 minutes per IP address.
 
 ## Support tickets
@@ -86,7 +86,7 @@ Configure mail in **Admin → Settings → Email notifications** or in `.env`. S
 - **Mailer**: `smtp` sends real email; `log` writes to `storage/logs/laravel.log` (good for tests).
 - **SMTP host, port, security, user name, password**.
 - **From address** and **From name**.
-- **Admin notification email** (`BILLING_NOTIFICATION_EMAIL`). Empty uses `support@freenetly.com`.
+- **Admin notification email** (`BILLING_NOTIFICATION_EMAIL`). Empty uses `support@onenetly.com`.
 
 Use **Send a test email** in Admin → Settings to check your mail server. Email failures are logged and do not block an order or a ticket reply. Notifications are sent immediately; no queue worker is needed.
 
@@ -100,7 +100,7 @@ Manual run inputs:
 - **Run npm install and npm run build**: default on. The build makes a fresh `public/build` and uploads it.
 - **Run database migrations on the site**: default on. It calls `POST /deploy/run` with the deploy token.
 
-Required GitHub Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. For manual migrations, also add `DEPLOY_TOKEN` and optionally `SITE_URL` (default `https://freenetly.com`).
+Required GitHub Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. For manual migrations, also add `DEPLOY_TOKEN` and optionally `SITE_URL` (default `https://onenetly.com`).
 
 Deploy token setup:
 
@@ -132,7 +132,7 @@ Admin pages:
 - **Users**: create users, edit name, email, password, toggle admin rights, delete. You cannot remove your own admin rights, delete your own account, or remove/delete the last admin.
 - **Settings**: change payment gateway (Polar Sandbox or Polar Live), currency, license prefix, Polar sandbox/live access tokens and webhook secrets, email/SMTP settings, admin notification email, deploy token and code update token. Send a test email from the same page. Saved settings override `.env` (stored in the `settings` table). Secret fields stay saved when left blank; use the remove box to clear one.
 
-Seeded admin account: `admin@freenetly.test` / `password`.
+Seeded admin account: `admin@onenetly.test` / `password`.
 
 ## Polar setup
 
