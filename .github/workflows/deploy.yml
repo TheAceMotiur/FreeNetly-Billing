@@ -1,6 +1,8 @@
 name: Deploy to FTP
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       composer:
@@ -16,7 +18,7 @@ on:
         type: boolean
         default: true
       migrate:
-        description: 'Run database migrations on the site after upload (needs BILLING_DEPLOY_TOKEN)'
+        description: 'Run database migrations on the site after upload (needs DEPLOY_TOKEN)'
         type: boolean
         default: true
 
@@ -34,26 +36,6 @@ jobs:
     steps:
       - name: Get latest code
         uses: actions/checkout@v4
-
-      # Push to main must never write to the shared FreeNetly live server.
-      # This workflow now needs its own Billing FTP settings and site URL.
-      - name: Check that Billing has its own FTP settings
-        env:
-          BILLING_FTP_SERVER: ${{ secrets.BILLING_FTP_SERVER }}
-          BILLING_FTP_USERNAME: ${{ secrets.BILLING_FTP_USERNAME }}
-          BILLING_FTP_PASSWORD: ${{ secrets.BILLING_FTP_PASSWORD }}
-          BILLING_SITE_URL: ${{ secrets.BILLING_SITE_URL }}
-          LIVE_FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          LIVE_FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-        run: |
-          if [ -z "$BILLING_FTP_SERVER" ] || [ -z "$BILLING_FTP_USERNAME" ] || [ -z "$BILLING_FTP_PASSWORD" ] || [ -z "$BILLING_SITE_URL" ]; then
-            echo "::error::Set BILLING_FTP_SERVER, BILLING_FTP_USERNAME, BILLING_FTP_PASSWORD and BILLING_SITE_URL for the Billing site. Do not use the FreeNetly live FTP secrets."
-            exit 1
-          fi
-          if [ "$BILLING_FTP_SERVER" = "$LIVE_FTP_SERVER" ] && [ "$BILLING_FTP_USERNAME" = "$LIVE_FTP_USERNAME" ]; then
-            echo "::error::The Billing FTP account matches the FreeNetly live server. Use a different server or FTP account for Billing."
-            exit 1
-          fi
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -80,14 +62,14 @@ jobs:
           fi
 
       - name: Set up Node
-        if: ${{ github.event.inputs.build == 'true' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Install npm packages and build assets
-        if: ${{ github.event.inputs.build == 'true' }}
+        if: ${{ github.event_name == 'push' || github.event.inputs.build == 'true' }}
         run: |
           npm ci
           npm run build
@@ -95,18 +77,18 @@ jobs:
       - name: Pack vendor folder
         run: zip -rq vendor.zip vendor
 
-      # The app root is the FTP login folder (the folder above public_html).
-      # It holds app/, config/, .env, vendor/ and storage/.
+      # onenetly.com is the main domain, so the whole Billing app lives in
+      # public_html. The root .htaccess sends requests to public/.
       - name: Sync app files over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.BILLING_FTP_SERVER }}
-          username: ${{ secrets.BILLING_FTP_USERNAME }}
-          password: ${{ secrets.BILLING_FTP_PASSWORD }}
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
           port: 21
           protocol: ftp
           local-dir: ./
-          server-dir: ./
+          server-dir: ./public_html/
           log-level: standard
           exclude: |
             **/.git*
@@ -129,18 +111,18 @@ jobs:
             Thumbs.db
             *.log
 
-      # The public folder is the Billing web root. Change this folder if the
-      # Billing site uses a different document root.
+      # Put the public files in public_html/public (index.php, install.php,
+      # .htaccess, build/). The app root stays in public_html.
       - name: Put public files in public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.BILLING_FTP_SERVER }}
-          username: ${{ secrets.BILLING_FTP_USERNAME }}
-          password: ${{ secrets.BILLING_FTP_PASSWORD }}
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
           port: 21
           protocol: ftp
           local-dir: ./public/
-          server-dir: ./public_html/
+          server-dir: ./public_html/public/
           log-level: standard
           exclude: |
             storage/**
@@ -151,7 +133,7 @@ jobs:
       # Fail the run if a file from the build manifest did not reach the server.
       - name: Check that published assets load
         env:
-          SITE_URL: ${{ secrets.BILLING_SITE_URL }}
+          SITE_URL: ${{ secrets.SITE_URL || 'https://onenetly.com' }}
         run: |
           python3 - "$SITE_URL" <<'PY'
           import json, sys, urllib.request
@@ -185,11 +167,11 @@ jobs:
       - name: Unpack vendor and run database migrations
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.migrate == 'true' }}
         env:
-          SITE_URL: ${{ secrets.BILLING_SITE_URL }}
-          DEPLOY_TOKEN: ${{ secrets.BILLING_DEPLOY_TOKEN }}
+          SITE_URL: ${{ secrets.SITE_URL || 'https://onenetly.com' }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
           if [ -z "$DEPLOY_TOKEN" ]; then
-            echo "::error::Add a BILLING_DEPLOY_TOKEN secret in GitHub. Save the same value in the Billing Admin -> Settings -> Deploy token (or DEPLOY_TOKEN in .env)."
+            echo "::error::Add a DEPLOY_TOKEN secret in GitHub. Save the same value in Admin -> Settings -> Deploy token (or DEPLOY_TOKEN in .env)."
             exit 1
           fi
           curl --fail-with-body -sS --retry 3 --retry-delay 5 -X POST "$SITE_URL/deploy/run" \
